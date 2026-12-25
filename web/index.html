@@ -17,6 +17,13 @@
   <h1 class="steps"><span>Read a chapter.</span> <span>Then <em class="ringed">talk</em></span> <span>to the people</span> <span>in it.</span></h1>
   <p class="pencil aside">They only know what you've read.</p>
   <div id="books"></div>
+  <a class="addbook" href="#/add"><span class="pencil">Your turn</span><strong>Add your own book</strong><small>Any English EPUB you're allowed to use. It stays in this browser.</small></a>
+</main>
+
+<main id="add" hidden>
+  <nav class="top"><a href="#/">All books</a><button class="theme" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-moon" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/><path class="i-sun" d="M12 7.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19"/></svg></button></nav>
+  <h1 class="steps"><span>Add</span> <span>your own</span> <span>book.</span></h1>
+  <div id="addBody"></div>
 </main>
 
 <main id="home" hidden>
@@ -34,6 +41,7 @@
   <p class="paper"><label for="finished">Reading it on paper? I've finished</label> <select id="finished"></select></p>
   <section id="homePeople"></section>
   <p class="note" id="note"></p>
+  <p class="note" id="mineNote" hidden>This is a book you added, so nobody has checked its people by hand. They may slip up, and might let something out early. <button class="link" id="remove">Remove this book</button></p>
 </main>
 
 <main id="read" hidden>
@@ -56,7 +64,7 @@
   <div id="bar">
     <p id="status" role="status"></p>
     <button id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-mic" d="M12 3.200a3 3 0 0 1 3 3v5.400a3 3 0 0 1-6 0V6.200a3 3 0 0 1 3-3ZM5.800 11.200a6.200 6.200 0 0 0 12.400 0M12 17.500V21"/><path class="i-stop" d="M8 7.500h8a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.500H8a.5.5 0 0 1-.5-.5V8a.5.5 0 0 1 .5-.5Z"/></svg><span id="micName">Tap to speak</span></button>
-    <form id="form"><input id="text" maxlength="600" autocomplete="off" aria-label="Type instead" placeholder="or type it here"><button id="send">Send</button></form>
+    <form id="form"><input id="text" maxlength="600" autocomplete="off" aria-label="Type instead" placeholder="or write to them"><button id="send">Send</button></form>
   </div>
 </main>
 

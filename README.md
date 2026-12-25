@@ -39,11 +39,18 @@ Characters so far: in *Dracula*, Jonathan (chapters 1 to 27) and Mina (5 to 27);
 right passages are found, for a few paise. `python -m kirdaar.leaktest` uses the real API
 and spends credits.
 
+## Your own books
+
+"Add your own book" on the first page takes an English EPUB. The book is kept in your browser, not on the server. When you finish a
+chapter, it is sent to the server and to Sarvam to find its people, and the server doesn't store it. Nobody checks these books by hand, so
+expect more slips than in the two that come with the app.
+
 ## Hosting
 
 `render.yaml` sets up one free web service. It asks for the Sarvam key and stops
 spending at `KIRDAAR_DAILY_RUPEES` a day (an estimate from Sarvam's list prices;
-reading still works after that). Free services sleep after 15 quiet minutes and
+reading still works after that). `KIRDAAR_OWN_CHAPTERS` (30) limits how many chapters of
+readers' own books are got ready in a day, at about ₹0.70 each. Free services sleep after 15 quiet minutes and
 take about a minute to wake.
 
 Both books are in the public domain; the files in `books/` are Project Gutenberg's

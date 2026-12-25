@@ -18,6 +18,7 @@ import threading
 import unicodedata
 from array import array
 from collections import Counter, OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -235,7 +236,34 @@ class Vectors:
 _caches: dict[Path, Vectors] = {}
 
 
+class Passing(Vectors):
+    """Vectors of readers' own books: in memory only, and forgotten when there are too many."""
+    MOST = 25_000
+
+    def __init__(self):
+        super().__init__(Path("/nonexistent"))
+
+    def get(self, client, texts: list[str]) -> list[tuple[array, float]]:
+        with self.lock:
+            if len(self.by_key) > self.MOST:
+                self.by_key.clear()
+            keys = [self.key(t) for t in texts]
+            missing = list({k: t for k, t in zip(keys, texts) if k not in self.by_key}.items())
+            batches = [missing[i:i + BATCH] for i in range(0, len(missing), BATCH)]
+            with ThreadPoolExecutor(5) as pool:
+                for batch, found in zip(batches, pool.map(lambda b: client.embed([t for _, t in b]), batches)):
+                    for (key, _), v in zip(batch, found, strict=True):
+                        top = max(map(abs, v))
+                        self.by_key[key] = self._unit(array("b", (round(x / top * 127) for x in v)))
+            return [self.by_key[k] for k in keys]
+
+
+_passing = Passing()
+
+
 def vectors(book: Book) -> Vectors:
+    if getattr(book, "private", False):
+        return _passing
     name = f"{Path(book.config['epub']).stem}.{MODEL}.bin"
     path = BOOKS / ".cache" / name
     if path not in _caches:
@@ -271,6 +299,8 @@ class Memory:
 
         self.latest = self._recent()
         self.lock, self.read = threading.Lock(), None
+        # One stretch in three is enough where every vector is made while the reader waits.
+        self.stride = 3 if getattr(book, "private", False) else 1
 
     def _recent(self) -> set[int]:
         """The latest events, always in mind."""
@@ -292,7 +322,7 @@ class Memory:
         for i in sorted(chosen):
             p = self.passages[i]
             # Without this, a character who has read a diary takes its "I" for themselves.
-            if self.called:  # a narrated book: they are "he" or "she" in it
+            if self.called and not p.title.startswith("Told by "):  # a narrated book: they are "he" or "she" in it
                 heading = f"[YOU LIVED THROUGH THIS. {self.called} is you.]"
             else:
                 whose = "YOUR OWN WORDS" if written_by(p.title, self.signs) else "SOMEONE ELSE'S WORDS, \"I\" is not you"
@@ -371,7 +401,8 @@ class Memory:
         """Vectors for the stretch of text around every passage, with its title and date."""
         texts = []
         for i, p in enumerate(self.passages):
-            first = last = i
+            i = min(i // self.stride * self.stride + self.stride // 2, len(self.passages) - 1)
+            p, first, last = self.passages[i], i, i
             while first > i - AROUND and self._together(first - 1, first):
                 first -= 1
             while last < i + AROUND and self._together(last, last + 1):
@@ -392,12 +423,16 @@ class Memory:
     def word_scores(self, question: str, before: str = "") -> list[float]:
         return self._blend(self._words(question), self._words(f"{before} {question}"))
 
+    def warm(self, client) -> None:
+        """Get the vectors ready: once for each character and chapter, whoever is talking."""
+        with self.lock:
+            if self.read is None:
+                self.read = matrix(self.prepare(client)), matrix(self.scenes(client))
+
     def scores(self, client, question: str, before: str = "") -> list[float]:
         """How closely each passage bears on the question. `before` is the previous turn."""
         asked = [question, f"{before}\n{question}"] if before else [question]
-        with self.lock:
-            if self.read is None:  # once for each character and chapter, whoever is talking
-                self.read = matrix(self.prepare(client)), matrix(self.scenes(client))
+        self.warm(client)
         queries = np.array(client.embed([f"task: search result | query: {q}" for q in asked]), dtype=np.float32).T
         near, wide = self.read[0] @ queries, self.read[1] @ queries
         for column, text in enumerate(asked):
@@ -414,6 +449,8 @@ _ready_lock = threading.Lock()
 
 def memory_of(book: Book, character: str, chapter: int) -> Memory:
     """A character's memory at a chapter, shared by everyone talking to them there."""
+    if getattr(book, "private", False):
+        return Memory(book, character, chapter)  # belongs to one conversation, and goes with it
     key = (id(book), character, chapter)
     with _ready_lock:
         if key not in _ready:

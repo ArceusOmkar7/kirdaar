@@ -5,17 +5,20 @@ Conversations live in memory, so run a single worker. A restart ends them.
 import os
 import secrets
 import threading
+import time
 from collections import OrderedDict
 from collections.abc import Iterator
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import own
 from .book import Book
+from .identify import search
 from .meter import Daily
 from .sarvam import NO_CREDITS, Sarvam
 from .shelf import SHELF, labels, open_book
@@ -151,6 +154,147 @@ def chapter(slug: str, number: int):
     return {"number": number, "segments": book.reading(number), "people": book.people(number)}
 
 
+# --- Books readers add. Each request carries what it needs, and nothing of the book is kept.
+
+MOST_OWN = 8          # conversations about readers' own books held at once; each keeps its text in memory
+CHAPTERS_EACH = 8     # chapters one visitor can have got ready in a day
+CHAPTERS_ALL = int(os.environ.get("KIRDAAR_OWN_CHAPTERS", 30))  # and everyone together; about ₹0.70 each
+_used: dict[tuple, int] = {}
+_jobs: OrderedDict[str, dict] = OrderedDict()
+_two_at_once = threading.Semaphore(2)
+
+
+def allow(request: Request, what: str, each: int, everyone: int, sorry: str) -> None:
+    """Count one use today, for this visitor and for all."""
+    day = int((time.time() + 5.5 * 3600) // 86400)
+    who = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+    with _guard:
+        for k in [k for k in _used if k[0] != day]:
+            del _used[k]
+        mine, all_ = (day, what, who), (day, what, None)
+        if _used.get(mine, 0) >= each or _used.get(all_, 0) >= everyone:
+            raise HTTPException(429, sorry)
+        _used[mine], _used[all_] = _used.get(mine, 0) + 1, _used.get(all_, 0) + 1
+
+
+@app.middleware("http")
+async def not_too_much(request: Request, call_next):
+    if request.url.path.startswith("/api/own/") and int(request.headers.get("content-length") or 0) > own.LARGEST:
+        return JSONResponse({"detail": "This book is too large for now."}, 413)
+    return await call_next(request)
+
+
+@app.post("/api/own/read")
+async def read_own(request: Request, name: str = ""):
+    """The request body is the EPUB. Sends back its chapters, for the browser to keep."""
+    allow(request, "read", 30, 400, "That's a lot of books for one day. Please come back tomorrow.")
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > own.LARGEST:
+            raise HTTPException(413, "This file is too large. The limit is 12 MB.")
+    try:
+        return await run_in_threadpool(own.read, bytes(data), name[:200])
+    except own.Trouble as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@app.get("/api/own/search")
+def search_own(request: Request, title: str = "", author: str = "", isbn: str = ""):
+    allow(request, "search", 60, 1500, "That's a lot of searching for one day. You can still type the title yourself.")
+    try:
+        return search(title[:150], author[:100], isbn[:20])
+    except Exception as e:
+        print(f"Book search failed: {e}", flush=True)
+        raise HTTPException(502, "The book list couldn't be reached. You can type the title yourself.") from e
+
+
+class Cover(BaseModel):
+    title: str = Field(min_length=1, max_length=150)
+    author: str = Field("", max_length=100)
+    sample: str = Field(max_length=20_000)
+
+
+@app.post("/api/own/cover")
+def cover(request: Request, body: Cover):
+    allow(request, "cover", 10, 150, "That's a lot of books for one day. Please come back tomorrow.")
+    return own.choose_scene(client(), body.title, body.author, body.sample)
+
+
+class Chapter(BaseModel):
+    title: str = Field(min_length=1, max_length=150)
+    author: str = Field("", max_length=100)
+    number: int = Field(ge=1, le=400)
+    paragraphs: list[str] = Field(min_length=1, max_length=6000)
+    state: dict | None = None
+
+
+@app.post("/api/own/chapters")
+def prepare(request: Request, body: Chapter):
+    """Start getting a chapter ready. It takes 10 to 40 seconds; ask about it at /api/own/jobs."""
+    if sum(len(p.split()) for p in body.paragraphs) > 25_000:
+        raise HTTPException(422, "This chapter is too long to get ready for now.")
+    allow(request, "chapter", CHAPTERS_EACH, CHAPTERS_ALL, "That's as many chapters as can be got ready today. You can keep reading, and carry on here tomorrow.")
+    job = {"step": "Waiting for a turn", "done": False}
+    jid = secrets.token_urlsafe(16)
+    with _guard:
+        _jobs[jid] = job
+        while len(_jobs) > 60:
+            _jobs.popitem(last=False)
+
+    def work():
+        with _two_at_once:
+            try:
+                state = own.prepare(client(), body.title, body.author, body.number, body.paragraphs, body.state, lambda step: job.update(step=step))
+                job.update(state=state, done=True)
+            except own.Trouble as e:
+                job.update(error=str(e), done=True)
+            except Exception as e:
+                print(f"Chapter not prepared: {type(e).__name__} {e}", flush=True)
+                tired = getattr(e, "status", None) == NO_CREDITS
+                job.update(done=True, error="Everyone is resting: this app has used up its conversations for today. Please come back tomorrow." if tired
+                           else "That didn't work this time. Please try again.")
+    threading.Thread(target=work, daemon=True).start()
+    return {"job": jid}
+
+
+@app.get("/api/own/jobs/{jid}")
+def job(jid: str):
+    with _guard:
+        if jid not in _jobs:
+            raise HTTPException(404, "That was interrupted. Please try again.")
+        return _jobs.pop(jid) if _jobs[jid]["done"] else _jobs[jid]
+
+
+class StartOwn(BaseModel):
+    title: str = Field(min_length=1, max_length=150)
+    character: str
+    chapter: int
+    language: str
+    chapters: list[list[str]] = Field(max_length=400)
+    state: dict
+
+
+@app.post("/api/own/conversations")
+def start_own(body: StartOwn):
+    if body.language not in LANGUAGES:
+        raise HTTPException(422, "Unknown language")
+    try:
+        talk = Conversation(own.OwnBook(body.title, body.chapters, body.state), client(), body.character, body.chapter, body.language)
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError) as e:
+        print(f"Own book not opened: {type(e).__name__} {e}", flush=True)
+        raise HTTPException(422, "This book's notes couldn't be used. Remove the book and add it again.") from e
+    threading.Thread(target=_warm, args=(talk,), daemon=True).start()
+    return opened(talk, mine=True)
+
+
+def _warm(talk: Conversation) -> None:
+    try:
+        talk.memory.warm(client())
+    except Exception as e:  # the first question will try again
+        print(f"Memory not warmed: {e}", flush=True)
+
+
 @app.post("/api/conversations")
 def start(body: Start):
     book = find(body.book)
@@ -160,11 +304,19 @@ def start(body: Start):
         talk = Conversation(book, client(), body.character, body.chapter, body.language)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
+    return opened(talk)
+
+
+def opened(talk: Conversation, mine: bool = False) -> dict:
     sid = secrets.token_urlsafe(16)
+    session = Session(talk)
+    session.mine = mine
     with _guard:
-        _open[sid] = Session(talk)
+        _open[sid] = session
         while len(_open) > MAX_OPEN:
             _open.popitem(last=False)
+        for old in [k for k, s in _open.items() if s.mine][:-MOST_OWN]:
+            del _open[old]
     return {"id": sid, "name": talk.name, "opening": {"text": talk.opening, "turn": 0}}
 
 

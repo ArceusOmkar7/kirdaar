@@ -4,19 +4,29 @@
   --paper:#E3E4D7; --ink:#1E2B26; --soft:#56635B; --pencil:#D9501F;
   --ground:#1C2E29; --on:#EDE8D3; --on-soft:#A9B5A6; --glow:#F07A45;
   --display:"Rozha One","Mukta Vaani",Georgia,serif; --book:"Literata","Tiro","Mukta Vaani",Georgia,serif;
-  --plain:"Mukta","Mukta Vaani",system-ui,sans-serif; --fun:"Baloo","Mukta Vaani",system-ui,sans-serif; --hand:"Kalam","Mukta Vaani",cursive;
+  --plain:"Mukta","Mukta Vaani",system-ui,sans-serif; --hand:"Kalam","Mukta Vaani",cursive;
   --size:1.15rem; --ease:cubic-bezier(.22,.8,.3,1); --edge:clamp(1.25rem,5vw,4rem) }
-[data-book=dracula] { --paper:#E4EFE6; --ground:#BFE8D8; --on:#1E2B3A; --on-soft:#46605F; --glow:#D9501F }
-[data-book=crime] { --paper:#FBF1D3; --ink:#2B2414; --soft:#6E6040; --pencil:#B53A17; --ground:#FFD36B; --on:#2B2110; --on-soft:#5E4817; --glow:#B53A17 }
+[data-book=dracula] { --paper:#E4EFE6; --ground:#BFE8D8; --on:#1E2B3A; --on-soft:#46605F; --glow:#C9481B; --tint:#CBBFF2 }
+[data-book=crime] { --paper:#FBF1D3; --ink:#2B2414; --soft:#6E6040; --pencil:#B53A17; --ground:#FFD36B; --on:#2B2110; --on-soft:#5E4817; --glow:#B53A17; --tint:#A9D8EC }
+/* Six worlds for books readers add; Sarvam picks one */
+[data-look=moonlit] { --paper:#E9EBF4; --ink:#1F2740; --soft:#5A6280; --pencil:#BF5227; --ground:#C5CFF0; --on:#1F2740; --on-soft:#4A557A; --glow:#BF5227; --tint:#F4DDA0 }
+[data-look=golden] { --paper:#F8F0DC; --ink:#2E2415; --soft:#6E6040; --pencil:#B9431F; --ground:#F8D893; --on:#2E2415; --on-soft:#5E4817; --glow:#B9431F; --tint:#BADDD3 }
+[data-look=sea] { --paper:#E7F2EF; --ink:#16303B; --soft:#4D6A73; --pencil:#C24C1E; --ground:#B2DFE7; --on:#16303B; --on-soft:#35565F; --glow:#C24C1E; --tint:#FBD5B2 }
+[data-look=forest] { --paper:#ECF2E1; --ink:#1E3327; --soft:#54695A; --pencil:#B84B21; --ground:#C8E2B1; --on:#1E3327; --on-soft:#3F5A45; --glow:#B84B21; --tint:#F6E0A4 }
+[data-look=rose] { --paper:#F9EEE8; --ink:#3B1F2E; --soft:#7A5A68; --pencil:#B23A4B; --ground:#F7CBC6; --on:#3B1F2E; --on-soft:#6A4353; --glow:#B23A4B; --tint:#F6E2A9 }
+[data-look=storm] { --paper:#EAEDEC; --ink:#222C36; --soft:#596570; --pencil:#A35E18; --ground:#C6D1D8; --on:#222C36; --on-soft:#465460; --glow:#A35E18; --tint:#F0DBA8 }
 :root[data-theme=dark] { color-scheme:dark; --paper:#181F2B; --ink:#EDE8D8; --soft:#A3AFBA; --pencil:#FF8A5C; --ground:#2A2B57; --on:#F4EEDC; --on-soft:#B6B5DA; --glow:#FF9A6B }
-[data-theme=dark] [data-book=dracula] { --paper:#171D2C; --ground:#2C2A5E; --on:#F4EEDC; --on-soft:#B9B4E2; --glow:#FF9A6B }
-[data-theme=dark] [data-book=crime] { --paper:#211B12; --ink:#EDE0C2; --soft:#B3A27A; --pencil:#FF9B62; --ground:#1F3F63; --on:#FFF1D2; --on-soft:#A9C3DC; --glow:#FFB84D }
+[data-theme=dark] [data-book=dracula] { --paper:#171D2C; --ground:#2C2A5E; --on:#F4EEDC; --on-soft:#B9B4E2; --glow:#FF9A6B; --tint:#6F6BC0 }
+[data-theme=dark] [data-book=crime] { --paper:#211B12; --ink:#EDE0C2; --soft:#B3A27A; --pencil:#FF9B62; --ground:#1F3F63; --on:#FFF1D2; --on-soft:#A9C3DC; --glow:#FFB84D; --tint:#4C86B5 }
+[data-theme=dark] [data-look] { --paper:#181D27; --ink:#ECE7DA; --soft:#A5AEBB; --pencil:#FF9A6B; --on:#F6EFDF; --on-soft:#C9CEDC; --glow:#FF9A6B }
+[data-theme=dark] [data-look=moonlit] { --ground:#2B3768; --tint:#6B7ABF } [data-theme=dark] [data-look=golden] { --ground:#58401F; --tint:#A47A3C } [data-theme=dark] [data-look=sea] { --ground:#1F4C5C; --tint:#4E8E9E }
+[data-theme=dark] [data-look=forest] { --ground:#2A4A37; --tint:#66925E } [data-theme=dark] [data-look=rose] { --ground:#572D42; --tint:#A9617A } [data-theme=dark] [data-look=storm] { --ground:#34424E; --tint:#75889A }
 * { box-sizing:border-box }
 [hidden] { display:none !important }
 html { background:var(--paper); -webkit-text-size-adjust:100% }
 body { margin:0; background:var(--paper) url(art/grain.png); color:var(--ink); font:1.0625rem/1.6 var(--plain); overflow-x:clip; transition:background-color .6s }
 body[data-screen=read] { background-image:none }
-body[data-screen=talk] { background:var(--sky); color:var(--on); font-family:var(--fun) }
+body[data-screen=talk] { background:var(--sky) url(art/grain.png); color:var(--on) }
 h1, h2 { font-family:var(--display); font-weight:400; line-height:1; margin:0; letter-spacing:-.01em }
 :lang(gu) { font-weight:inherit } p { margin:0 } a { color:inherit }
 button, select, input { font:inherit; color:inherit }
@@ -85,22 +95,22 @@ main { overflow-x:clip }
 .aside { font-size:1.35rem; margin:1.6rem var(--edge) 0 22%; rotate:-2deg; max-width:15rem }
 #books { position:relative; margin-top:3.2rem }
 .book { position:relative; display:block; text-decoration:none; width:min(80vw,27rem) }
-.book:nth-of-type(1) { margin-left:max(-1.2rem,-2vw) }
-.book:nth-of-type(2) { margin:clamp(2.5rem,9vw,4rem) 0 0 auto; margin-right:max(-1rem,-2vw) }
+.book:nth-of-type(odd) { margin-left:max(-1.2rem,-2vw) } .book + .book:nth-of-type(odd) { margin-top:clamp(2.5rem,9vw,4rem) }
+.book:nth-of-type(even) { margin:clamp(2.5rem,9vw,4rem) 0 0 auto; margin-right:max(-1rem,-2vw) }
 .book .art { aspect-ratio:3/3.7; border-radius:1.6rem; transition:rotate .9s var(--ease), scale .9s var(--ease) }
-.book:nth-of-type(1) .art { rotate:-2.2deg } .book:nth-of-type(2) .art { rotate:1.8deg }
+.book:nth-of-type(odd) .art { rotate:-2.2deg } .book:nth-of-type(even) .art { rotate:1.8deg }
 .book:hover .art { rotate:0deg; scale:1.012 }
 .book strong { display:block; font:400 clamp(2.7rem,12vw,5.2rem)/.92 var(--display); margin:-.62em 0 0 1.1rem; position:relative; color:var(--ink); letter-spacing:-.015em }
-.book:nth-of-type(1) strong { margin-left:26% } .book:nth-of-type(2) strong { margin-left:-3.2rem; font-size:clamp(2.4rem,10.5vw,4.4rem) }
+.book:nth-of-type(odd) strong { margin-left:26% } .book:nth-of-type(even) strong { margin-left:-3.2rem; font-size:clamp(2.4rem,10.5vw,4.4rem) }
 .book strong span { display:table; line-height:1; background:var(--paper) url(art/grain.png); padding:.02em .16em .05em; border-radius:.14em; margin-top:-.06em } .book strong span + span { margin-left:.5em }
-.book small { display:block; font-size:1.02rem; color:var(--soft); margin:.75rem 0 0 1.1rem } .book:nth-of-type(1) small { margin-left:30% } .book:nth-of-type(2) small { margin-left:-2.6rem }
+.book small { display:block; font-size:1.02rem; color:var(--soft); margin:.75rem 0 0 1.1rem } .book:nth-of-type(odd) small { margin-left:30% } .book:nth-of-type(even) small { margin-left:-2.6rem }
 .book .at { font-family:var(--hand); color:var(--pencil); font-size:1.2rem; margin-top:.3rem }
 
 /* One book */
 #home { padding-bottom:5rem }
 .scene { position:relative; color:#F4EDD6 }
 .scene .art { position:absolute; inset:0 0 2.2rem; border-radius:0 0 48% 52%/0 0 3.2rem 2.2rem }
-.scene .top { position:relative; text-shadow:0 1px 12px #0006 } [data-book=crime] .scene .top { color:#2B2110; text-shadow:none }
+.scene .top { position:relative; text-shadow:0 1px 12px #0006 } [data-book=crime] .scene .top, :is([data-look=golden],[data-look=sea],[data-look=forest],[data-look=rose]) .scene .top { color:#2B2110; text-shadow:none }
 .scene { min-height:min(74svh,46rem); display:flex; flex-direction:column; justify-content:space-between }
 .scene h1 { position:relative; color:var(--ink); font-size:clamp(2.6rem,min(17vw,calc(140vw/var(--long,8))),9rem); line-height:.9; padding:0 var(--edge) }
 .scene h1 span { display:table; line-height:1; background:var(--paper) url(art/grain.png); padding:.03em .14em .09em; border-radius:.12em; margin-left:-.14em }
@@ -154,58 +164,64 @@ select { background:none; border:0; border-bottom:1.5px dashed var(--pencil); pa
 .nobody-here .turn { background:none; color:inherit; max-width:44rem; margin:0 auto } .turn a:not(.pill) { padding:.8rem 0; color:var(--on-soft) } .nobody-here .turn a:not(.pill) { color:var(--soft) }
 .turn .pill { margin-left:auto; background:var(--glow); color:#FFF6E6 } [data-theme=dark] .pill, [data-theme=dark] .turn .pill { color:#1A1208 } .nobody-here .turn .pill { background:var(--pencil); color:#FFF6E6 }
 
-/* Talking: a sticker book. Thick lines, round letters, more colours, and a face that talks. */
-[data-screen=talk][data-book=dracula] { --sky:#D5F3EA; --blob:#A9C4FF; --them:#FFFFFF; --you:#FFD95E; --mic:#FF6F55; --hill:#C9B4FF; --line:#2B2350; --on:#2B2350; --on-soft:#4E4776 }
-[data-screen=talk][data-book=crime] { --sky:#FFF3C4; --blob:#8FD6F5; --them:#FFFFFF; --you:#A8E59A; --mic:#FF6F55; --hill:#FFB866; --line:#2B2350; --on:#2B2350; --on-soft:#5A4A5E }
-[data-theme=dark] [data-screen=talk][data-book=dracula] { --sky:#2B2560; --blob:#6E8BE8; --them:#433A8C; --you:#FFD95E; --mic:#FF7F66; --hill:#5A46B0; --line:#140F33; --on:#FFF6E8; --on-soft:#CFC8F2 }
-[data-theme=dark] [data-screen=talk][data-book=crime] { --sky:#1D3E66; --blob:#4FA3D1; --them:#2F5F94; --you:#A8E59A; --mic:#FF7F66; --hill:#3E6FA8; --line:#0D1D33; --on:#FFF6E8; --on-soft:#C3DAF0 }
-#talk[data-who=mina] { --blob:#FFA6CB } #talk[data-who=nastasya] { --blob:#C9B0FF } #talk[data-who=razumihin] { --blob:#FFB38A }
-#talk { height:100dvh; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; max-width:80rem; margin:0 auto; position:relative; isolation:isolate; font-weight:500; overflow-x:visible; overflow-y:clip }
-#talk .top { padding-bottom:0; font-weight:500 } #talk .right { display:flex; align-items:center; gap:.5rem }
-#talk .top a { border:0 } #talk .top a:hover { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:5px }
-#bits { position:absolute; inset:0; z-index:-1; pointer-events:none } #bits img { position:absolute; width:var(--w,3rem); animation:bob 5.5s var(--d,0s) ease-in-out infinite alternate } [data-theme=dark] #bits img { opacity:.85 }
-@keyframes bob { from { transform:translateY(-6px) rotate(-7deg) } to { transform:translateY(7px) rotate(8deg) } }
+/* Talking. Between the calm page and a cartoon: the book's own colours, soft bubbles, and faces that wake up. */
+[data-screen=talk] { --sky:color-mix(in srgb,var(--ground) 42%,var(--paper)); --them:color-mix(in srgb,var(--paper) 45%,#FFFFFF); --you:color-mix(in srgb,var(--glow) 20%,var(--paper)) }
+[data-theme=dark] [data-screen=talk] { --sky:color-mix(in srgb,var(--ground) 55%,var(--paper)); --them:color-mix(in srgb,var(--ground) 78%,#FFFFFF); --you:color-mix(in srgb,var(--glow) 34%,var(--ground)) }
+#talk { height:100dvh; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; position:relative; isolation:isolate; overflow:clip }
+#talk .top { padding-bottom:0 } #talk .right { display:flex; align-items:center; gap:.5rem }
+#bits { position:absolute; inset:0; z-index:-1; pointer-events:none } #bits img { position:absolute; width:var(--w,2rem); opacity:.75; animation:bob 6.5s var(--d,0s) ease-in-out infinite alternate }
+@keyframes bob { from { transform:translateY(-5px) rotate(-5deg) } to { transform:translateY(6px) rotate(6deg) } }
 .stage { display:flex; align-items:center; justify-content:flex-end; padding:0 var(--edge); position:relative }
-.figure { position:relative; width:min(52vw,30svh); aspect-ratio:1; flex:none; order:2; transition:width .7s var(--ease); translate:0 calc(var(--loud,0)*-9px) }
+.figure { position:relative; width:min(52vw,30svh); aspect-ratio:1; flex:none; order:2; transition:width .7s var(--ease); translate:0 calc(var(--loud,0)*-5px) }
 .blob { position:absolute; inset:0; overflow:visible } .blob path { transform-box:view-box; transform-origin:center }
-.blob .fill { fill:var(--blob); stroke:var(--line); stroke-width:6 } .blob .wave { fill:var(--hill); opacity:.75; scale:calc(1 + var(--loud,0)*.2); animation:sway 9s ease-in-out infinite }
-@keyframes sway { 0%,100% { rotate:-9deg } 50% { rotate:11deg } }
-.stage .who { position:absolute; inset:3% 9% 9.5%; overflow:hidden; border-radius:44% 44% 47% 47%/50% 50% 46% 46% } .stage .who svg { position:absolute; inset:auto 0 -6%; height:auto }
-.stage .face { display:block } .stage .head { animation-duration:6s }
-.stage .eyes, .stage .mouth { transform-box:view-box } .stage .eyes { animation:blink 4.6s infinite } @keyframes blink { 0%,94%,100% { transform:scaleY(1) } 97% { transform:scaleY(.08) } }
-.stage .mouth { transform:scale(calc(.6 + var(--loud,0)*.5),min(1.15,calc(var(--loud,0)*2.6))) } .stage .smile { opacity:calc(1 - var(--loud,0)*9) }
-.tag { flex:1; min-width:0; margin-right:-1.2rem; z-index:1 } .tag h1 { font:800 clamp(2.1rem,10vw,4.4rem)/.95 var(--fun); letter-spacing:-.02em } .tag h1 span { display:table; rotate:-3deg; background:var(--them); border:3px solid var(--line); border-radius:1.1rem .8rem 1.2rem .7rem; padding:.16em .3em .02em; box-shadow:3px 4px 0 var(--line) } .tag h1 span + span { rotate:2deg; margin:-.1em 0 0 .7em; background:var(--you); color:#2B2350 }
-.tag p { font-size:1rem; line-height:1.3; margin-top:.8rem; max-width:11rem; color:var(--on-soft) }
-#talk.deep .figure { width:min(32vw,18svh) } #talk.deep .tag h1 { font-size:clamp(1.5rem,6.6vw,3rem) } #talk.deep .tag p { display:none }
-#log { overflow-y:auto; overscroll-behavior:contain; padding:1.2rem var(--edge) 1.6rem; display:flex; flex-direction:column; gap:1.1rem; scrollbar-width:none } #log:focus-visible { outline:none }
-#log > :first-child { margin-top:auto } #log > * { animation:pop .5s cubic-bezier(.3,1.5,.5,1) both } @keyframes pop { from { opacity:0; transform:scale(.8) translateY(16px) } }
-.them, .you, .think { position:relative; border:3px solid var(--line); width:fit-content; max-width:min(88%,33rem); padding:.75rem 1.1rem .65rem; line-height:1.42; box-shadow:3px 4px 0 var(--line) }
-.them { background:var(--them); font-size:1.24rem; border-radius:1.5rem 1.7rem 1.5rem .35rem; transform-origin:0 100%; min-width:7rem; min-height:3.4rem }
-.them .ahead { display:none } .them button { font-size:1rem; font-weight:500; color:var(--on-soft); min-height:2.4rem; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px }
-.you { align-self:flex-end; background:var(--you); color:#2B2350; font-size:1.2rem; border-radius:1.6rem 1.5rem .35rem 1.7rem; rotate:.7deg; transform-origin:100% 100% }
-.think { background:var(--them); border-radius:1.5rem 1.7rem 1.5rem .35rem; display:flex; gap:.45rem; padding:1.1rem 1.3rem } .think i { width:.75rem; height:.75rem; border-radius:50%; background:var(--mic); animation:hop .9s ease-in-out infinite } .think i:nth-child(2) { background:var(--blob); animation-delay:.14s } .think i:nth-child(3) { background:var(--you); animation-delay:.28s } @keyframes hop { 0%,60%,100% { transform:none } 30% { transform:translateY(-8px) } }
-#bar { position:relative; padding:1.1rem var(--edge) max(1rem,env(safe-area-inset-bottom)); display:grid; justify-items:center; gap:.3rem }
-#bar::before { content:""; position:absolute; z-index:-1; inset:1.9rem -14vw -4rem; background:var(--hill); border:3px solid var(--line); border-radius:47% 53% 0 0/3.400rem 2.200rem 0 0 }
-#status { font-weight:500; font-size:1.08rem; line-height:1.3; text-align:center; text-wrap:balance; max-width:24rem } #status:not(:empty) { background:var(--them); border:3px solid var(--line); border-radius:1.2rem; padding:.3rem 1rem .2rem; margin-bottom:.45rem }
-#mic { display:grid; justify-items:center; gap:.4rem; font-weight:800; font-size:1.1rem } #mic svg { width:5.2rem; height:5.2rem; padding:1.35rem; border-radius:47% 53% 50% 50%/52% 48% 54% 46%; background:var(--mic); border:3px solid var(--line); box-shadow:3px 5px 0 var(--line); fill:none; stroke:#2B2350; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transition:translate .12s,box-shadow .12s,background-color .3s; scale:calc(1 + var(--mic-loud,0)*.2) }
-#mic:active svg { translate:2px 4px; box-shadow:1px 1px 0 var(--line) } #mic:disabled { cursor:default } #mic:disabled svg { opacity:.55 } #mic .i-stop { display:none; fill:currentColor; color:#2B2350 } #mic.on .i-mic, #mic.cut .i-mic { display:none } #mic.on .i-stop, #mic.cut .i-stop { display:block } #mic.on svg { background:#FFD95E; animation:wob 1.3s ease-in-out infinite } @keyframes wob { 0%,100% { rotate:-4deg } 50% { rotate:4deg } }
-form { display:flex; width:min(100%,27rem); gap:.6rem; margin-top:.35rem } #text { flex:1; min-width:0; min-height:3rem; background:var(--them); border:3px solid var(--line); border-radius:1.4rem; padding:.35rem 1rem .25rem; font-size:1.08rem } #text::placeholder { color:var(--on-soft); opacity:1 } #send { min-height:3rem; padding:.2rem 1.1rem 0; font-weight:800; background:var(--you); color:#2B2350; border:3px solid var(--line); border-radius:1.4rem } #send:disabled { opacity:.6 }
-#talk :focus-visible { outline-color:var(--line) }
+.blob .fill { fill:var(--tint) } .blob .wave { fill:var(--ground); scale:calc(1 + var(--loud,0)*.16); animation:sway 11s ease-in-out infinite }
+@keyframes sway { 0%,100% { rotate:-8deg } 50% { rotate:9deg } }
+.stage .who { position:absolute; inset:3% 9% 9%; overflow:hidden; border-radius:44% 44% 47% 47%/50% 50% 46% 46% } .stage .who svg { position:absolute; inset:auto 0 -6%; height:auto }
+.stage .face { display:block } .stage .head { animation-duration:7s }
+.stage .eyes, .stage .mouth { transform-box:view-box } .stage .eyes { animation:blink 5.2s infinite } @keyframes blink { 0%,95%,100% { transform:scaleY(1) } 97.5% { transform:scaleY(.1) } }
+.stage .mouth { transform:scale(calc(.75 + var(--loud,0)*.3),min(1,calc(var(--loud,0)*2.2))) } .stage .smile { opacity:calc(1 - var(--loud,0)*9) }
+.tag { flex:1; min-width:0; margin-right:-1.1rem; z-index:1 } .tag h1 { font-size:clamp(2.1rem,10vw,4.6rem); line-height:.96 } .tag h1 span { display:table; line-height:1; background:var(--them); border-radius:.16em; padding:.05em .18em .1em } .tag h1 span + span { margin:-.02em 0 0 .5em }
+.tag p { font-size:.98rem; line-height:1.35; margin:.8rem 0 0 .3rem; max-width:11rem; color:var(--on-soft) }
+#talk.deep .figure { width:min(32vw,18svh) } #talk.deep .tag h1 { font-size:clamp(1.6rem,7vw,3rem) } #talk.deep .tag p { display:none }
+#log { overflow-y:auto; overscroll-behavior:contain; padding:1.2rem var(--edge) 1.6rem; display:flex; flex-direction:column; gap:.95rem; scrollbar-width:none } #log:focus-visible { outline:none }
+#log > :first-child { margin-top:auto } #log > * { flex:none; animation:pop .55s cubic-bezier(.3,1.25,.5,1) both } @keyframes pop { from { opacity:0; transform:scale(.92) translateY(14px) } }
+.them, .you, .think { overflow-wrap:break-word; width:fit-content; max-width:min(88%,33rem); padding:.85rem 1.2rem .8rem; line-height:1.5 }
+.them { background:var(--them); font:400 1.24rem/1.5 var(--book); border-radius:1.5rem 1.6rem 1.5rem .35rem; transform-origin:0 100%; min-width:7rem; min-height:3.2rem }
+.them .ahead { display:none } .them button { font:400 .98rem var(--plain); color:var(--on-soft); min-height:2.3rem; margin-bottom:-.4rem; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--glow) }
+.you { align-self:flex-end; background:var(--you); font-size:1.14rem; border-radius:1.6rem 1.5rem .35rem 1.6rem; transform-origin:100% 100% }
+.think, .dots { display:flex; gap:.4rem } .think { background:var(--them); border-radius:1.5rem 1.6rem 1.5rem .35rem; padding:1.15rem 1.3rem } .think i, .dots i { width:.6rem; height:.6rem; border-radius:50%; background:var(--glow); animation:hop 1.1s ease-in-out infinite } :is(.think,.dots) i:nth-child(2) { opacity:.75; animation-delay:.15s } :is(.think,.dots) i:nth-child(3) { opacity:.5; animation-delay:.3s } @keyframes hop { 0%,60%,100% { transform:none } 30% { transform:translateY(-6px) } }
+#bar { position:relative; padding:1.2rem var(--edge) max(1rem,env(safe-area-inset-bottom)); display:grid; justify-items:center; gap:.3rem }
+#bar::before { content:""; position:absolute; z-index:-1; inset:1.9rem -14vw -4rem; background:var(--ground); border-radius:47% 53% 0 0/3.4rem 2.2rem 0 0 }
+#status { font-size:1.02rem; line-height:1.35; text-align:center; text-wrap:balance; max-width:24rem } #status:not(:empty) { background:var(--them); border-radius:1.2rem; padding:.4rem 1.1rem; margin-bottom:.4rem }
+#mic { display:grid; justify-items:center; gap:.4rem; font-weight:600 } #mic svg { width:5rem; height:5rem; padding:1.35rem; border-radius:47% 53% 50% 50%/52% 48% 54% 46%; background:var(--glow); fill:none; stroke:#FFF6E6; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:scale .12s,background-color .3s; scale:calc(1 + var(--mic-loud,0)*.2) } [data-theme=dark] #mic svg { stroke:#1A1208 }
+#mic:active svg { scale:.95 } #mic:disabled { cursor:default } #mic:disabled svg { opacity:.5 } #mic .i-stop { display:none; fill:currentColor; color:#FFF6E6 } [data-theme=dark] #mic .i-stop { color:#1A1208 } #mic.on .i-mic, #mic.cut .i-mic { display:none } #mic.on .i-stop, #mic.cut .i-stop { display:block } #mic.on svg { background:var(--on); stroke:var(--ground); animation:wob 1.8s ease-in-out infinite } #mic.on .i-stop { color:var(--ground) } @keyframes wob { 0%,100% { rotate:-3deg } 50% { rotate:3deg } }
+#form { display:flex; width:min(100%,27rem); gap:.5rem; margin-top:.35rem } #text { flex:1; min-width:0; min-height:3rem; background:var(--them); border:0; border-radius:1.5rem; padding:.35rem 1.15rem; font-size:1.05rem } #text::placeholder { color:var(--on-soft); opacity:1 } #send { min-height:3rem; padding:0 .9rem; font-weight:600 } #send:disabled { opacity:.5 }
+
+/* Adding a book */
+.addbook { position:relative; display:block; text-decoration:none; margin:clamp(3rem,10vw,5rem) var(--edge) 0 14%; padding:1.5rem 1.6rem 1.4rem; max-width:27rem; border-radius:1.6rem; rotate:-1deg; background:linear-gradient(var(--paper),var(--paper)) padding-box; border:2px dashed var(--pencil); transition:rotate .6s var(--ease) } .addbook:hover { rotate:0deg }
+.addbook .pencil { font-size:1.25rem } .addbook strong { display:block; font:400 clamp(1.9rem,8vw,2.8rem)/1 var(--display); margin:.2rem 0 .6rem } .addbook small { font-size:1rem; color:var(--soft) }
+#add { max-width:46rem; margin:0 auto; padding-bottom:5rem } #add .steps { font-size:clamp(2.9rem,14vw,6rem); padding-top:1.6rem }
+#addBody { padding:2rem var(--edge) 0 } #addBody .lead { margin-bottom:1.4rem } .small { font-size:1rem; margin-top:1.6rem; max-width:32rem } .soft { color:var(--soft) } .tell { font-size:1.2rem; margin:1.1rem 0; min-height:1.4em }
+#file:focus-visible + .pill { outline:2.5px solid var(--pencil); outline-offset:4px } label.pill { cursor:pointer }
+.which { display:grid; gap:.2rem; margin-top:1.4rem; max-width:32rem } .which label { color:var(--soft); margin-top:.7rem } .which input { background:none; border:0; border-bottom:1.5px dashed var(--pencil); border-radius:0; padding:.45rem .1rem; font:400 1.3rem var(--book) } .link { min-height:2.75rem; color:var(--soft); text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--pencil); justify-self:start }
+.matches { display:grid; gap:.3rem; margin-bottom:1.6rem } .match { display:flex; gap:1rem; align-items:center; text-align:left; padding:.6rem .7rem; border-radius:1.1rem; transition:background-color .3s } .match:nth-child(even) { margin-left:1.6rem } .match:hover, .match.chosen { background:color-mix(in srgb,var(--pencil) 14%,transparent) } .match img, .nocover { width:3rem; height:4.3rem; object-fit:cover; border-radius:.4rem; flex:none; background:color-mix(in srgb,var(--ink) 14%,transparent) } .match strong { display:block; font:400 1.2rem/1.25 var(--display) } .match small { color:var(--soft); font-size:.98rem }
+.ask p { font:400 1.2rem/1.5 var(--book); max-width:32rem; margin:1rem 0 1.6rem; min-height:1.5em } .dots { padding:.4rem 0 1rem } .ask .pill { background:var(--glow) }
+
 #problem { padding:30vh var(--edge); font:400 1.4rem/1.5 var(--book) } #problem .pill { margin-top:1.6rem; font:600 1.0625rem var(--plain) }
 
 @media (min-width:52rem) {
   .steps { font-size:clamp(5rem,9.4vw,8.4rem) } .steps span:nth-child(2) { margin-left:21% } .steps span:nth-child(3) { margin-left:6% } .steps span:nth-child(4) { margin-left:47% }
   .aside { position:absolute; right:var(--edge); top:7.6rem; margin:0 } #shelf { position:relative }
   #books { display:grid; grid-template-columns:1fr 1fr; padding:0 var(--edge); gap:0 7vw; margin-top:4.5rem }
-  .book, .book:nth-of-type(n) { width:auto; margin-left:0; margin-right:0 } .book:nth-of-type(1) { margin-top:0 } .book:nth-of-type(2) { margin-top:11rem }
-  .book:nth-of-type(2) strong { font-size:clamp(3rem,5.6vw,4.8rem) }
+  .book, .book:nth-of-type(n) { width:auto; margin-left:0; margin-right:0 } .book:nth-of-type(odd) { margin-top:0 } .book:nth-of-type(even) { margin-top:11rem }
+  .book:nth-of-type(even) strong { font-size:clamp(3rem,5.6vw,4.8rem) }
   /* wide: the picture hangs from the right, and the title leans into it */
   .scene { min-height:min(84svh,50rem) } .scene .art { left:34%; bottom:3rem; border-radius:0 0 0 38%/0 0 0 60% } .scene .art svg { height:auto; margin-top:-11% }
-  .scene .top, [data-book=crime] .scene .top { color:var(--ink); text-shadow:none } .scene h1 { padding-left:9vw } .about { padding-left:22vw } #home > .people, #homePeople .people, #end .people { padding-left:max(var(--edge),calc(50vw - 34rem)); padding-right:max(var(--edge),calc(50vw - 34rem)) }
+  .scene .top, [data-book=crime] .scene .top, [data-look] .scene .top:nth-child(n) { color:var(--ink); text-shadow:none } .scene h1 { padding-left:9vw } .about { padding-left:22vw } #home > .people, #homePeople .people, #end .people { padding-left:max(var(--edge),calc(50vw - 34rem)); padding-right:max(var(--edge),calc(50vw - 34rem)) }
   .person { max-width:40rem } .person q { font-size:1.5rem } .turn { padding-left:max(var(--edge),calc(50vw - 34rem)); padding-right:max(var(--edge),calc(50vw - 34rem)) }
   #talk { grid-template:auto minmax(0,1fr) auto/44% 1fr } #talk .top { grid-column:1/-1 } .stage, #talk.deep .stage { grid-row:2/4; flex-direction:column; align-items:center; justify-content:center }
-  .figure, #talk.deep .figure { order:0; width:min(36vw,54svh) } .tag { flex:none; margin:-2.6rem 0 0 } .tag h1, #talk.deep .tag h1 { font-size:clamp(2.8rem,4.6vw,4.4rem) } .tag p, #talk.deep .tag p { display:block; max-width:26rem; text-align:center; margin-inline:auto }
-  .them { font-size:1.4rem } #bar::before { left:-80vw; border-radius:62% 38% 0 0/4.6rem 2.6rem 0 0 }
+  .figure, #talk.deep .figure { order:0; width:min(36vw,54svh) } .tag { flex:none; margin:-2.6rem 0 0 } .tag h1, #talk.deep .tag h1 { font-size:clamp(2.8rem,4.8vw,4.6rem) } .tag p, #talk.deep .tag p { display:block; max-width:26rem; text-align:center; margin-inline:auto }
+  .them { font-size:1.4rem } #bar::before { left:-80vw; border-radius:62% 38% 0 0/4.6rem 2.6rem 0 0 } .book:nth-of-type(n+3) { margin-top:3rem } .addbook { margin-left:24%; margin-top:5rem }
 }
 @media (max-height:40rem) and (max-width:51.99rem) { .figure { width:min(36vw,22svh) } .tag p { display:none } #mic svg { width:3.8rem; height:3.8rem; padding:.95rem } }
 @media (prefers-reduced-motion:reduce) {

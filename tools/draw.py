@@ -4,7 +4,11 @@ Flat, cut-paper shapes in layers, so the page can move each layer a little.
 """
 import math
 import random
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from kirdaar.art import features  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "web" / "art"
 W, H = 480, 640
@@ -125,35 +129,20 @@ def crime():
         layer("near", rail, path("M-40 582 H520 V594 H-40Z", "#1F2A20"), path("M-40 628 H520 V700 H-40Z", "#1F2A20")))
 
 
-def features(name):
-    """A simple face. It stays hidden until you talk to them; the mouth opens with their voice."""
-    brow, eye, mouth, blush = {  # brows as two lines; eye height; mouth height; cheeks
-        "jonathan": ("M97 104 q8 -7 16 -3 M129 101 q8 -4 16 3", 118, 147, .45), "mina": ("M98 104 q7 -5 14 -2 M130 102 q7 -3 14 2", 118, 146, .7),
-        "raskolnikov": ("M99 112 l14 5 M145 112 l-14 5", 123, 149, .25), "razumihin": ("M95 102 q9 -8 18 -3 M129 99 q9 -5 18 3", 116, 156, .7),
-        "nastasya": ("M98 104 q7 -7 14 -4 M130 100 q7 -3 14 4", 118, 147, .85)}[name]
-    ink = "#2A1A14"
-    smile = f"M110 {mouth} q10 {-5 if name == 'raskolnikov' else 8} 20 0"
-    return layer("face", f'<path d="{brow}" fill="none" stroke="{ink}" stroke-width="3.4" stroke-linecap="round"/>',
-                 *(f'<ellipse cx="{x}" cy="{eye + 14}" rx="7.5" ry="4.5" fill="#F0705A" opacity="{blush}"/>' for x in (97, 144)),
-                 f'<g class="eyes" style="transform-origin:120px {eye}px">' + "".join(f'<ellipse cx="{x}" cy="{eye}" rx="4.4" ry="5.6" fill="{ink}"/><circle cx="{x + 1.5}" cy="{eye - 2}" r="1.5" fill="#fff"/>' for x in (106, 136)) + "</g>",
-                 f'<path class="smile" d="{smile}" fill="none" stroke="{ink if name != "razumihin" else "#F6C3A8"}" stroke-width="3.4" stroke-linecap="round"/>',
-                 f'<g class="mouth" style="transform-origin:120px {mouth}px"><ellipse cx="120" cy="{mouth + 2}" rx="10" ry="8.5" fill="#6B1F1F"/><ellipse cx="120" cy="{mouth + 6}" rx="6" ry="3.6" fill="#F2798A"/></g>')
-
-
 def bits():
     """Doodles for the talk screen, 100 by 100, with one thick line."""
-    line = 'stroke="#2B2350" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'
+    line = 'stroke="#2B2350" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"'
     eyes = lambda a, b, y, r=3.4: f'<circle cx="{a}" cy="{y}" r="{r}" fill="#2B2350"/><circle cx="{b}" cy="{y}" r="{r}" fill="#2B2350"/>'
     smile = lambda x, y, w=12: f'<path d="M{x - w / 2} {y} q{w / 2} {w * .6} {w} 0" fill="none" {line}/>'
     (OUT / "bits").mkdir(exist_ok=True)
     for name, body in {
-        "bat": f'<path d="M50 38 L42 26 L37 38 Q22 24 5 40 Q14 42 16 54 Q26 48 32 60 Q40 74 50 74 Q60 74 68 60 Q74 48 84 54 Q86 42 95 40 Q78 24 63 38 L58 26Z" fill="#A78BF5" {line}/>' + eyes(43, 57, 51) + smile(50, 59),
-        "moon": f'<path d="M62 10 Q24 14 22 50 Q24 88 64 90 Q42 72 42 50 Q42 26 62 10Z" fill="#FFD34E" {line}/>' + eyes(30, 30, 46) + '<ellipse cx="33" cy="58" rx="4" ry="3" fill="#FF8F6B"/>',
-        "star": f'<path d="M50 12 L61 38 L89 41 L68 60 L74 88 L50 73 L26 88 L32 60 L11 41 L39 38Z" fill="#FF9EC4" {line}/>' + eyes(43, 57, 52) + smile(50, 60, 10),
-        "garlic": f'<path d="M50 10 Q46 26 36 34 Q14 46 18 66 Q22 88 50 88 Q78 88 82 66 Q86 46 64 34 Q54 26 50 10Z" fill="#FFF6E2" {line}/><path d="M38 48 Q32 66 40 82 M62 48 Q68 66 60 82" fill="none" stroke="#E3C9A8" stroke-width="4" stroke-linecap="round"/>' + eyes(44, 58, 60) + smile(51, 68, 10),
-        "sun": f'<path d="M50 6 L58 22 L74 13 L75 31 L93 32 L82 47 L95 60 L78 65 L80 83 L64 77 L53 92 L43 77 L27 84 L28 66 L10 61 L22 48 L10 34 L28 31 L28 14 L43 22Z" fill="#FFB52E" {line}/><circle cx="52" cy="49" r="22" fill="#FFE08A"/>' + eyes(45, 60, 46) + smile(52, 54),
+        "bat": f'<path d="M50 38 L42 26 L37 38 Q22 24 5 40 Q14 42 16 54 Q26 48 32 60 Q40 74 50 74 Q60 74 68 60 Q74 48 84 54 Q86 42 95 40 Q78 24 63 38 L58 26Z" fill="#A78BF5" {line}/>',
+        "moon": f'<path d="M62 10 Q24 14 22 50 Q24 88 64 90 Q42 72 42 50 Q42 26 62 10Z" fill="#FFD34E" {line}/>' + '<ellipse cx="33" cy="58" rx="4" ry="3" fill="#FF8F6B"/>',
+        "star": f'<path d="M50 12 L61 38 L89 41 L68 60 L74 88 L50 73 L26 88 L32 60 L11 41 L39 38Z" fill="#FF9EC4" {line}/>',
+        "garlic": f'<path d="M50 10 Q46 26 36 34 Q14 46 18 66 Q22 88 50 88 Q78 88 82 66 Q86 46 64 34 Q54 26 50 10Z" fill="#FFF6E2" {line}/><path d="M38 48 Q32 66 40 82 M62 48 Q68 66 60 82" fill="none" stroke="#E3C9A8" stroke-width="4" stroke-linecap="round"/>',
+        "sun": f'<path d="M50 6 L58 22 L74 13 L75 31 L93 32 L82 47 L95 60 L78 65 L80 83 L64 77 L53 92 L43 77 L27 84 L28 66 L10 61 L22 48 L10 34 L28 31 L28 14 L43 22Z" fill="#FFB52E" {line}/><circle cx="52" cy="49" r="22" fill="#FFE08A"/>',
         "hat": f'<path d="M28 68 L24 20 Q48 28 74 18 L72 68Z" fill="#5B6BE0" {line}/><path d="M8 68 Q50 84 92 66 Q92 80 50 86 Q10 86 8 68Z" fill="#5B6BE0" {line}/><path d="M27 54 Q50 62 73 53" stroke="#FF8F6B" stroke-width="9" fill="none"/>',
-        "soup": f'<path d="M34 34 q-7 -8 0 -15 q6 -7 0 -14 M54 34 q-7 -8 0 -15 q6 -7 0 -14" fill="none" stroke="#FF9EC4" stroke-width="5" stroke-linecap="round"/><path d="M10 46 H90 Q88 86 50 88 Q12 86 10 46Z" fill="#FF6F61" {line}/><path d="M10 46 Q50 58 90 46 Q50 34 10 46Z" fill="#FFD34E" {line}/>' + eyes(41, 59, 66) + smile(50, 73),
+        "soup": f'<path d="M34 34 q-7 -8 0 -15 q6 -7 0 -14 M54 34 q-7 -8 0 -15 q6 -7 0 -14" fill="none" stroke="#FF9EC4" stroke-width="5" stroke-linecap="round"/><path d="M10 46 H90 Q88 86 50 88 Q12 86 10 46Z" fill="#FF6F61" {line}/><path d="M10 46 Q50 58 90 46 Q50 34 10 46Z" fill="#FFD34E" {line}/>',
         "coin": f'<circle cx="50" cy="50" r="36" fill="#8BD68A" {line}/><circle cx="50" cy="50" r="24" fill="none" stroke="#4FA861" stroke-width="4"/><path d="M44 40 h8 v22" fill="none" {line}/>',
     }.items():
         (OUT / "bits" / f"{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{body}</svg>\n', "utf-8")

@@ -44,13 +44,19 @@ def from_file(path: Path, name: str = "") -> dict:
 
 def search(title: str, author: str = "", isbn: str = "", most: int = 6, http: httpx.Client | None = None) -> list[dict]:
     """Books to choose from. Tries the ISBN, then title with author, then all the words together."""
-    http = http or httpx.Client(timeout=12, headers={"User-Agent": "Kirdaar reading app"})
+    http = http or httpx.Client(timeout=7, headers={"User-Agent": "Kirdaar reading app"})
     words = f"{title} {author}".strip()
     tries = [{"isbn": isbn}] if isbn else []
     tries += [{"title": title, "author": author}] if title and author else []
     tries += [{"q": words}] if words else []
     for query in tries:
-        r = http.get(SEARCH, params=query | {"fields": FIELDS, "limit": most})
+        for last in (False, True):  # one quiet second try: connections are sometimes dropped
+            try:
+                r = http.get(SEARCH, params=query | {"fields": FIELDS, "limit": most})
+                break
+            except httpx.TransportError:
+                if last:
+                    raise
         r.raise_for_status()
         if books := [{"id": b["key"], "title": b["title"], "author": ", ".join(b.get("author_name", [])[:2]),
                       "year": b.get("first_publish_year"), "cover": COVER.format(b["cover_i"]) if b.get("cover_i") else ""}

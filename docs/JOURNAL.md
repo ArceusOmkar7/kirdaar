@@ -100,6 +100,21 @@ talk. Reading stays calm, so opening a chat feels like the characters coming ali
 keyless searches once a shared daily limit is used up, so we use Open Library. It knows Hindi and Marathi titles, but a messy file name
 ("the guide rk narayan") did not find the novel, so readers must be able to correct the words. (Not in the app yet.)
 
+## Any book
+
+**Uploads.** A reader can add an English EPUB. It stays in their browser. Each chapter they finish is worked out in 5 to 20 seconds for
+about ₹0.70: who is in it, who was there for each paragraph, and what each person feels now. The server keeps nothing.
+
+**What went wrong on the way**, tried on *Pride and Prejudice* and *Wuthering Heights*:
+
+- Asked for the cast as JSON, 105B ran on until the answer broke. Asked for one plain line per name, it did not.
+- It invented a narrator for Austen. Counting "I" outside quotation marks settles that, and Prism picks who the "I" is.
+- Lizzy and Elizabeth were two people, while Mr. and Mrs. Heathcliff were one. Prism now compares names in pairs, and code never joins a Mr. to a Mrs.
+- "Mrs." ended sentences, which cut the notes in half.
+
+**No list of spoilers for an unknown book?** For a famous one, what the model already knows is exactly what it could let slip. So it lists the
+book's biggest spoilers once, and Prism guards each of them until a chapter tells it.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply used up our
@@ -114,6 +129,6 @@ keyless searches once a shared daily limit is used up, so we use Open Library. I
 - At chapter 14 Jonathan can sound frightened when he should be relieved.
 - *Crime and Punishment* has people to talk to only up to the end of Part II, and its spoiler
   test has been run only in English and Hindi.
-- A new book still needs a person: the tool finds who knows what, but situations, openings and
-  spoiler rules were written and checked by hand.
+- Books readers add are not checked by anyone, so their people slip up more than ours. They have been tried on the first
+  chapters of two novels only, and work only in English.
 - The microphone fix has not been confirmed on the phone that failed, nor tried with background noise.

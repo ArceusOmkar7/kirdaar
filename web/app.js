@@ -35,7 +35,9 @@ const post = (path, body) => api(path, { method: "POST", headers: { "Content-Typ
 
 function show(id) {
   document.body.dataset.screen = id;
-  if (book && id !== "shelf") document.body.dataset.book = book.id; else delete document.body.dataset.book;
+  const inside = book && id !== "shelf" && id !== "add";
+  if (inside) document.body.dataset.book = book.mine ? "own" : book.id; else delete document.body.dataset.book;
+  if (inside && book.mine) document.body.dataset.look = book.look; else delete document.body.dataset.look;
   for (const m of document.querySelectorAll("main")) m.hidden = m.id !== id;
   document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue(id === "talk" ? "--sky" : "--paper").trim();
   for (const e of document.querySelectorAll(`#${id} [data-in]:not(.in)`)) arrivals.observe(e);
@@ -73,12 +75,15 @@ function stroke(kind, width = 5) {
 // The drawings are put in the page itself, so that their parts can move.
 const drawings = {};
 function draw(name, box) {
+  if (name.includes("<svg")) { box.innerHTML = name; return box; } // drawn for a reader's own book
   drawings[name] ??= fetch(`art/${name}.svg`).then(r => r.ok ? r.text() : "").catch(() => "");
   drawings[name].then(svg => { box.innerHTML = svg.replace(/(id="|url\(#)/g, `$1${name}${++drawn}-`.replace(/\d+-$/, "-")); });
   return box;
 }
 let drawn = 0;
-const portrait = id => ({ rodion_romanovitch_raskolnikov: "raskolnikov" })[id] || id;
+const portrait = id => book?.mine ? book.state.people[id].portrait : ({ rodion_romanovitch_raskolnikov: "raskolnikov" })[id] || id;
+const TITLE = /^(Mr|Mrs|Ms|Miss|Dr|Sir|Lady|Lord|Count|Madam|Madame|Captain|Professor|The)\b/;
+const short = name => TITLE.test(name) ? name : name.split(" ")[0];
 
 const steps = title => title.split(" ").reduce((lines, w) => { // a short word stays with the one before it
   if (lines.length && w.length < 4) lines[lines.length - 1] += ` ${w}`; else lines.push(w);
@@ -106,8 +111,9 @@ async function route() {
   if (slug === "read" || slug === "talk") return location.replace(`#/dracula/${[slug, screen, number].filter(Boolean).join("/")}`);
   const n = Number(number);
   try {
-    books ??= await api("/api/books");
+    books ??= [...await api("/api/books"), ...await owned.list()];
     if (here !== visit) return;
+    if (slug === "add") { book = null; return add(); }
     book = books.find(b => b.id === slug);
     if (!book) return shelf();
     mine = saved.books[slug] ??= { at: 1, finished: 0, places: {} };
@@ -128,10 +134,11 @@ function shelf() {
   $("books").replaceChildren(...books.map(b => {
     const at = saved.books[b.id], started = at?.finished || at?.places[at.at];
     const a = make("a", { className: "book", href: `#/${b.id}` },
-      draw(b.id, make("div", { className: "art" })), make("strong", {}, ...steps(b.title)),
-      make("small", { textContent: b.author.split(",")[0] }),
+      draw(b.scene || b.id, make("div", { className: "art" })), make("strong", {}, ...steps(b.title)),
+      make("small", { textContent: b.author.split(",")[0] || "Your book" }),
       ...(started ? [make("small", { className: "at", textContent: `You're at ${b.labels[at.at - 1].replace(/^Chapter/, "chapter")}` })] : []));
-    a.dataset.book = b.id; a.dataset.in = "";
+    a.dataset.book = b.mine ? "own" : b.id; if (b.mine) a.dataset.look = b.look;
+    a.dataset.in = "";
     return a;
   }));
   const ring = document.querySelector("#shelf .ringed");
@@ -172,23 +179,191 @@ async function home(here) {
   document.title = `${book.title}, Kirdaar`;
   $("title").replaceChildren(...steps(book.title));
   $("title").style.setProperty("--long", Math.max(...[...$("title").children].map((l, i) => l.textContent.trim().length + (i ? 1.6 : 0))));
-  $("author").textContent = `by ${book.author}`;
+  $("author").textContent = book.author ? `by ${book.author}` : "";
   $("about").textContent = book.about;
-  $("note").textContent = `Before you start: ${book.content_note.replace(/^A (.*?): /, "").replace(/^./, c => c.toLowerCase())}`;
+  $("note").hidden = !!book.mine; $("mineNote").hidden = !book.mine;
+  if (!book.mine) $("note").textContent = `Before you start: ${book.content_note.replace(/^A (.*?): /, "").replace(/^./, c => c.toLowerCase())}`;
   $("resume").textContent = mine.finished || mine.places[mine.at] ? `Continue ${mid(mine.at)}` : "Start reading";
   $("resume").href = link("read", mine.at);
   $("finished").replaceChildren(...["nothing yet", ...book.labels].map((l, i) =>
     make("option", { value: i, textContent: l.replace(/^Chapter/, "chapter") })));
   $("finished").value = mine.finished;
   $("homePeople").replaceChildren();
-  if ($("scene").dataset.of !== book.id) { $("scene").dataset.of = book.id; $("scene").innerHTML = ""; draw(book.id, $("scene")); }
+  if ($("scene").dataset.of !== book.id) { $("scene").dataset.of = book.id; $("scene").innerHTML = ""; draw(book.scene || book.id, $("scene")); }
   road();
   show("home"); scrollTo(0, 0);
   if (!mine.finished) return;
+  if (book.mine) { $("homePeople").replaceChildren(...found(mine.finished)); return show("home"); }
   const at = Math.min(mine.finished, book.last_talk);
   const { people } = await api(`/api/books/${book.id}/chapters/${at}`);
   if (here !== visit) return;
   $("homePeople").replaceChildren(...waiting(at, people)); show("home");
+}
+
+/* Books readers add. They live in this browser only (IndexedDB): the text in one place,
+   and what has been worked out about it, chapter by chapter, in another. */
+
+const owned = {
+  db: null,
+  async open() {
+    return this.db ??= await new Promise((done, fail) => {
+      const r = indexedDB.open("kirdaar", 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore("books", { keyPath: "id" }); r.result.createObjectStore("text"); };
+      r.onsuccess = () => done(r.result);
+      r.onerror = () => fail(new Error("This browser won't let the app store books. A private window can cause that."));
+    });
+  },
+  async run(store, mode, act) {
+    const db = await this.open();
+    return new Promise((done, fail) => {
+      const t = db.transaction(store, mode), r = act(t.objectStore(store));
+      t.oncomplete = () => done(r?.result);
+      t.onerror = t.onabort = () => fail(new Error("There isn't enough room in this browser to keep the book."));
+    });
+  },
+  async list() { try { return await this.run("books", "readonly", s => s.getAll()); } catch { return []; } },
+  keep(b) { return this.run("books", "readwrite", s => s.put(b)); },
+  text(id) { return this.run("text", "readonly", s => s.get(id)); },
+  async chapter(b, n) {
+    const chapters = await this.text(b.id);
+    if (!chapters) throw new Error("This book's text is no longer in this browser. Please add it again.");
+    return { segments: [{ title: chapters[n - 1].title, paragraphs: chapters[n - 1].paragraphs }] };
+  },
+  // Who can be talked to after chapter n, with the latest first line each of them has.
+  people(b, n) {
+    const latest = o => o[Math.max(...Object.keys(o).map(Number).filter(k => k <= n))];
+    return Object.entries(b.state?.people || {}).filter(([, p]) => p.from_chapter <= n)
+      .map(([id, p]) => ({ id, name: b.state.cast[id].name, opening: latest(p.openings) })).filter(p => p.opening);
+  },
+  async meet(n, who, language) {
+    const chapters = (await this.text(book.id)).slice(0, n).map(c => c.paragraphs);
+    const { cast, people, units, facts, names, prepared } = book.state;
+    const drawn = Object.fromEntries(Object.entries(people).map(([k, { portrait, ...p }]) => [k, p]));
+    return post("/api/own/conversations", { title: book.title, character: who, chapter: n, language, chapters, state: { cast, people: drawn, units, facts, names, prepared } });
+  },
+  async remove(b) {
+    await this.run("books", "readwrite", s => s.delete(b.id)); await this.run("text", "readwrite", s => s.delete(b.id));
+    books = books.filter(x => x !== b); delete saved.books[b.id]; save();
+  },
+};
+
+$("remove").onclick = async () => {
+  if (!confirm(`Remove ${book.title} and its conversations' notes from this browser?`)) return;
+  await owned.remove(book); location.hash = "#/";
+};
+
+// The end of a chapter in a reader's own book: the people in it, or the offer to find them.
+let finding = null; // { book, to, step } while chapters are being got ready
+function found(n) {
+  const ready = book.state?.prepared || 0, folk = owned.people(book, Math.min(n, ready));
+  if (ready >= n) return folk.length ? waiting(n, folk) : [panel("Nobody has said enough yet", "Read on a little. People can talk once they've had a real part in the story.")];
+  const many = n - ready;
+  if (finding?.book === book) return [panel("Meeting the people…", "", "working")];
+  const go = make("button", { className: "pill", textContent: many > 1 ? `Find the people in ${many} chapters` : "Find the people in it" });
+  go.onclick = () => find(n);
+  return [panel("Who did you meet?", many > 1
+    ? `Kirdaar reads what you've read and works out who was there and what each of them knows. About ${Math.ceil(many * .4)} minute${many > 2 ? "s" : ""}.`
+    : "Kirdaar reads this chapter and works out who was there and what each of them knows. It takes about half a minute.", "", go)];
+}
+
+function panel(title, text, kind = "", ...more) {
+  const d = make("div", { className: `people ask ${kind}` }, make("h2", { textContent: title }), make("p", { className: "step", role: "status", textContent: text }), ...more);
+  if (kind) d.append(make("div", { className: "dots" }, make("i"), make("i"), make("i")));
+  return d;
+}
+
+async function find(n) {
+  const b = book, tell = text => { finding && (finding.step = text); const p = document.querySelector(".ask .step"); if (p && book === b) p.textContent = text; };
+  finding = { book: b };
+  redraw(b);
+  let trouble = "";
+  try {
+    const chapters = await owned.text(b.id);
+    for (let k = (b.state?.prepared || 0) + 1; k <= n; k++) {
+      tell(n > k || k > 1 ? `Chapter ${k} of ${n}` : "Opening the chapter");
+      const { job } = await post("/api/own/chapters", { title: b.title, author: b.author, number: k, paragraphs: chapters[k - 1].paragraphs, state: b.state });
+      for (;;) {
+        await new Promise(done => setTimeout(done, 1500));
+        const j = await api(`/api/own/jobs/${job}`);
+        if (j.error) throw new Error(j.error);
+        if (j.done) { b.state = j.state; b.last_talk = j.state.prepared; await owned.keep(b); break; }
+        tell(n > 1 ? `Chapter ${k}: ${j.step.toLowerCase()}` : j.step);
+      }
+    }
+  } catch (e) { trouble = e.message; }
+  finding = null;
+  redraw(b);
+  if (trouble && book === b) { const p = document.querySelector(".ask .step"); if (p) p.textContent = trouble; }
+}
+
+function redraw(b) {
+  if (book !== b) return;
+  if (!$("read").hidden) { $("end").replaceChildren(...found(mine.at)); show("read"); }
+  else if (!$("home").hidden && mine.finished) { $("homePeople").replaceChildren(...found(mine.finished)); show("home"); }
+}
+
+/* Adding a book: choose the file, say which book it is, and that's all. */
+
+function add() {
+  document.title = "Add your own book";
+  document.querySelector("#add .steps").dataset.in = "";
+  const file = make("input", { type: "file", accept: ".epub,application/epub+zip", id: "file", className: "sr" });
+  const pick = make("label", { className: "pill", htmlFor: "file", textContent: "Choose an EPUB" });
+  const tell = make("p", { className: "pencil tell", role: "status" });
+  file.onchange = async () => {
+    if (!file.files[0]) return;
+    tell.textContent = "Opening the book…"; file.disabled = true;
+    const here = visit;
+    try {
+      const f = file.files[0];
+      const got = await api(`/api/own/read?name=${encodeURIComponent(f.name)}`, { method: "POST", body: f });
+      if (here !== visit) return;
+      if (!got.english) throw new Error("Only books in English work for now. You can still talk about them in Hindi, Marathi or Gujarati.");
+      which(got);
+    } catch (e) { if (here === visit) { tell.textContent = e.message; file.disabled = false; file.value = ""; } }
+  };
+  $("addBody").replaceChildren(make("p", { className: "lead", textContent: "Read it here, then talk to the people you meet in it." }), file, pick, tell,
+    make("p", { className: "soft small", textContent: "Only add books you're allowed to use. The book stays in this browser. Each chapter you finish is sent to our server and Sarvam to find its people, and isn't kept there. An app like Calibre can turn other files into EPUBs." }));
+  show("add"); scrollTo(0, 0);
+}
+
+function which(got) {
+  const title = make("input", { value: got.title, maxLength: 150, id: "bookTitle" }), author = make("input", { value: got.author, maxLength: 100, id: "bookAuthor" });
+  const list = make("div", { className: "matches" }), tell = make("p", { className: "pencil tell", role: "status" });
+  const use = make("button", { className: "pill", type: "button", textContent: "Add this book" }), again = make("button", { className: "link", textContent: "Search again" });
+  const form = make("form", { className: "which" }, make("label", { textContent: "Title", htmlFor: "bookTitle" }), title, make("label", { textContent: "Author", htmlFor: "bookAuthor" }), author, again);
+  const look = async () => {
+    list.replaceChildren(); tell.textContent = "Looking it up…";
+    try {
+      const books = await api(`/api/own/search?${new URLSearchParams({ title: title.value.trim(), author: author.value.trim(), isbn: got.isbn })}`);
+      tell.textContent = books.length ? "Is it one of these? Tap it to fill in the details." : "Not in the list. Check the words, or just add it as it is.";
+      list.replaceChildren(...books.map(b => {
+        const m = make("button", { type: "button", className: "match" }, b.cover ? make("img", { src: b.cover, alt: "", loading: "lazy", onerror: e => e.target.replaceWith(make("span", { className: "nocover" })) }) : make("span", { className: "nocover" }),
+          make("span", {}, make("strong", { textContent: b.title }), make("small", { textContent: [b.author, b.year].filter(Boolean).join(", ") })));
+        m.onclick = () => { title.value = b.title; author.value = b.author; got.isbn = ""; for (const x of list.children) x.classList.toggle("chosen", x === m); };
+        return m;
+      }));
+    } catch (e) { tell.textContent = e.message; }
+  };
+  form.onsubmit = e => { e.preventDefault(); got.isbn = ""; look(); };
+  use.onclick = async () => {
+    if (!title.value.trim()) { tell.textContent = "It needs a title."; return title.focus(); }
+    use.disabled = true; tell.textContent = "Drawing its cover…"; list.replaceChildren();
+    const here = visit;
+    try {
+      const about = { title: title.value.trim(), author: author.value.trim() };
+      const cover = await post("/api/own/cover", { ...about, sample: got.chapters[0].paragraphs.join("\n").slice(0, 8000) });
+      const b = { id: `own-${Date.now().toString(36)}`, mine: true, ...about, ...cover, labels: got.chapters.map(c => c.label), last_talk: 0, content_note: "", state: null };
+      await owned.run("text", "readwrite", s => s.put(got.chapters.map(({ title, paragraphs }) => ({ title, paragraphs })), b.id));
+      await owned.keep(b);
+      books.push(b);
+      navigator.storage?.persist?.().catch(() => {});
+      if (here === visit) location.hash = `#/${b.id}`;
+    } catch (e) { if (here === visit) { use.disabled = false; tell.textContent = e.message; } }
+  };
+  $("addBody").replaceChildren(make("p", { className: "lead", textContent: got.sure ? "Is this the book?" : "Which book is this? The file doesn't say clearly." }),
+    make("p", { className: "soft small", textContent: `${got.chapters.length} chapters found.` }), form, tell, list, use);
+  look();
 }
 
 $("finished").onchange = e => {
@@ -202,7 +377,7 @@ $("finished").onchange = e => {
 const sentence = t => /[a-z]/.test(t) ? t : t.toLowerCase().replace(/(^|[\s.“(])\p{L}/gu, c => c.toUpperCase());
 
 async function read(n, here) {
-  const c = await api(`/api/books/${book.id}/chapters/${n}`);
+  const c = book.mine ? await owned.chapter(book, n) : await api(`/api/books/${book.id}/chapters/${n}`);
   if (here !== visit) return;
   $("readWhere").textContent = label(n);
   $("toBook").textContent = book.title; $("toBook").href = link();
@@ -213,8 +388,8 @@ async function read(n, here) {
     [...(s.title ? [make("h2", { textContent: sentence(s.title) })] : []), ...s.paragraphs.map(p => make("p", { textContent: p }))]));
   $("page").lang = "en";
   [...$("page").querySelectorAll("p")].find(p => p.textContent.length > 120)?.classList.add("first");
-  $("read").classList.toggle("nobody-here", !c.people.length);
-  $("end").replaceChildren(...waiting(n, c.people));
+  $("read").classList.toggle("nobody-here", !book.mine && !c.people.length);
+  $("end").replaceChildren(...(book.mine ? found(n) : waiting(n, c.people)));
   $("prev").hidden = n === 1; $("prev").href = link("read", n - 1);
   $("next").hidden = n === book.labels.length; $("next").href = link("read", n + 1);
   mine.at = n; save();
@@ -263,13 +438,13 @@ function waiting(n, people) {
     const line = make("q");
     lines.push([line, p.opening]);
     const a = make("a", { className: "person", href: link("talk", n, p.id) }, draw(portrait(p.id), make("div", { className: "who" })),
-      make("div", {}, line, make("span", { className: "go", textContent: `Talk to ${p.name.split(" ")[0]}` })));
+      make("div", {}, line, make("span", { className: "go", textContent: `Talk to ${short(p.name)}` })));
     a.dataset.in = ""; a.style.setProperty("--wait", `${i * .12}s`);
     return a;
   });
   const speakIn = () => lines.forEach(([line, opening]) => { line.textContent = opening[saved.language]; line.lang = saved.language; });
   speakIn();
-  const heading = people.length > 1 ? "They're here, if you'd like to talk" : `${people[0].name.split(" ")[0]} is here, if you'd like to talk`;
+  const heading = people.length > 1 ? "They're here, if you'd like to talk" : `${short(people[0].name)} is here, if you'd like to talk`;
   return [make("div", { className: "people" }, make("h2", { textContent: heading }),
     make("fieldset", { className: "langs" }, make("legend", { className: "sr", textContent: "Language to talk in" }), ...choose), ...cards)];
 }
@@ -278,20 +453,20 @@ function waiting(n, people) {
 
 // Doodles behind the conversation: which, where (% across and down), how big, and when they start to sway.
 const BITS = {
-  dracula: [["moon", 5, 28, 3.4, 0], ["bat", 82, 37, 3.8, -2], ["star", 37, 36, 2.2, -1], ["garlic", 86, 63, 3, -3], ["bat", 44, 51, 2.4, -4]],
-  crime: [["sun", 4, 29, 4, 0], ["coin", 38, 36, 2.2, -2], ["hat", 82, 38, 3.4, -1], ["soup", 85, 62, 3.3, -3], ["coin", 48, 52, 1.9, -4]],
+  dracula: [["bat", 80, 37, 2.6, -2], ["star", 40, 34, 1.5, -1], ["bat", 88, 60, 1.8, -4]],
+  crime: [["hat", 82, 37, 2.4, -1], ["coin", 42, 34, 1.4, -2], ["soup", 87, 60, 2.2, -3]],
 };
 
 async function meet(n, who, here) {
   const language = saved.language;
-  const t = await post("/api/conversations", { book: book.id, character: who, chapter: n, language });
+  const t = book.mine ? await owned.meet(n, who, language) : await post("/api/conversations", { book: book.id, character: who, chapter: n, language });
   if (here !== visit) return;
   talk = { ...t, language };
   document.title = `${talk.name}, ${book.title}`;
   $("who").replaceChildren(...talk.name.split(" ").map(w => make("span", { textContent: `${w} ` })));
   $("portrait").innerHTML = ""; draw(portrait(who), $("portrait"));
-  $("talk").classList.remove("deep"); $("talk").dataset.who = portrait(who);
-  $("bits").replaceChildren(...(BITS[book.id] || BITS.dracula).map(([name, left, top, size, wait]) => {
+  $("talk").classList.remove("deep"); $("talk").dataset.who = book.mine ? "" : portrait(who);
+  $("bits").replaceChildren(...(BITS[book.id] || []).map(([name, left, top, size, wait]) => {
     const i = make("img", { src: `art/bits/${name}.svg`, alt: "" });
     i.style.cssText = `left:${left}%;top:${top}%;--w:${size}rem;--d:${wait}s`;
     return i;
@@ -299,7 +474,7 @@ async function meet(n, who, here) {
   $("talkWhere").textContent = `${book.title}, end of ${mid(n)}`;
   $("back").href = link("read", n); $("onward").href = link("read", n + 1);
   $("log").replaceChildren(); $("text").value = "";
-  setBusy(false, "Ask me anything! Or tell me something I don't know.");
+  setBusy(false, `Ask ${short(talk.name)} anything, or tell them something they don't know.`);
   show("talk"); scrollTo(0, 0); $("who").focus();
   answer(talk.opening);
 }

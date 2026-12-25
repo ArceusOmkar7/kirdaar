@@ -74,7 +74,7 @@ def read_blocks(path: Path) -> list[Block]:
     with zipfile.ZipFile(path) as z:
         for name in _spine(z):
             parser = _Blocks()
-            parser.feed(z.read(name).decode("utf-8"))
+            parser.feed(z.read(name).decode("utf-8", "replace"))
             parser.close()
             blocks += parser.blocks
     return blocks

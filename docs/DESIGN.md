@@ -8,9 +8,9 @@ where people wait.
 **Type.** Rozha One for titles (it has Latin and Devanagari), Literata for reading, Mukta for buttons and small text, Kalam for
 the pencil. Tiro and Mukta Vaani carry Hindi, Marathi and Gujarati. All are open fonts served from `web/fonts`.
 
-**The chat is a sticker book.** Reading is calm; talking is play. The talk screen has its own bright colours, thick outlines, Baloo
-letters, speech bubbles and small doodles from the book (`web/art/bits`). People are faceless on the page, and their faces wake up when you
-talk to them: eyes blink, and the mouth opens with their real voice.
+**Talking sits between the calm page and a cartoon.** The first version was too stiff and the second, all thick outlines and smiling garlic, too
+childish. It now uses the book's own colours, soft speech bubbles and a few small doodles (`web/art/bits`). People are faceless on the page, and
+their faces wake up when you talk to them: small eyes that blink, and a mouth that opens with their real voice.
 
 **Light and dark.** Light is the default. The moon or sun at the top of every screen switches, and the choice is remembered.
 
@@ -34,4 +34,5 @@ Drawn by `tools/draw.py` as flat cut paper. A new picture follows these rules:
 
 Sarvam 105B was tried on 25 December. Asked to draw, it did not finish a scene in 4,000 tokens, and its portrait was a few grey blocks.
 Asked to *choose* parts for a picture (time of day, landmark, hair, clothes, one object, colours), it gave sensible answers for
-three books in seconds, for about ₹0.1 or less each. So pictures for new books should be put together from a drawn kit, with 105B choosing the parts.
+three books in seconds, for about ₹0.1 or less each. So pictures for books that readers add are put together from a drawn
+kit, `kirdaar/art.py`, with 105B choosing the parts: six colour worlds, eight kinds of land, eleven landmarks, and people by age, skin, hair, hat, clothes and one object.
