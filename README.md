@@ -2,6 +2,8 @@
 
 **Talk to the characters in the book you're reading. They only know what you've read.**
 
+**Try it: https://kirdaar-8ki9.onrender.com** (the first visit after a quiet spell takes about a minute)
+
 Kirdaar (किरदार, "character") lets you stop at any chapter and have a spoken
 conversation with someone in the story, in Hindi, Marathi, Gujarati or English.
 They can't spoil the ending, because they haven't got there yet either.
