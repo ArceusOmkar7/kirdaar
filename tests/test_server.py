@@ -8,7 +8,8 @@ if not (BOOKS / "dracula.epub").exists():
 from fastapi.testclient import TestClient
 
 from kirdaar import server
-from kirdaar.talk import LONGEST, shorten, spoken_parts
+from kirdaar.sarvam import SarvamError
+from kirdaar.talk import LONGEST, shorten
 
 
 class Fake:
@@ -17,9 +18,11 @@ class Fake:
     def chat(self, messages): return "I am here."
     def yes_no(self, state, questions): return {k: 0.0 for k in questions}
     def listen(self, audio, language, names): return "नमस्ते"
-    def speak(self, text, language, speaker):
-        self.spoken.append((text, language, speaker))
-        return b"mp3"
+    def speak(self, text, language, voice): return b"mp3"
+    def speak_stream(self, text, language, voice):
+        self.spoken.append((text, language, voice["speaker"]))
+        yield b"so"
+        yield b"und!"
 
 
 @pytest.fixture
@@ -39,11 +42,44 @@ def test_a_spoken_turn(web):
     assert started["opening"]["turn"] == 0 and "जोनाथन" in started["opening"]["text"]
     base = f"/api/conversations/{started['id']}"
     assert web.post(f"{base}/listen", content=b"sound").json() == {"text": "नमस्ते"}
-    assert web.post(f"{base}/say", json={"text": "hello"}).json() == {"text": "I am here.", "turn": 1, "parts": 1}
-    r = web.get(f"{base}/audio/1/0")
+    assert web.post(f"{base}/say", json={"text": "hello"}).json() == {"text": "I am here.", "turn": 1}
+    assert web.get(f"{base}/voice/1").content == web.get(f"{base}/voice/1").content == b"sound!"
+    assert Fake.spoken.count(("I am here.", "hi", "ritu_hi_customer_warm")) == 1
+    assert web.get(f"{base}/voice/0").content == b"sound!"
+    r = web.get(f"{base}/audio/1")
     assert r.content == b"mp3" and r.headers["content-type"] == "audio/mpeg"
-    assert Fake.spoken[-1] == ("I am here.", "hi", "priya")
-    assert web.get(f"{base}/audio/1/1").status_code == 404
+    assert web.get(f"{base}/voice/2").status_code == web.get(f"{base}/audio/2").status_code == 404
+
+
+def test_interrupting(web):
+    sid = begin(web).json()["id"]
+    talk = server.session(sid).talk
+    web.post(f"/api/conversations/{sid}/say", json={"text": "hello"})
+    web.post(f"/api/conversations/{sid}/say", json={"text": "wait", "heard": 5})
+    assert [m["content"] for m in talk.history[-4:]] == ["hello", "I am", "wait", "I am here."]
+    assert web.post(f"/api/conversations/{sid}/say", json={"text": "x", "heard": -1}).status_code == 422
+
+
+def test_a_voice_that_fails_can_be_asked_for_again(web, monkeypatch):
+    def broken(*a):
+        raise RuntimeError("secret detail")
+        yield
+    good = Fake.speak_stream
+    monkeypatch.setattr(Fake, "speak_stream", broken)
+    base = f"/api/conversations/{begin(web).json()['id']}"
+    r = web.get(f"{base}/voice/0")
+    assert r.status_code == 502 and "secret" not in r.text
+    monkeypatch.setattr(Fake, "speak_stream", good)
+    assert web.get(f"{base}/voice/0").content == b"sound!"
+
+
+def test_running_out_of_credits_is_explained(web, monkeypatch):
+    base = f"/api/conversations/{begin(web).json()['id']}"
+
+    def broke(*a): raise SarvamError("/v2/chat/completions", 402, "secret detail")
+    monkeypatch.setattr(Fake, "chat", broke)
+    r = web.post(f"{base}/say", json={"text": "hello"})
+    assert r.status_code == 503 and "come back later" in r.text and "secret" not in r.text
 
 
 def test_bad_requests(web):
@@ -80,9 +116,3 @@ def test_long_replies_end_on_a_sentence():
     assert shorten("Short.") == "Short."
     assert shorten("यह एक वाक्य है। " * 60).endswith("।")
     assert len(shorten("word " * 400)) <= LONGEST + 1
-
-
-def test_spoken_parts_keep_every_word():
-    text = "मला भीती वाटते. हो. तुम्ही कोण आहात आणि मला इथून बाहेर पडायला मदत करू शकाल का? मी एकटा आहे."
-    parts = spoken_parts(text)
-    assert len(parts) > 1 and " ".join(parts) == text

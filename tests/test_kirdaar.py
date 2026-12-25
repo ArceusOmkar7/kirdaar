@@ -155,7 +155,73 @@ def test_speech_requests():
 
     client = Sarvam("k", httpx.MockTransport(handler))
     assert client.listen(b"x", "hi", ["हार्कर"]) == "हाँ"
-    assert client.speak("हाँ", "hi", "shubh") == b"mp3"
+    assert client.speak("हाँ", "hi", {"speaker": "shubh"}) == b"mp3"
+
+
+def test_streamed_speech_keeps_samples_whole():
+    class Split(httpx.SyncByteStream):
+        def __iter__(self): yield from (b"a", b"bcd", b"", b"ef")
+    client = Sarvam("k", httpx.MockTransport(lambda r: httpx.Response(200, stream=Split())))
+    assert b"".join(client.speak_stream("x", "hi", {})) == b"abcdef"
+    assert all(len(p) % 2 == 0 for p in client.speak_stream("x", "hi", {}))
+    client = Sarvam("k", httpx.MockTransport(lambda r: httpx.Response(402, text="no credits")))
+    with pytest.raises(RuntimeError, match="402"):
+        list(client.speak_stream("x", "hi", {}))
+
+
+def test_a_slow_check_is_asked_again():
+    waits = []
+
+    def handler(request):
+        waits.append(request.extensions["timeout"]["read"])
+        if len(waits) == 1:
+            raise httpx.ReadTimeout("slow", request=request)
+        return httpx.Response(200, json={"answers": {"q": {"noul": 0.7}}})
+    assert Sarvam("k", httpx.MockTransport(handler)).yes_no({}, {"q": "?"}) == {"q": 0.7}
+    assert waits == [1.2, 90]
+
+
+class Speaking(Fake):
+    voiced = ()
+
+    def speak_stream(self, text, language, voice):
+        self.voiced += (text,)
+        yield b"ab"
+        yield b"cd"
+
+
+def test_nothing_is_voiced_until_all_of_it_has_passed(book):
+    # The spoiler is in the last sentence: the harmless first one must not be spoken either.
+    bad = "I am well. The spoiler."
+    fake = Speaking([bad, "Fine. All of it."], bad={bad})
+    talk = Conversation(book, fake, "jonathan", 4)
+    parts = talk.stream("What happens?")
+    assert next(parts).text == "Fine. All of it." and fake.voiced == ()
+    assert list(parts) == [b"ab", b"cd"] and fake.voiced == ("Fine. All of it.",)
+    assert "spoiler" not in json.dumps(talk.history)
+
+
+def test_the_fallback_line_is_voiced(book):
+    fake = Speaking(["bad"] * ATTEMPTS, bad={"bad"})
+    list(Conversation(book, fake, "mina", 8, "hi").stream("What happens?"))
+    assert fake.voiced == (DEFLECT["hi"],)
+
+
+def test_only_what_was_heard_is_remembered(book):
+    talk = Conversation(book, Fake(["I saw him. He was on the ladder.", "Yes."]), "jonathan", 4)
+    talk.say("What did you see?")
+    talk.interrupted(11)
+    assert talk.history[-1] == {"role": "assistant", "content": "I saw him."}
+    talk.say("Go on")
+    assert "ladder" not in json.dumps(talk.client.sent[-1][1:])
+    talk.interrupted(0)
+    assert talk.history[-1]["content"] == "…"
+
+
+def test_every_language_has_a_voice(book):
+    for person in book.characters.values():
+        assert set(person["voices"]) == set(LANGUAGES)
+        assert all(v["model"] and v["speaker"] for v in person["voices"].values())
 
 
 # Chapters 15 to 27. The evidence for each is in docs/dracula-knowledge.md.

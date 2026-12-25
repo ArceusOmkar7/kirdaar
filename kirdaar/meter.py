@@ -9,6 +9,7 @@ folder holds the most, in rupees, that all logs may add up to. No file, no calls
 import fcntl
 import json
 import os
+import subprocess
 import tempfile
 import threading
 import time
@@ -20,6 +21,9 @@ PER_MINUTE = 50  # chat requests; the pay-as-you-go limit is 60
 # Rupees per million tokens: input, cached input, output.
 PRICES = {"sarvam-105b": (29.28, 10.98, 73.2), "sarvam-105b-conversations": (29.28, 10.98, 73.2),
           "sarvam-prism": (4, 4, 0), "embeddinggemma-2": (2, 2, 0)}
+# Rupees per character spoken, and per second heard (docs.sarvam.ai pricing, pay as you go).
+SPEECH = {"bulbul:v3": 3 / 1000, "bulbul:v4-flash": 2 / 1000}
+HEARING = 0.49 / 60
 
 
 class OverBudget(RuntimeError):
@@ -62,21 +66,53 @@ class Metered(Sarvam):
                 pause = 60 - (now - recent[0])
             time.sleep(max(pause, 0.2))
 
-    def _post(self, path, body=None, **form):
+    def _allow(self, path):
         self._check_limits()
         if "chat" in path:
             self._wait_for_slot()
-        start = time.time()
-        data = super()._post(path, body, **form)
-        u = data.get("usage") or {}
-        tokens = u.get("prompt_tokens") or u.get("input_tokens") or u.get("total_tokens") or 0
-        cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
-        out = u.get("completion_tokens") or 0
-        fresh_price, cached_price, out_price = PRICES.get((body or {}).get("model"), (0, 0, 0))
+
+    def _record(self, path, body, start, usage, **more):
+        tokens = usage.get("prompt_tokens") or usage.get("input_tokens") or usage.get("total_tokens") or 0
+        cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+        out = usage.get("completion_tokens") or 0
+        fresh_price, cached_price, out_price = PRICES.get(body.get("model"), (0, 0, 0))
+        rupees = ((tokens - cached) * fresh_price + cached * cached_price + out * out_price) / 1e6
+        if path.startswith("/text-to-speech"):
+            more["characters"] = len(body["text"])
+            rupees = len(body["text"]) * SPEECH[body["model"]]
+        rupees += more.get("heard", 0) * HEARING
         row = {"path": path, "seconds": round(time.time() - start, 2), "tokens": tokens, "cached": cached,
-               "out": out, "rupees": ((tokens - cached) * fresh_price + cached * cached_price + out * out_price) / 1e6}
+               "out": out, "rupees": rupees, "at": round(time.time(), 2), **more}
         with open(self.folder / f"{self.who}.log", "a") as f:
             f.write(json.dumps(row) + "\n")
         if hasattr(self.local, "calls"):
             self.local.calls.append(row)
+
+    def _post(self, path, body=None, **form):
+        self._allow(path)
+        start = time.time()
+        data = super()._post(path, body, **form)
+        more = {"heard": seconds(form["files"]["file"][1])} if path == "/speech-to-text" else {}
+        self._record(path, body or {}, start, data.get("usage") or {}, **more)
         return data
+
+    def _stream(self, path, body):
+        self._allow(path)
+        start, first = time.time(), None
+        try:
+            for data in super()._stream(path, body):
+                first = first or round(time.time() - start, 2)
+                yield data
+        finally:  # also when the caller stops early: all the text asked for is still charged
+            if first:
+                self._record(path, body, start, {}, first=first)
+
+
+def seconds(audio: bytes) -> float:
+    """Length of a recording in any format; 30, the longest allowed, if it can't be read."""
+    try:
+        raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", "-", "-f", "s16le", "-ac", "1", "-ar", "8000", "-"],
+                             input=audio, capture_output=True, timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        raw = b""
+    return round(len(raw) / 16000, 2) or 30.0

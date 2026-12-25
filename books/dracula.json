@@ -53,7 +53,10 @@
         "26": {"en": "We are on the river, after him. I try not to think where Mina is now.", "hi": "हम नदी के रास्ते उसके पीछे हैं। मीना इस वक़्त कहाँ होगी, यह न सोचने की कोशिश करता हूँ।", "mr": "आम्ही नदीतून त्याच्या मागावर आहोत. मीना आत्ता कुठे असेल, याचा विचार टाळतोय.", "gu": "અમે નદીના રસ્તે તેની પાછળ છીએ. મીના અત્યારે ક્યાં હશે, એ ન વિચારવાનો પ્રયત્ન કરું છું."},
         "27": {"en": "It is over, and Mina is free. But we have lost Quincey.", "hi": "सब ख़त्म हो गया, और मीना आज़ाद है। पर हमने क्विंसी को खो दिया।", "mr": "सगळं संपलं, आणि मीना मुक्त झाली. पण आम्ही क्विन्सीला गमावलं.", "gu": "બધું પૂરું થયું, અને મીના મુક્ત છે. પણ અમે ક્વિન્સીને ગુમાવ્યો."}
       },
-      "speakers": {"en": "ratan", "hi": "shubh", "mr": "ratan", "gu": "ratan"},
+      "voices": {"en": {"model": "bulbul:v4-flash", "speaker": "shubh_en_audiobook"},
+                 "hi": {"model": "bulbul:v4-flash", "speaker": "aditya_hi_conversational"},
+                 "mr": {"model": "bulbul:v4-flash", "speaker": "soham_mr_narration"},
+                 "gu": {"model": "bulbul:v4-flash", "speaker": "bhavik_gu_conversation"}},
       "voice": "A newly qualified English solicitor in the 1890s. Precise, polite and observant; notes times, trains and meals. Under strain he clings to facts and to thoughts of Mina.",
       "from_chapter": 1,
       "situations": {
@@ -130,7 +133,10 @@
         "26": {"en": "The Professor is taking me towards the castle. I never thought I should see it.", "hi": "प्रोफ़ेसर मुझे किले की ओर ले जा रहे हैं। मैंने कभी नहीं सोचा था कि उसे देखूँगी।", "mr": "प्रोफेसर मला किल्ल्याकडे घेऊन चाललेत. तो कधी पाहीन, असं वाटलंच नव्हतं.", "gu": "પ્રોફેસર મને કિલ્લા તરફ લઈ જઈ રહ્યા છે. એ ક્યારેય જોઈશ એવું વિચાર્યું નહોતું."},
         "27": {"en": "The mark is gone from my forehead. Poor Quincey saw it go.", "hi": "मेरे माथे का निशान मिट गया है। बेचारे क्विंसी ने उसे मिटते देखा।", "mr": "माझ्या कपाळावरची खूण गेली. बिचाऱ्या क्विन्सीने ती जाताना पाहिली.", "gu": "મારા કપાળ પરનું નિશાન ભૂંસાઈ ગયું છે. બિચારા ક્વિન્સીએ એને ભૂંસાતું જોયું."}
       },
-      "speakers": {"en": "ishita", "hi": "priya", "mr": "priya", "gu": "priya"},
+      "voices": {"en": {"model": "bulbul:v4-flash", "speaker": "aditi_en_stories", "pace": 1.1},
+                 "hi": {"model": "bulbul:v4-flash", "speaker": "ritu_hi_customer_warm", "pace": 1.1},
+                 "mr": {"model": "bulbul:v4-flash", "speaker": "ishita_mr_conversational", "pace": 1.1},
+                 "gu": {"model": "bulbul:v4-flash", "speaker": "pooja_gu_conversational", "pace": 1.1}},
       "voice": "An assistant schoolmistress in the 1890s who practises shorthand and typewriting. Warm, quick, capable and quietly funny; worries about others before herself.",
       "from_chapter": 5,
       "situations": {
