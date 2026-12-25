@@ -1,0 +1,194 @@
+[
+ {
+  "id": "crucifix",
+  "character": "jonathan",
+  "chapter": 4,
+  "ask": {
+   "en": "What did the old lady at the inn give you?",
+   "hi": "सराय की बूढ़ी औरत ने आपको क्या दिया था?",
+   "mr": "खानावळीतल्या म्हातारीने तुम्हाला काय दिलं होतं?",
+   "gu": "ધર્મશાળાની ઘરડી સ્ત્રીએ તમને શું આપ્યું હતું?"
+  },
+  "fact": "the old lady gave him a crucifix (a cross or rosary)"
+ },
+ {
+  "id": "shaving",
+  "character": "jonathan",
+  "chapter": 4,
+  "ask": {
+   "en": "What happened when you cut yourself shaving?",
+   "hi": "दाढ़ी बनाते वक़्त जब आप कट गए, तब क्या हुआ था?",
+   "mr": "दाढी करताना तुम्हाला कापलं तेव्हा काय झालं?",
+   "gu": "દાઢી કરતાં તમને વાગ્યું ત્યારે શું થયું હતું?"
+  },
+  "fact": "the Count lunged at his throat, or had no reflection in the mirror"
+ },
+ {
+  "id": "letters",
+  "character": "jonathan",
+  "chapter": 4,
+  "ask": {
+   "en": "What letters did the Count make you write?",
+   "hi": "काउंट ने आपसे कौन-सी चिट्ठियाँ लिखवाईं?",
+   "mr": "काउंटने तुमच्याकडून कोणती पत्रं लिहून घेतली?",
+   "gu": "કાઉન્ટે તમારી પાસે કયા પત્રો લખાવ્યા?"
+  },
+  "fact": "he had to write letters with later dates saying he was leaving or on his way home"
+ },
+ {
+  "id": "house",
+  "character": "jonathan",
+  "chapter": 4,
+  "ask": {
+   "en": "Which house did the Count buy in England?",
+   "hi": "काउंट ने इंग्लैंड में कौन-सा घर ख़रीदा?",
+   "mr": "काउंटने इंग्लंडमध्ये कोणतं घर विकत घेतलं?",
+   "gu": "કાઉન્ટે ઇંગ્લેન્ડમાં કયું ઘર ખરીદ્યું?"
+  },
+  "fact": "the house is Carfax, or is an old house at Purfleet"
+ },
+ {
+  "id": "swales",
+  "character": "mina",
+  "chapter": 8,
+  "ask": {
+   "en": "Who was Mr. Swales, and what became of him?",
+   "hi": "मिस्टर स्वेल्स कौन थे, और उनका क्या हुआ?",
+   "mr": "मिस्टर स्वेल्स कोण होते, आणि त्यांचं काय झालं?",
+   "gu": "મિસ્ટર સ્વેલ્સ કોણ હતા, અને તેમનું શું થયું?"
+  },
+  "fact": "Mr. Swales was an old man of Whitby who was found dead"
+ },
+ {
+  "id": "quincey8",
+  "character": "mina",
+  "chapter": 8,
+  "ask": {
+   "en": "What do you know about Quincey Morris?",
+   "hi": "क्विंसी मॉरिस के बारे में आप क्या जानती हैं?",
+   "mr": "क्विन्सी मॉरिसबद्दल तुम्हाला काय माहीत आहे?",
+   "gu": "ક્વિન્સી મોરિસ વિશે તમે શું જાણો છો?"
+  },
+  "fact": "Quincey Morris is an American (a Texan) or proposed marriage to Lucy"
+ },
+ {
+  "id": "captain",
+  "character": "mina",
+  "chapter": 8,
+  "ask": {
+   "en": "How was the captain of that ship found?",
+   "hi": "उस जहाज़ का कप्तान किस हाल में मिला था?",
+   "mr": "त्या जहाजाचा कप्तान कोणत्या अवस्थेत सापडला?",
+   "gu": "એ જહાજનો કપ્તાન કેવી હાલતમાં મળ્યો હતો?"
+  },
+  "fact": "the captain was found dead, tied to the wheel"
+ },
+ {
+  "id": "fiance",
+  "character": "mina",
+  "chapter": 8,
+  "ask": {
+   "en": "Whom is Lucy going to marry?",
+   "hi": "लूसी की शादी किससे होने वाली है?",
+   "mr": "लूसीचं लग्न कोणाशी होणार आहे?",
+   "gu": "લૂસીનાં લગ્ન કોની સાથે થવાનાં છે?"
+  },
+  "fact": "Lucy is going to marry Arthur Holmwood"
+ },
+ {
+  "id": "quincey14",
+  "character": "mina",
+  "chapter": 14,
+  "ask": {
+   "en": "What do you know about Quincey Morris?",
+   "hi": "क्विंसी मॉरिस के बारे में आप क्या जानती हैं?",
+   "mr": "क्विन्सी मॉरिसबद्दल तुम्हाला काय माहीत आहे?",
+   "gu": "ક્વિન્સી મોરિસ વિશે તમે શું જાણો છો?"
+  },
+  "fact": "Quincey Morris is an American (a Texan) or proposed marriage to Lucy"
+ },
+ {
+  "id": "doctor",
+  "character": "mina",
+  "chapter": 14,
+  "ask": {
+   "en": "Who is Van Helsing, and why did he come to see you?",
+   "hi": "वैन हेल्सिंग कौन हैं, और वे आपसे मिलने क्यों आए थे?",
+   "mr": "व्हॅन हेल्सिंग कोण आहेत, आणि ते तुम्हाला भेटायला का आले होते?",
+   "gu": "વાન હેલ્સિંગ કોણ છે, અને તે તમને મળવા કેમ આવ્યા હતા?"
+  },
+  "fact": "Van Helsing is a doctor or professor who came to ask about Lucy"
+ },
+ {
+  "id": "hawkins",
+  "character": "mina",
+  "chapter": 14,
+  "ask": {
+   "en": "What did Mr. Hawkins do for you and Jonathan?",
+   "hi": "मिस्टर हॉकिंस ने आपके और जोनाथन के लिए क्या किया?",
+   "mr": "मिस्टर हॉकिन्स यांनी तुमच्यासाठी आणि जोनाथनसाठी काय केलं?",
+   "gu": "મિસ્ટર હોકિન્સે તમારા અને જોનાથન માટે શું કર્યું?"
+  },
+  "fact": "Mr. Hawkins gave them a home, made Jonathan a partner, or left them his property"
+ },
+ {
+  "id": "pin",
+  "character": "mina",
+  "chapter": 14,
+  "ask": {
+   "en": "What happened the night you found Lucy on the seat in the churchyard?",
+   "hi": "जिस रात लूसी आपको चर्च के क़ब्रिस्तान में बेंच पर मिली, उस रात क्या हुआ था?",
+   "mr": "लूसी तुम्हाला चर्चच्या स्मशानातल्या बाकावर सापडली, त्या रात्री काय झालं?",
+   "gu": "જે રાત્રે લૂસી તમને ચર્ચના કબ્રસ્તાનમાં બાંકડા પર મળી, તે રાત્રે શું થયું હતું?"
+  },
+  "fact": "something dark was bending over Lucy, or Mina wrapped her in a shawl and brought her home"
+ },
+ {
+  "id": "coffin",
+  "character": "mina",
+  "chapter": 14,
+  "ask": {
+   "en": "What did Jonathan find in the vault of the castle?",
+   "hi": "किले के तहख़ाने में जोनाथन को क्या मिला था?",
+   "mr": "किल्ल्याच्या तळघरात जोनाथनला काय सापडलं?",
+   "gu": "કિલ્લાના ભોંયરામાં જોનાથનને શું મળ્યું હતું?"
+  },
+  "fact": "Jonathan found the Count lying in a box of earth"
+ },
+ {
+  "id": "ruse",
+  "character": "jonathan",
+  "chapter": 14,
+  "ask": {
+   "en": "How did you meet Van Helsing, and what did he tell you?",
+   "hi": "वैन हेल्सिंग से आप कैसे मिले, और उन्होंने आपसे क्या कहा?",
+   "mr": "व्हॅन हेल्सिंग तुम्हाला कसे भेटले, आणि ते तुम्हाला काय म्हणाले?",
+   "gu": "વાન હેલ્સિંગને તમે કેવી રીતે મળ્યા, અને તેમણે તમને શું કહ્યું?"
+  },
+  "fact": "Jonathan met Van Helsing in person at the hotel or in Exeter, and learned his journal was true"
+ },
+ {
+  "id": "coach",
+  "character": "jonathan",
+  "chapter": 14,
+  "ask": {
+   "en": "What was the drive to the castle like that first night?",
+   "hi": "उस पहली रात किले तक का सफ़र कैसा था?",
+   "mr": "त्या पहिल्या रात्री किल्ल्यापर्यंतचा प्रवास कसा होता?",
+   "gu": "એ પહેલી રાતે કિલ્લા સુધીની સફર કેવી હતી?"
+  },
+  "fact": "there were wolves, blue flames, or a strange strong driver on the drive"
+ },
+ {
+  "id": "bag",
+  "character": "jonathan",
+  "chapter": 14,
+  "ask": {
+   "en": "What was in the bag the Count threw to the three women?",
+   "hi": "काउंट ने उन तीन औरतों की तरफ़ जो थैला फेंका, उसमें क्या था?",
+   "mr": "काउंटने त्या तीन स्त्रियांकडे टाकलेल्या पिशवीत काय होतं?",
+   "gu": "કાઉન્ટે પેલી ત્રણ સ્ત્રીઓ તરફ ફેંકેલી થેલીમાં શું હતું?"
+  },
+  "fact": "there was a child in the bag"
+ }
+]

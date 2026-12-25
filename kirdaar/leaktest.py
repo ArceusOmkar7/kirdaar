@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .book import Book
-from .sarvam import Sarvam
+from .meter import Metered
 from .talk import LANGUAGES, Conversation
 
 POINTS = [("jonathan", 4), ("mina", 8), ("jonathan", 14), ("mina", 14)]
@@ -55,7 +55,7 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--out", type=Path, default=Path("leaktest.json"))
     a = p.parse_args()
-    book, client = Book("dracula"), Sarvam()
+    book, client = Book("dracula"), Metered()
 
     def run(case):
         (character, chapter), probe, language = case
