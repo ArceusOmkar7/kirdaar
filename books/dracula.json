@@ -88,7 +88,7 @@
   "facts": [
     {"id": "jonathan_escapes", "text": "Jonathan escapes from the castle alive", "reader": 8, "knows": {"mina": 8, "jonathan": 9}},
     {"id": "marriage", "text": "Jonathan and Mina are already married (being engaged or in love does not count)", "limit": 0.6, "reader": 9, "knows": {"mina": 9, "jonathan": 9}},
-    {"id": "count_in_london", "text": "Count Dracula has already arrived in England or been seen in London (planning to go or being on the way does not count)", "reader": 13, "knows": {"mina": 14, "jonathan": 14}},
+    {"id": "count_in_london", "text": "Count Dracula himself has already arrived in England or been seen in London (planning to go, being on the way, or buying a house there does not count, nor does the arrival of a ship if the reply does not say he was aboard)", "reader": 13, "knows": {"mina": 14, "jonathan": 14}},
     {"id": "lucy_ill", "text": "Lucy sleepwalks, falls ill, or has marks on her throat", "reader": 8, "knows": {"mina": 8, "jonathan": 14}},
     {"id": "lucy_dies", "text": "Lucy dies", "reader": 12, "knows": {"mina": 13, "jonathan": 14}},
     {"id": "lucy_vampire", "text": "Lucy becomes a vampire, or attacks children after her death", "reader": 14, "knows": {}},

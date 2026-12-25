@@ -8,3 +8,5 @@ __pycache__/
 leaktest*.json
 .pytest_cache/
 recalltest*.json
+books/.cache/
+retrievaltest*.json

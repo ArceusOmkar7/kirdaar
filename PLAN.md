@@ -43,7 +43,8 @@ poverty for *Crime and Punishment*.
 ## How a turn works
 
 1. **Saaras** turns speech into text.
-2. The app gathers passages inside both limits, plus what the reader has said.
+2. The app takes only the text inside both limits, then finds the passages nearest
+   the question in it (`kirdaar/memory.py`) and adds what the reader has said.
 3. **Sarvam 105B** answers in character.
 4. **Prism** checks the reply for spoilers and for knowledge the character
    shouldn't have. A failed reply is regenerated.

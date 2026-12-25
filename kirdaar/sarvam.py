@@ -48,6 +48,11 @@ class Sarvam:
             "questions": {k: {"type": "noul", "instructions": q} for k, q in questions.items()}})
         return {k: data["answers"][k]["noul"] for k in questions}
 
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        """One unit vector of 768 numbers per text."""
+        data = self._post("/v2/embeddings", {"model": "embeddinggemma-2", "input": texts})
+        return [d["embedding"] for d in sorted(data["data"], key=lambda d: d["index"])]
+
     def listen(self, audio: bytes, language: str, names: list[str]) -> str:
         """Speech to text with Saaras. Up to 30 seconds; the format is detected."""
         data = self._post("/speech-to-text", files={"file": ("speech", audio)}, data={
