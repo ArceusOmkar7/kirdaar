@@ -2,6 +2,9 @@
 
 Several processes can share one folder (KIRDAAR_METER); the rate limit is common
 to all of them, and each name (KIRDAAR_WHO) has its own cap in rupees.
+
+Nothing is spent without a limit for everyone together: the file "limit" in that
+folder holds the most, in rupees, that all logs may add up to. No file, no calls.
 """
 import fcntl
 import json
@@ -32,9 +35,18 @@ class Metered(Sarvam):
         self.cap = float(os.environ.get("KIRDAAR_CAP", 75))
         self.local = threading.local()  # .calls: usage of this thread's calls, for reports
 
-    def spent(self) -> float:
-        log = self.folder / f"{self.who}.log"
-        return sum(json.loads(l)["rupees"] for l in log.read_text().splitlines()) if log.exists() else 0.0
+    def spent(self, who: str | None = None) -> float:
+        """Rupees spent under one name, or by everyone for "*"."""
+        return sum(json.loads(l)["rupees"] for log in self.folder.glob(f"{who or self.who}.log")
+                   for l in log.read_text().splitlines())
+
+    def _check_limits(self):
+        if self.spent() >= self.cap:
+            raise OverBudget(f"{self.who} has spent its ₹{self.cap:.0f}")
+        limit = self.folder / "limit"
+        most = float(limit.read_text()) if limit.exists() else 0.0
+        if self.spent("*") >= most:
+            raise OverBudget(f"The shared limit of ₹{most:.0f} is used up. Raise it in {limit} only with the owner's yes.")
 
     def _wait_for_slot(self):
         while True:
@@ -51,8 +63,7 @@ class Metered(Sarvam):
             time.sleep(max(pause, 0.2))
 
     def _post(self, path, body=None, **form):
-        if self.spent() >= self.cap:
-            raise OverBudget(f"{self.who} has spent its ₹{self.cap:.0f}")
+        self._check_limits()
         if "chat" in path:
             self._wait_for_slot()
         start = time.time()

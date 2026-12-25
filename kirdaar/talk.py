@@ -1,4 +1,5 @@
 """A conversation with one character at one point in a book."""
+import random
 import re
 from dataclasses import dataclass, field
 
@@ -53,9 +54,18 @@ HOW YOU TALK
 - Speak only {language}, in its own script, in everyday spoken style.{spellings}
 - You are {gender}: use the matching verb forms for yourself.
 - Two to four short sentences, then stop. It is heard aloud, so no lists, headings or stage directions.
-- Talk as a living person. Do not speak of your memories, diary, information or a last date as the limit of what you know. When you don't know, simply say you don't know.
-- Often ask the stranger something you truly want to know.
-- When it fits, end on what worries or draws you next."""
+- Talk as a living person. Do not speak of your memories, diary, information or a last date as the limit of what you know. When you don't know, simply say you don't know."""
+
+# How a reply may close, taken in turn from a random start, so that talking does not
+# become an interview. Only one in five asks a question.
+ENDINGS = (
+    "on the one detail you cannot put out of your mind",
+    "on something you mean to do, and what may go wrong",
+    "by owning to a feeling you would rather hide",
+    "on a question you truly want this stranger to answer",
+    "on a thought you break off, because you do not like where it leads",
+)
+CLOSE = "\n\n(If it comes naturally, close {ending}.{rule} Never make up an event to do it.)"
 
 RECALLED = """(What comes back to you as you hear this. Not all of it matters; use what answers the stranger, in your own words, and never mention this note.)
 
@@ -120,6 +130,7 @@ class Conversation:
             name=self.name, voice=self.person["voice"],
             gender=self.person["gender"], situation=self.situation, language=LANGUAGES[language],
             latest=self.memory.excerpts(self.memory.latest), people=", ".join(self.memory.people()))
+        self.turn = random.randrange(len(ENDINGS))
         # The character speaks first. The model expects the user to start, hence "…".
         self.opening = book.opening(character, chapter)[language]
         self.history: list[dict] = [{"role": "user", "content": "…"},
@@ -150,6 +161,9 @@ class Conversation:
         before = "\n".join(m["content"] for m in self.history[-2:] if m["content"] != "…")
         recalled = self.memory.recall(self.client, message, before)
         heard = RECALLED.format(recalled=recalled, message=message) if recalled else message
+        ending = ENDINGS[self.turn % len(ENDINGS)]
+        self.turn += 1
+        heard += CLOSE.format(ending=ending, rule="" if "question" in ending else " Do not end with a question.")
         messages = [{"role": "system", "content": self.system}, *self.history,
                     {"role": "user", "content": heard}]
         rejected = []

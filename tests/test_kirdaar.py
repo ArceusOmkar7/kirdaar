@@ -274,3 +274,15 @@ def test_knowledge_document_matches_the_config(book):
             parts = sorted({p[2] for p in person["witnessed"].get(sid, [])})
             whole = [str(person["knows"][sid])] if sid in person["knows"] else []
             assert row[column] == (", ".join([f"{c} (part)" for c in parts] + whole) or "never"), sid
+
+
+def test_endings_vary_and_seldom_ask(book):
+    from kirdaar.talk import ENDINGS
+    fake = Fake(["Yes."] * 10)
+    talk = Conversation(book, fake, "jonathan", 4)
+    for _ in range(10):
+        talk.say("Hello")
+    asked = [m[-1]["content"] for m in fake.sent]
+    assert sum("Do not end with a question" not in a for a in asked) == 2
+    assert all(sum(e in a for a in asked) == 2 for e in ENDINGS)
+    assert "close" not in str(talk.history)
