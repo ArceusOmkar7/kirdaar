@@ -1,9 +1,19 @@
 # Ingest: from an EPUB to who knows what
 
-Status, 25 December: the pipeline is written and passes its offline tests, but **neither book has been
-ingested**. The Sarvam account ran out of credits during the first cast run. There is no accuracy figure against
-`books/dracula.json` yet, and the 25 claims in *Crime and Punishment* have not been checked. The only measured
-quality is the small trial below.
+Status, 25 December: *Crime and Punishment*, Parts I and II, is in the app. The pipeline worked out the cast (75 people),
+the scenes (107) and who knows which paragraphs, for about ₹10, using `--map-only`. A reviewer (Claude) then compared the
+result with the text and wrote the rest: situations, opening lines, voices and spoiler facts. All of that is in `books/crime.json`,
+laid over the machine's `books/crime.auto.json`.
+
+What the review found:
+
+- **Razumihin** (351 paragraphs): read by their first lines; nothing he should not know.
+- **Nastasya** (156): two of Raskolnikov's silent thoughts ("All's discovered. Resist or open?") were counted as heard,
+  because the book prints thoughts in quotation marks. Removed.
+- **Raskolnikov**: given too little. Long speeches made to him, a letter he reads and his dream were missing. The story follows
+  him, so he now has every scene he is in, less nine passages where he is absent, asleep, or the narrator looks ahead.
+- The step where 105B writes summaries broke off with malformed output, so facts, voices and openings have **not** been
+  produced by the pipeline for any book. *Dracula* has not been run through it, so there is no score against the hand-made map.
 
     python -m kirdaar.ingest crime --split              # chapters found; free
     python -m kirdaar.ingest crime --to 14 --estimate   # full rehearsal with a stand-in for the API; free

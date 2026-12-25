@@ -74,6 +74,12 @@ class Book:
         self.check(character, chapter)
         return [text for since, text in self.characters[character]["life"] if since <= chapter]
 
+    def secrets(self, character: str, chapter: int) -> list[tuple[str, str]]:
+        """What they are hiding just now, and how they behave when someone comes near it."""
+        self.check(character, chapter)
+        return [(what, manner) for first, last, what, manner in self.characters[character].get("secrets", [])
+                if first <= chapter <= last]
+
     def opening_mood(self, character: str, chapter: int) -> str:
         return self._latest(character, "opening_moods", chapter)
 
@@ -88,6 +94,10 @@ class Book:
             return []
         return [{"id": c, "name": self.name(c, chapter), "opening": self.opening(c, chapter)}
                 for c, person in self.characters.items() if person["from_chapter"] <= chapter]
+
+    def reading(self, chapter: int) -> list[dict]:
+        """The chapter as the reader sees it."""
+        return [{"title": s.title, "paragraphs": s.paragraphs} for s in self.segments if s.chapter == chapter]
 
     def forbidden(self, character: str, chapter: int) -> list[dict]:
         """Plot facts this character must not reveal at this point."""

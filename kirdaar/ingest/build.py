@@ -90,8 +90,10 @@ def early_name(p: dict) -> tuple[str, dict]:
     return main, later
 
 
-def ingest(slug: str, books: Path, client, last: int, workers: int = 3, talkers: int = TALKERS, cache: Path | None = None,
+def ingest(slug: str, books: Path, client, last: int, workers: int = 3, talkers: int = TALKERS, map_only: bool = False, cache: Path | None = None,
            say=print) -> dict:
+    """With `map_only`, stop at who is there and who knows what. Facts, voices, situations and opening
+    lines are then written by a person in books/<slug>.json, which is laid over the result."""
     folder = books / f"{slug}.ingest"
     ask = Ask(client, cache or folder / "cache")
     fixes = overrides(folder)
@@ -105,7 +107,7 @@ def ingest(slug: str, books: Path, client, last: int, workers: int = 3, talkers:
     with ThreadPoolExecutor(workers) as pool:
         units = [u for group in pool.map(lambda s: units_of(ask, s, cast, documents), segments) for u in group]
         say(f"{len(units)} units")
-        found = list(pool.map(lambda u: details(ask, u, cast), units))
+        found = [([], [], [])] * len(units) if map_only else list(pool.map(lambda u: details(ask, u, cast), units))
         given = [g for group in pool.map(lambda x: grants(ask, x[0], cast, x[1][0]), zip(units, found)) for g in group]
     told = [t for _, ts, _ in found for t in ts]
     rejected = [r for *_, rs in found for r in rs]
@@ -119,13 +121,20 @@ def ingest(slug: str, books: Path, client, last: int, workers: int = 3, talkers:
 
     P.rank(units, cast, given, last)
     main = [p for p in cast if cast[p]["from_chapter"]][:talkers]
-    P.deaths(ask, units, cast, main)
-    plot, more = P.facts(ask, units, cast, given, main, last)
+    if map_only:
+        plot, more = [], []
+    else:
+        P.deaths(ask, units, cast, main)
+        plot, more = P.facts(ask, units, cast, given, main, last)
     rejected += more
     characters = {}
     for pid in main:
         p = cast[pid]
         name, renamed = early_name(p)
+        if map_only:
+            characters[pid] = {"name": name, **({"renamed": renamed} if renamed else {}),
+                               "from_chapter": p["from_chapter"], **passages(units, given, pid)}
+            continue
         manner = P.voice(ask, units, cast, pid)
         end = min(last, p.get("dies_in", last + 1) - 1)
         if end < p["from_chapter"]:
@@ -144,7 +153,7 @@ def ingest(slug: str, books: Path, client, last: int, workers: int = 3, talkers:
               "units": [{"id": u.id, "chapter": u.chapter, "kind": u.kind, "first": u.first, "paragraphs": len(u.paragraphs),
                          "title": u.title if u.kind == "document" else f"Chapter {u.chapter}, scene {u.id.split('.')[1]}"}
                         for u in units],
-              "names": P.spellings(ask, cast, main), "characters": characters,
+              "names": {} if map_only else P.spellings(ask, cast, main), "characters": characters,
               "facts": [{k: f[k] for k in ("id", "text", "reader", "knows")} for f in plot]}
 
     cost: dict = defaultdict(lambda: {"calls": 0, "rupees": 0.0, "seconds": 0.0, "tokens": 0, "out": 0})

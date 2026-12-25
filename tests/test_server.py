@@ -32,7 +32,7 @@ def web(monkeypatch):
 
 
 def begin(web, **kw):
-    r = web.post("/api/conversations", json={"character": "mina", "chapter": 8, "language": "hi"} | kw)
+    r = web.post("/api/conversations", json={"book": "dracula", "character": "mina", "chapter": 8, "language": "hi"} | kw)
     return r
 
 
@@ -103,16 +103,26 @@ def test_failures_hide_details(web, monkeypatch):
 
 
 def test_reading_has_no_spoilers(web):
-    assert "Mina" not in web.get("/api/book").text
-    assert [p["id"] for p in web.get("/api/chapters/4").json()["people"]] == ["jonathan"]
-    eight = web.get("/api/chapters/8").json()
+    assert "Mina" not in web.get("/api/books").text
+    assert [p["id"] for p in web.get("/api/books/dracula/chapters/4").json()["people"]] == ["jonathan"]
+    eight = web.get("/api/books/dracula/chapters/8").json()
     assert [p["name"] for p in eight["people"]] == ["Jonathan Harker", "Mina Murray"]
     assert len(eight["segments"]) == 6
-    assert [p["id"] for p in web.get("/api/chapters/27").json()["people"]] == ["jonathan", "mina"]
-    assert web.get("/api/chapters/28").status_code == 404
+    assert [p["id"] for p in web.get("/api/books/dracula/chapters/27").json()["people"]] == ["jonathan", "mina"]
+    assert web.get("/api/books/dracula/chapters/28").status_code == 404
 
 
 def test_long_replies_end_on_a_sentence():
     assert shorten("Short.") == "Short."
     assert shorten("यह एक वाक्य है। " * 60).endswith("।")
     assert len(shorten("word " * 400)) <= LONGEST + 1
+
+
+def test_two_books_on_the_shelf(web):
+    shelf = {b["id"]: b for b in web.get("/api/books").json()}
+    assert set(shelf) == {"dracula", "crime"} and len(shelf["crime"]["labels"]) == 41
+    assert web.get("/api/books/nope/chapters/1").status_code == 404
+    seven = web.get("/api/books/crime/chapters/7").json()
+    assert [p["name"] for p in seven["people"]] == ["Raskolnikov"]
+    r = web.post("/api/conversations", json={"book": "crime", "character": "razumihin", "chapter": 10, "language": "hi"})
+    assert r.json()["name"] == "Razumihin" and "सूप" in r.json()["opening"]["text"]

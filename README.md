@@ -10,7 +10,8 @@ They can't spoil the ending, because they haven't got there yet either.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ArceusOmkar7/kirdaar)
 
-Being built for the Sarvam year-end hackathon. Early, but you can read *Dracula* and talk to Jonathan and Mina. See
+Being built for the Sarvam year-end hackathon. Early, but you can read *Dracula* and
+*Crime and Punishment*, and talk to five people in them. See
 [PLAN.md](PLAN.md) for the design, and [docs/JOURNAL.md](docs/JOURNAL.md) for the
 problems we hit and how we solved them.
 
@@ -30,7 +31,9 @@ Open http://127.0.0.1:8000. Read a chapter, or say how far you've read, then pic
 someone to talk to and allow the microphone. To talk by typing in the
 terminal instead: `python -m kirdaar.chat --character jonathan --chapter 4 --language hi`.
 
-Characters so far: `jonathan` (chapters 1 to 27) and `mina` (chapters 5 to 27).
+Characters so far: in *Dracula*, Jonathan (chapters 1 to 27) and Mina (5 to 27); in
+*Crime and Punishment*, Raskolnikov (Parts I and II), Nastasya (Part II) and Razumihin
+(from Part II, chapter 2).
 
 `pip install -r requirements-dev.txt`, then `python -m pytest`, runs offline. `python -m kirdaar.retrievaltest` checks that the
 right passages are found, for a few paise. `python -m kirdaar.leaktest` uses the real API
@@ -43,5 +46,6 @@ spending at `KIRDAAR_DAILY_RUPEES` a day (an estimate from Sarvam's list prices;
 reading still works after that). Free services sleep after 15 quiet minutes and
 take about a minute to wake.
 
-*Dracula* is in the public domain; the file in `books/` is
-[Project Gutenberg's edition](https://www.gutenberg.org/ebooks/345), licence included.
+Both books are in the public domain; the files in `books/` are Project Gutenberg's
+editions of [*Dracula*](https://www.gutenberg.org/ebooks/345) and
+[*Crime and Punishment*](https://www.gutenberg.org/ebooks/2554), licences included.

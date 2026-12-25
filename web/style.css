@@ -57,3 +57,7 @@ button:disabled { opacity:.5; cursor:default }
 #mic { width:100% } #mic.on { background:var(--card); color:var(--mark) }
 form { display:flex; gap:.5rem; margin-top:.6rem }
 #text { flex:1; min-width:0; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:.55rem .75rem }
+
+.book { display:flex; flex-direction:column; gap:.15rem; padding:1.1rem 1.2rem; margin-bottom:.9rem }
+.book strong { font-size:1.45rem; font-weight:normal; line-height:1.25 }
+.book:hover { border-color:var(--mark) }

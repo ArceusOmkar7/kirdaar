@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from .book import Book
 from .meter import Daily
 from .sarvam import NO_CREDITS, Sarvam
+from .shelf import SHELF, labels, open_book
 from .talk import LANGUAGES, Conversation
 
 MAX_AUDIO = 3_000_000  # bytes; 30 seconds of browser audio is far smaller
@@ -25,7 +26,7 @@ MAX_TURNS = 40
 MAX_OPEN = 300
 
 app = FastAPI(title="Kirdaar")
-book = Book("dracula")
+books = {slug: open_book(slug) for slug in SHELF}
 _client: Sarvam | None = None
 _open: OrderedDict[str, "Session"] = OrderedDict()
 _guard = threading.Lock()
@@ -79,6 +80,7 @@ class Session:
 
 
 class Start(BaseModel):
+    book: str
     character: str
     chapter: int
     language: str
@@ -122,25 +124,36 @@ def health():
     return {"ok": True}
 
 
-@app.get("/api/book")
-def about():
+def find(slug: str) -> Book:
+    if slug not in books:
+        raise HTTPException(404, "No such book")
+    return books[slug]
+
+
+def about(slug: str) -> dict:
+    book = books[slug]
     c = book.config
-    return {"title": c["title"], "author": c["author"], "content_note": c["content_note"],
-            "chapters": book.segments[-1].chapter, "last_talk": c["last_supported_chapter"]}
+    return {"id": slug, "title": c["title"], "author": c["author"], "content_note": c["content_note"],
+            "about": c.get("about", ""), "labels": labels(book), "last_talk": c["last_supported_chapter"]}
 
 
-@app.get("/api/chapters/{number}")
-def chapter(number: int):
+@app.get("/api/books")
+def shelf():
+    return [about(slug) for slug in books]
+
+
+@app.get("/api/books/{slug}/chapters/{number}")
+def chapter(slug: str, number: int):
     """One chapter's text, and who is waiting at the end of it."""
-    segments = [{"title": s.title, "paragraphs": s.paragraphs}
-                for s in book.segments if s.chapter == number]
-    if not segments:
+    book = find(slug)
+    if not 1 <= number <= len(labels(book)):
         raise HTTPException(404, "No such chapter")
-    return {"number": number, "segments": segments, "people": book.people(number)}
+    return {"number": number, "segments": book.reading(number), "people": book.people(number)}
 
 
 @app.post("/api/conversations")
 def start(body: Start):
+    book = find(body.book)
     if body.language not in LANGUAGES:
         raise HTTPException(422, "Unknown language")
     try:

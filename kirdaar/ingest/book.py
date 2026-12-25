@@ -8,12 +8,24 @@ from ..epub import Segment
 from .text import read_book, spoken
 
 
+def overlay(base, top):
+    """`top` wins; dictionaries are joined, and a value of null takes the entry out."""
+    if not (isinstance(base, dict) and isinstance(top, dict)):
+        return top
+    joined = base | {k: overlay(base.get(k), v) for k, v in top.items()}
+    return {k: v for k, v in joined.items() if v is not None}
+
+
 class IngestedBook(Book):
     def __init__(self, slug: str, folder: Path = BOOKS):
         self.config = json.loads((folder / f"{slug}.auto.json").read_text("utf-8"))
+        reviewed = folder / f"{slug}.json"  # corrections and choices made by a person, laid over the machine's
+        if reviewed.exists():
+            self.config = overlay(self.config, json.loads(reviewed.read_text("utf-8")))
         whole: dict[int, list[Segment]] = {}
         for s in read_book(folder / self.config["epub"]):
             whole.setdefault(s.chapter, []).append(s)
+        self.whole = whole
         self.segments = []
         for u in self.config["units"]:
             sources = whole[u["chapter"]]
@@ -21,6 +33,11 @@ class IngestedBook(Book):
             start = u.get("first", 1) - 1
             self.segments.append(Segment(u["id"], u["chapter"], u["title"], source.paragraphs[start:start + u["paragraphs"]]))
         self.characters = self.config["characters"]
+
+    def reading(self, chapter: int) -> list[dict]:
+        """The whole chapter as printed, not cut into scenes, and also past the last one ingested."""
+        return [{"title": s.title if self.config.get("documents") else "", "paragraphs": s.paragraphs}
+                for s in self.whole[chapter]]
 
     def check(self, character: str, chapter: int) -> None:
         super().check(character, chapter)

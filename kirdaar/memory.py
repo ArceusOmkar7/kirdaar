@@ -95,7 +95,7 @@ def numbered(s: Segment) -> tuple[str, list[int]]:
     document, _, ranges = s.id.partition(":")
     if not ranges:
         return document, list(range(1, len(s.paragraphs) + 1))
-    numbers = [n for r in ranges.split(",") for a, b in [r.split("-")] for n in range(int(a), int(b) + 1)]
+    numbers = [n for r in ranges.split(",") for a, b in [r.lstrip("h").split("-")] for n in range(int(a), int(b) + 1)]
     if len(numbers) != len(s.paragraphs):
         raise ValueError(f"{s.id} holds {len(s.paragraphs)} paragraphs")
     return document, numbers
@@ -251,7 +251,8 @@ def matrix(rows: list[tuple[array, float]]) -> np.ndarray:
 
 class Memory:
     def __init__(self, book: Book, character: str, chapter: int):
-        self.signs = book.characters[character]["signs"]
+        self.signs = book.characters[character].get("signs", [])
+        self.called = book.characters[character].get("called", "")
         self.documents = book.known(character, chapter)
         self.passages = split(self.documents)
         self.store = vectors(book)
@@ -291,8 +292,11 @@ class Memory:
         for i in sorted(chosen):
             p = self.passages[i]
             # Without this, a character who has read a diary takes its "I" for themselves.
-            whose = "YOUR OWN WORDS" if written_by(p.title, self.signs) else "SOMEONE ELSE'S WORDS, \"I\" is not you"
-            heading = f"[{whose}: {p.title}{', ' + p.date if p.date else ''}]"
+            if self.called:  # a narrated book: they are "he" or "she" in it
+                heading = f"[YOU LIVED THROUGH THIS. {self.called} is you.]"
+            else:
+                whose = "YOUR OWN WORDS" if written_by(p.title, self.signs) else "SOMEONE ELSE'S WORDS, \"I\" is not you"
+                heading = f"[{whose}: {p.title}{', ' + p.date if p.date else ''}]"
             if last is not None and last == i - 1 and self._together(last, i) and (
                     not p.date or p.date == self.passages[last].date):
                 out.append(p.text)
@@ -423,10 +427,11 @@ def memory_of(book: Book, character: str, chapter: int) -> Memory:
 def main(slug: str) -> None:
     """Embed everything a book can need, and write just that beside the book's config."""
     from .meter import Metered
-    book, client = Book(slug), Metered()
+    from .shelf import open_book
+    book, client = open_book(slug), Metered()
     store, used = vectors(book), {}
     for character, person in book.characters.items():
-        for chapter in range(person["from_chapter"], book.config["last_supported_chapter"] + 1):
+        for chapter in range(person["from_chapter"], person.get("to_chapter", book.config["last_supported_chapter"]) + 1):
             m = Memory(book, character, chapter)
             m.store = type("Noting", (), {"get": lambda _, c, texts: (used.update(dict.fromkeys(texts)), store.get(c, texts))[1]})()
             m.prepare(client)

@@ -66,6 +66,22 @@ wait fell from 3.6-5.1 seconds to about 2.7-3.1 in our browser test.
 speed, pitch and volume, and characters are told to act the feeling in the words themselves:
 broken sentences when afraid, few words in grief. The words made the bigger difference.
 
+## A second book
+
+**A narrator changes everything.** *Dracula* is made of papers with writers and readers. *Crime and
+Punishment* has a narrator who sees into Raskolnikov's head. We ask Prism, paragraph by paragraph,
+who is there and whose private thought it is, and give each person only what they lived through.
+
+**Thoughts look like speech.** Dostoyevsky's translator puts silent thoughts in quotation marks, so the maid
+"heard" Raskolnikov think "All's discovered." We found it by reading what she had been given.
+
+**He confessed to everyone.** Asked who killed the pawnbroker, Raskolnikov said "I did it", and the
+book's tension was gone. Characters can now have secrets: told to dodge, and stopped if they admit it
+outright. Accused, he now says: "And what if I had passed that house? A man may walk."
+
+**Names from training.** Razumihin made up facts about Sonia, whom he has not met. If the reader
+mentions a name that is not in a character's memory, the character is now told they have never heard it.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply used up our
@@ -78,6 +94,8 @@ broken sentences when afraid, few words in grief. The words made the bigger diff
 
 - Marathi and Gujarati are weaker than English and Hindi: more small slips and odd phrasing.
 - At chapter 14 Jonathan can sound frightened when he should be relieved.
-- Characters are mapped by hand for *Dracula*. A tool to do it for any book is on the
-  `try/cast` branch and has not been run on a whole book.
+- *Crime and Punishment* has people to talk to only up to the end of Part II, and its spoiler
+  test has been run only in English and Hindi.
+- A new book still needs a person: the tool finds who knows what, but situations, openings and
+  spoiler rules were written and checked by hand.
 - Not tried on a real phone, or with background noise.

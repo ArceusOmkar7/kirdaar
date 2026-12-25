@@ -7,11 +7,18 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="home" hidden>
+<main id="shelf" hidden>
   <p class="brand">Kirdaar</p>
+  <h1>Read a chapter. Then talk to the people in it.</h1>
+  <p class="lead">They only know what you've read.</p>
+  <div id="books"></div>
+</main>
+
+<main id="home" hidden>
+  <nav class="top"><a href="#/">All books</a></nav>
   <h1 id="title"></h1>
   <p class="soft" id="author"></p>
-  <p class="lead">Read a chapter. Then talk to the people in it. They only know what you've read.</p>
+  <p class="lead" id="about"></p>
   <a class="button main" id="resume"></a>
   <label class="label" for="finished">Already reading it? I've finished</label>
   <select id="finished"></select>
@@ -20,7 +27,7 @@
 </main>
 
 <main id="read" hidden>
-  <nav class="top"><a href="#/">Home</a><span id="readWhere"></span>
+  <nav class="top"><a id="toBook"></a><span id="readWhere"></span>
     <span><button class="link" id="smaller" aria-label="Smaller text">A−</button> <button class="link" id="bigger" aria-label="Bigger text">A+</button></span></nav>
   <article id="page"></article>
   <section id="end"></section>

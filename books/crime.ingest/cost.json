@@ -1,0 +1,30 @@
+{
+ "cast": {
+  "calls": 1,
+  "rupees": 0.5638,
+  "seconds": 8.81,
+  "tokens": 10437,
+  "out": 3527
+ },
+ "total": {
+  "calls": 146,
+  "rupees": 9.0627,
+  "seconds": 270.41,
+  "tokens": 2135122,
+  "out": 3527
+ },
+ "observe": {
+  "calls": 87,
+  "rupees": 8.3127,
+  "seconds": 233.93,
+  "tokens": 2078154,
+  "out": 0
+ },
+ "evidence": {
+  "calls": 58,
+  "rupees": 0.1862,
+  "seconds": 27.67,
+  "tokens": 46531,
+  "out": 0
+ }
+}

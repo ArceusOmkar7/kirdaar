@@ -4,11 +4,15 @@ const LIMIT = 28; // seconds of recording; Saaras takes up to 30
 const LANGUAGES = { en: "English", hi: "हिन्दी", mr: "मराठी", gu: "ગુજરાતી" };
 
 // What this reader has done, kept in their browser only.
-const saved = { at: 1, finished: 0, places: {}, language: "en", size: 1.15 };
-try { Object.assign(saved, JSON.parse(localStorage.kirdaar)); } catch {}
+const saved = { books: {}, language: "en", size: 1.15 };
+try {
+  const { at, finished, places, ...rest } = JSON.parse(localStorage.kirdaar);
+  Object.assign(saved, rest);
+  if (at && !saved.books.dracula) saved.books.dracula = { at, finished, places }; // from before there were two books
+} catch {}
 const save = () => { try { localStorage.kirdaar = JSON.stringify(saved); } catch {} };
 
-let book, talk, recorder, clock, busy = false;
+let books, book, mine, talk, recorder, clock, busy = false;
 let visit = 0; // goes up on every screen change, so late replies are ignored
 let watcher;
 
@@ -36,12 +40,16 @@ function show(id) {
 async function route() {
   const here = ++visit;
   recorder?.stop(); hush(); watcher?.disconnect();
-  const [, screen, number, who] = location.hash.split("/");
+  let [, slug, screen, number, who] = location.hash.split("/");
+  if (slug === "read" || slug === "talk") return location.replace(`#/dracula/${[slug, screen, number].filter(Boolean).join("/")}`);
   const n = Number(number);
   try {
-    book ??= await api("/api/book");
+    books ??= await api("/api/books");
     if (here !== visit) return;
-    if (screen === "read" && n >= 1 && n <= book.chapters) await read(n, here);
+    book = books.find(b => b.id === slug);
+    if (!book) return shelf();
+    mine = saved.books[slug] ??= { at: 1, finished: 0, places: {} };
+    if (screen === "read" && n >= 1 && n <= book.labels.length) await read(n, here);
     else if (screen === "talk" && who) await meet(n, who, here);
     else await home(here);
   } catch (e) {
@@ -50,25 +58,40 @@ async function route() {
   }
 }
 
+const link = (...parts) => `#/${[book.id, ...parts].join("/")}`;
+const label = n => book.labels[n - 1];
+const mid = n => label(n).replace(/^Chapter/, "chapter");
+
+function shelf() {
+  $("books").replaceChildren(...books.map(b => {
+    const at = saved.books[b.id];
+    return make("a", { className: "button book", href: `#/${b.id}` },
+      make("strong", { textContent: b.title }), make("span", { textContent: b.author }),
+      make("span", { className: "soft", textContent: at?.finished || at?.places[at.at] ? `You're at ${b.labels[at.at - 1].replace(/^Chapter/, "chapter")}` : b.about }));
+  }));
+  show("shelf"); scrollTo(0, 0);
+}
+
 async function home(here) {
   $("title").textContent = book.title;
   $("author").textContent = book.author;
+  $("about").textContent = book.about;
   $("note").textContent = book.content_note;
-  $("resume").textContent = saved.finished || saved.places[saved.at] ? `Continue chapter ${saved.at}` : "Start reading";
-  $("resume").href = `#/read/${saved.at}`;
-  $("finished").replaceChildren(...Array.from({ length: book.chapters + 1 }, (_, i) =>
-    make("option", { value: i, textContent: i ? `chapter ${i}` : "nothing yet" })));
-  $("finished").value = saved.finished;
+  $("resume").textContent = mine.finished || mine.places[mine.at] ? `Continue ${mid(mine.at)}` : "Start reading";
+  $("resume").href = link("read", mine.at);
+  $("finished").replaceChildren(...["nothing yet", ...book.labels].map((l, i) =>
+    make("option", { value: i, textContent: l.replace(/^Chapter/, "chapter") })));
+  $("finished").value = mine.finished;
   $("homePeople").replaceChildren();
   show("home"); scrollTo(0, 0);
-  if (!saved.finished) return;
-  const { people } = await api(`/api/chapters/${Math.min(saved.finished, book.last_talk)}`);
-  if (here === visit) $("homePeople").replaceChildren(...waiting(Math.min(saved.finished, book.last_talk), people));
+  if (!mine.finished) return;
+  const { people } = await api(`/api/books/${book.id}/chapters/${Math.min(mine.finished, book.last_talk)}`);
+  if (here === visit) $("homePeople").replaceChildren(...waiting(Math.min(mine.finished, book.last_talk), people));
 }
 
 $("finished").onchange = e => {
-  saved.finished = +e.target.value;
-  saved.at = Math.min(saved.finished + 1, book.chapters);
+  mine.finished = +e.target.value;
+  mine.at = Math.min(mine.finished + 1, book.labels.length);
   save(); route();
 };
 
@@ -77,23 +100,24 @@ $("finished").onchange = e => {
 const sentence = t => /[a-z]/.test(t) ? t : t.toLowerCase().replace(/(^|[\s.“(])\p{L}/gu, c => c.toUpperCase());
 
 async function read(n, here) {
-  const c = await api(`/api/chapters/${n}`);
+  const c = await api(`/api/books/${book.id}/chapters/${n}`);
   if (here !== visit) return;
-  $("readWhere").textContent = `Chapter ${n}`;
-  $("page").replaceChildren(make("h1", { textContent: `Chapter ${n}` }), ...c.segments.flatMap(s =>
-    [make("h2", { textContent: sentence(s.title) }), ...s.paragraphs.map(p => make("p", { textContent: p }))]));
+  $("readWhere").textContent = label(n);
+  $("toBook").textContent = book.title; $("toBook").href = link();
+  $("page").replaceChildren(make("h1", { textContent: label(n) }), ...c.segments.flatMap(s =>
+    [...(s.title ? [make("h2", { textContent: sentence(s.title) })] : []), ...s.paragraphs.map(p => make("p", { textContent: p }))]));
   $("page").lang = "en";
   $("end").replaceChildren(...waiting(n, c.people));
-  $("prev").hidden = n === 1; $("prev").href = `#/read/${n - 1}`;
-  $("next").hidden = n === book.chapters; $("next").href = `#/read/${n + 1}`;
-  saved.at = n; save();
+  $("prev").hidden = n === 1; $("prev").href = link("read", n - 1);
+  $("next").hidden = n === book.labels.length; $("next").href = link("read", n + 1);
+  mine.at = n; save();
   show("read");
-  const place = saved.places[n] || 0;
+  const place = mine.places[n] || 0;
   scrollTo(0, place * $("page").offsetHeight);
   // Reaching the end of the text is what finishes a chapter.
   watcher = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting || here !== visit) return;
-    if (n > saved.finished) { saved.finished = n; save(); }
+    if (n > mine.finished) { mine.finished = n; save(); }
   });
   watcher.observe($("end").firstChild || $("next"));
 }
@@ -105,7 +129,7 @@ addEventListener("scroll", () => {
   const here = visit;
   resting = setTimeout(() => {
     if (here !== visit) return;
-    saved.places[saved.at] = Math.min(scrollY / $("page").offsetHeight, 1); save();
+    mine.places[mine.at] = Math.min(scrollY / $("page").offsetHeight, 1); save();
   }, 200);
 }, { passive: true });
 
@@ -121,7 +145,7 @@ $("bigger").onclick = () => resize(.1);
 /* The people waiting at the end of a chapter */
 
 function waiting(n, people) {
-  if (!people.length) return [make("p", { className: "soft people", textContent: `For now, you can talk to people up to chapter ${book.last_talk}.` })];
+  if (!people.length) return [make("p", { className: "soft people", textContent: `For now, you can talk to people up to the end of ${mid(book.last_talk)}.` })];
   const lines = [];
   const choose = Object.entries(LANGUAGES).map(([code, label]) => {
     const input = make("input", { type: "radio", name: "language", value: code, checked: code === saved.language });
@@ -131,7 +155,7 @@ function waiting(n, people) {
   const cards = people.map(p => {
     const line = make("q");
     lines.push([line, p.opening]);
-    return make("a", { className: "button person", href: `#/talk/${n}/${p.id}` }, line, make("span", { textContent: `Talk to ${p.name}` }));
+    return make("a", { className: "button person", href: link("talk", n, p.id) }, line, make("span", { textContent: `Talk to ${p.name}` }));
   });
   const speakIn = () => lines.forEach(([line, opening]) => { line.textContent = opening[saved.language]; line.lang = saved.language; });
   speakIn();
@@ -145,12 +169,12 @@ function waiting(n, people) {
 
 async function meet(n, who, here) {
   const language = saved.language;
-  const t = await post("/api/conversations", { character: who, chapter: n, language });
+  const t = await post("/api/conversations", { book: book.id, character: who, chapter: n, language });
   if (here !== visit) return;
   talk = { ...t, language };
   $("who").textContent = talk.name;
-  $("talkWhere").textContent = `${book.title}, end of chapter ${n}`;
-  $("back").href = `#/read/${n}`; $("onward").href = `#/read/${n + 1}`;
+  $("talkWhere").textContent = `${book.title}, end of ${mid(n)}`;
+  $("back").href = link("read", n); $("onward").href = link("read", n + 1);
   $("log").replaceChildren(); $("text").value = "";
   setBusy(false, "Ask them anything, or tell them something they don't know.");
   show("talk"); scrollTo(0, 0); $("who").focus();

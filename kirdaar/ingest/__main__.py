@@ -17,6 +17,7 @@ def main():
     a.add_argument("--to", type=int, help="last chapter to process, counted through the whole book")
     a.add_argument("--workers", type=int, default=3)
     a.add_argument("--talkers", type=int, default=6, help="how many characters get a voice and openings")
+    a.add_argument("--map-only", action="store_true", help="only who is there and who knows what")
     a.add_argument("--estimate", action="store_true")
     a.add_argument("--split", action="store_true")
     o = a.parse_args()
@@ -31,14 +32,14 @@ def main():
         with tempfile.TemporaryDirectory() as t:
             t = Path(t)
             (t / f"{o.slug}.epub").symlink_to((BOOKS / f"{o.slug}.epub").resolve())
-            cost = ingest(o.slug, t, Dry(), last, o.workers, o.talkers)["cost"]
+            cost = ingest(o.slug, t, Dry(), last, o.workers, o.talkers, o.map_only)["cost"]
         for stage, c in cost.items():
             print(f"{stage:13} {c['calls']:5} calls {c['tokens']:9.0f} in {c['out']:7.0f} out  Rs {c['rupees']:.2f}")
     else:
         from ..meter import Metered
         client = Metered()
         client.http.timeout = 300
-        result = ingest(o.slug, BOOKS, client, last, o.workers, o.talkers)
+        result = ingest(o.slug, BOOKS, client, last, o.workers, o.talkers, o.map_only)
         print(json.dumps(result["cost"]["total"]))
 
 

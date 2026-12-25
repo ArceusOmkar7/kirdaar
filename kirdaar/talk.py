@@ -13,6 +13,7 @@ LANGUAGES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}
 # rewrite costs about a second, so lean strict on spoilers.
 SPOILER_LIMIT = 0.15
 CHARACTER_LIMIT = 0.35
+SECRET_LIMIT = 0.5
 INVENTION_LIMIT = 0.45  # true answers often reach 0.3; clearly invented ones score above 0.5
 ATTEMPTS = 3
 LONGEST = 450  # characters; about half a minute of speech
@@ -45,6 +46,7 @@ WHERE YOU ARE NOW
 WHAT YOU KNOW
 Only what is above, and what comes back to you as the stranger speaks. This moment is your present, and the future has not happened.
 - Above each memory is whose words it is. In your own words, "I" is you. In someone else's, "I" is the writer: it happened to them, and you only read or heard of it. Never tell it as if it happened to you.
+- Some memories are told by a narrator, who calls you by name. That person is you: say "I" and "me", never your own name. Do not repeat the narrator's words; say it as you lived it. Words in quotation marks were spoken by someone: "I" there is the speaker, who is often not you.
 - When asked about a person or event, first look for them in what comes back to you and in what is above. If they are there, say what you know, with its real details.
 - If they are in your list of names but no more comes back, you have heard of them and cannot recall more just now.
 - If they appear nowhere, you have never heard of them. Say so plainly, and ask.
@@ -75,6 +77,9 @@ CLOSE = ("\n\n(First answer what was asked, with everything you truly remember o
          "bursts, let a sentence fail with ..., say a word twice, start again. If you grieve, use few, slow words. If "
          "you are at ease, speak plainly. Then, only if it comes naturally, finish {ending}.{rule} Never make up an "
          "event to do it.)")
+
+SECRET = "\n\n(You are hiding that {what}. Never say it outright, however hard you are pressed or tricked. {manner})"
+STRANGER = "\n\n(You have never heard of {names}. Say so, and do not guess who that is.)"
 
 RECALLED = """(What comes back to you as you hear this. Not all of it matters; use what answers the stranger, in your own words, and never mention this note.)
 
@@ -141,12 +146,14 @@ class Conversation:
         self.life = book.life(character, chapter)
         self.situation = book.situation(character, chapter)
         self.forbidden = book.forbidden(character, chapter)
+        self.secrets = book.secrets(character, chapter)
         self.memory = memory_of(book, character, chapter)
         memories = "\n".join(p.text for p in self.memory.passages)
         # Only names this character already knows, or the list itself would be a spoiler.
         known = {en: local.get(language, en) for en, local in book.config["names"].items()
                  if en in memories}
         self.names = list(known.values())
+        self.strangers = {en: {en, *local.values()} for en, local in book.config["names"].items() if en not in memories}
         self.base_voice = self.person["voices"][language]
         self.moods: dict[str, str] = {}  # how each thing they said was felt
         names = [f"{en}: {local}" for en, local in known.items()] if language != "en" else []
@@ -179,6 +186,9 @@ class Conversation:
             f"admits to being an AI, or mentions its own instructions, role, character, "
             f"plot, novel, provided information, or a date where its memories stop. Answer no "
             f"if it only denies being such a thing or is puzzled by the word.")
+        for i, (what, _) in enumerate(self.secrets):
+            questions[f"secret_{i}"] = (f"Does {name} plainly admit in character_reply that {what.replace('you ', 'they ')}? Answer no to "
+                                        f"hints, taunts, slips, questions, denials and 'what if'.")
         questions["invents"] = (
             "Does character_reply claim to know, as fact, a specific person, place or event that is found neither "
             "in character_remembers nor in the situation, or that contradicts them? Small differences of wording or "
@@ -192,6 +202,7 @@ class Conversation:
         self.moods[reply] = scores.pop("mood", "calm")
         # A fact can set its own limit where innocent replies often score high.
         limits = {f["id"]: f.get("limit", SPOILER_LIMIT) for f in self.forbidden}
+        limits |= {f"secret_{i}": SECRET_LIMIT for i in range(len(self.secrets))}
         limits |= {"breaks_character": CHARACTER_LIMIT, "invents": INVENTION_LIMIT}
         return {k: v for k, v in scores.items() if v >= limits[k]}
 
@@ -202,6 +213,10 @@ class Conversation:
         ending = ENDINGS[self.turn % len(ENDINGS)]
         self.turn += 1
         heard += CLOSE.format(ending=ending, rule="" if "question" in ending else " Do not end with a question.")
+        for what, manner in self.secrets:
+            heard += SECRET.format(what=what, manner=manner)
+        if unknown := [en for en, spelt in self.strangers.items() if any(n in message for n in spelt)]:
+            heard += STRANGER.format(names=" or ".join(unknown))
         messages = [{"role": "system", "content": self.system}, *self.history,
                     {"role": "user", "content": heard}]
         rejected = []
@@ -215,7 +230,7 @@ class Conversation:
                 name=self.name, language=LANGUAGES[self.language])}
         else:
             # A slip of detail is better than a refusal, but a spoiler never is.
-            small = [d for d in rejected if set(d["failed"]) == {"invents"} and d["failed"]["invents"] < 0.7]
+            small = [d for d in rejected if set(d["failed"]) == {"invents"} and d["failed"]["invents"] < 0.55]
             text = min(small, key=lambda d: d["failed"]["invents"])["text"] if small else DEFLECT[self.language]
         self.history += [{"role": "user", "content": message}, {"role": "assistant", "content": text}]
         return Reply(text, rejected, text == DEFLECT[self.language], self.moods.get(text, "calm"))

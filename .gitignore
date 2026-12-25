@@ -3,6 +3,8 @@
 !.env.example
 *.epub
 !books/dracula.epub
+!books/crime.epub
+books/*.ingest/cache/
 node_modules/
 __pycache__/
 .venv/
