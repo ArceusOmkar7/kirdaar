@@ -1,0 +1,934 @@
+{
+ "stage": "cast",
+ "cost": {
+  "path": "/v2/chat/completions",
+  "seconds": 8.81,
+  "tokens": 10437,
+  "cached": 0,
+  "out": 3527,
+  "rupees": 0.56377176,
+  "at": 1798192650.57
+ },
+ "answer": {
+  "people": [
+   {
+    "full": "Rodion Romanovitch Raskolnikov",
+    "names": [
+     "Raskolnikov",
+     "Rodya",
+     "Rodion",
+     "Rodion Romanovitch Raskolnikov"
+    ],
+    "described": [
+     "the young man",
+     "a student"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Dunya / Avdotya Romanovna",
+    "names": [
+     "Dounia",
+     "Avdotya Romanovna"
+    ],
+    "described": [],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Sonia / Sofya Semyonovna Marmeladov",
+    "names": [
+     "Sonia",
+     "Sofya Semyonovna",
+     "Sonia Marmeladov",
+     "Sister Sonia"
+    ],
+    "described": [
+     "the eternal victim",
+     "a gentle creature with a soft little voice"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Pulcheria Alexandrovna Raskolnikov",
+    "names": [
+     "Pulcheria Alexandrovna Raskolnikov"
+    ],
+    "described": [
+     "his mother"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Marmeladov / Semyon Zaharovitch",
+    "names": [
+     "Marmeladov",
+     "Semyon Zaharovitch"
+    ],
+    "described": [
+     "a titular counsellor"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Katerina Ivanovna",
+    "names": [
+     "Katerina Ivanovna"
+    ],
+    "described": [
+     "his spouse",
+     "the old woman"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Svidrigaïlov / Mr. Svidrigaïlov",
+    "names": [
+     "Mr. Svidrigaïlov",
+     "Svidrigaïlovs"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Luzhin / Pyotr Petrovitch Luzhin / Mr. Luzhin",
+    "names": [
+     "Luzhin",
+     "Pyotr Petrovitch",
+     "Pyotr Petrovitch Luzhin",
+     "Mr. Luzhin"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Razumihin / Vrazumihin / Alexey Semyonovitch",
+    "names": [
+     "Razumihin",
+     "Vrazumihin",
+     "Alexey Semyonovitch"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Zosimov",
+    "names": [
+     "Zosimov"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Zametov / Mr. Zametov",
+    "names": [
+     "Zametov",
+     "Mr. Zametov"
+    ],
+    "described": [
+     "the head clerk"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Porfiry Petrovitch",
+    "names": [
+     "Porfiry",
+     "Porfiry Petrovitch"
+    ],
+    "described": [
+     "the head of the Investigation Department"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Nastasya / Nastasya Nikiforovna",
+    "names": [
+     "Nastasya",
+     "Nastasya Nikiforovna"
+    ],
+    "described": [
+     "the cook and only servant",
+     "the old woman"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Lizaveta / Lizaveta Ivanovna",
+    "names": [
+     "Lizaveta",
+     "Lizaveta Ivanovna",
+     "Lizaveta Ivanovna",
+     "Lizaveta"
+    ],
+    "described": [
+     "the younger sister of the old pawnbroker",
+     "a single woman of about"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Alyona Ivanovna",
+    "names": [
+     "Alyona Ivanovna"
+    ],
+    "described": [
+     "the old pawnbroker",
+     "old witch"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Afanasy Ivanovitch Vahrushin",
+    "names": [
+     "Afanasy Ivanovitch",
+     "Afanasy Ivanovitch Vahrushin",
+     "Vassily Ivanovitch Vahrushin"
+    ],
+    "described": [
+     "a merchant of this town",
+     "future millionaire Zeus"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Semyon Semyonovitch Lebeziatnikov",
+    "names": [
+     "Semyon Semyonovitch",
+     "Andrey Semyonovitch Lebeziatnikov"
+    ],
+    "described": [
+     "a clerk in the Ministry"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Mr. Lebeziatnikov",
+    "names": [
+     "Mr. Lebeziatnikov"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Marfa Petrovna",
+    "names": [
+     "Marfa Petrovna"
+    ],
+    "described": [
+     "Mr. Svidrigaïlov’s wife"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Darya Frantsovna",
+    "names": [
+     "Darya Frantsovna",
+     "Darya Frantsovnas"
+    ],
+    "described": [
+     "a woman of evil character and very well known to the police"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Praskovya Pavlovna",
+    "names": [
+     "Praskovya Pavlovna"
+    ],
+    "described": [],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Polenka",
+    "names": [
+     "Polenka"
+    ],
+    "described": [
+     "the youngest one",
+     "a child of ten"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Lida",
+    "names": [
+     "Lida"
+    ],
+    "described": [
+     "the youngest one"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Amalia Ludwigovna / Amalia Ivanovna / Amalia Fyodorovna Lippevechsel",
+    "names": [
+     "Amalia Ludwigovna",
+     "Amalia Ivanovna",
+     "Amalia Fyodorovna Lippevechsel",
+     "Amalia Fyodorovna",
+     "Luise Ivanovna"
+    ],
+    "described": [
+     "the landlady",
+     "our landlady"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Kozel",
+    "names": [
+     "Kozel"
+    ],
+    "described": [
+     "the cabinet-maker"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Potchinkov",
+    "names": [
+     "Potchinkov"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Nikolay / Nikolay Dementyev",
+    "names": [
+     "Nikolay"
+    ],
+    "described": [
+     "a journeyman house-painter"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Mikolka",
+    "names": [
+     "Mikolka"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Ilya Petrovitch",
+    "names": [
+     "Ilya Petrovitch"
+    ],
+    "described": [
+     "the head clerk"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Nikodim Fomitch",
+    "names": [
+     "Nikodim Fomitch"
+    ],
+    "described": [
+     "the superintendent of the district himself"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Koch",
+    "names": [
+     "Koch"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Pestryakov",
+    "names": [
+     "Pestryakov"
+    ],
+    "described": [
+     "the student"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Karl",
+    "names": [
+     "Karl"
+    ],
+    "described": [
+     "the porter"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Heruvimov",
+    "names": [
+     "Heruvimov"
+    ],
+    "described": [
+     "a bookseller"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Jove",
+    "names": [
+     "Jove"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Harlamov",
+    "names": [
+     "Harlamov"
+    ],
+    "described": [
+     "the cabinet-maker"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Vahrushin",
+    "names": [
+     "Vahrushin"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Dushkin",
+    "names": [
+     "Dushkin"
+    ],
+    "described": [
+     "a peasant who keeps a dram-shop"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Luise Ivanovna",
+    "names": [
+     "Luise Ivanovna"
+    ],
+    "described": [],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Mr. Captain",
+    "names": [
+     "Mr. Captain"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Semyon Zaharovitch",
+    "names": [
+     "Semyon Zaharovitch"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Ivan Afanasyvitch",
+    "names": [
+     "Ivan Afanasyvitch"
+    ],
+    "described": [
+     "his excellency"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Heaven",
+    "names": [
+     "Heaven"
+    ],
+    "described": [
+     "the kingdom of Heaven"
+    ],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "American",
+    "names": [
+     "American"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Lady",
+    "names": [
+     "Lady"
+    ],
+    "described": [
+     "Our Lady"
+    ],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Senate",
+    "names": [
+     "Senate"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Vassilyevsky Ostrov",
+    "names": [
+     "Vassilyevsky Ostrov",
+     "Vassilyevsky Prospect"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Neva",
+    "names": [
+     "Neva"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Hay Market",
+    "names": [
+     "Hay Market"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Palais de Cristal",
+    "names": [
+     "Palais de Cristal"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Yusupov",
+    "names": [
+     "Yusupov"
+    ],
+    "described": [
+     "Yusupov garden"
+    ],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Ekaterininsky Canal",
+    "names": [
+     "Ekaterininsky Canal"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Little Neva",
+    "names": [
+     "Little Neva"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Les Confessions",
+    "names": [
+     "Les Confessions"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Nikolaevsky Bridge",
+    "names": [
+     "Nikolaevsky Bridge"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Five Corners",
+    "names": [
+     "Five Corners"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "General Kobelev",
+    "names": [
+     "General Kobelev"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Nastasya Nikiforovna",
+    "names": [
+     "Nastasya Nikiforovna"
+    ],
+    "described": [],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Natalya Yegorovna",
+    "names": [
+     "Natalya Yegorovna"
+    ],
+    "described": [],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Krestovsky Island",
+    "names": [
+     "Krestovsky Island"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "United States",
+    "names": [
+     "United States",
+     "America",
+     "American"
+    ],
+    "described": [
+     "the United States of America"
+    ],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Palmerston",
+    "names": [
+     "Palmerston"
+    ],
+    "described": [
+     "Raskolnikov’s old, battered hat"
+    ],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Peski",
+    "names": [
+     "Peski"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Kolomensky",
+    "names": [
+     "Kolomensky"
+    ],
+    "described": [
+     "the Kolomensky men"
+    ],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Bakaleyev",
+    "names": [
+     "Bakaleyev"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Duclida",
+    "names": [
+     "Duclida"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Babushkin",
+    "names": [
+     "Babushkin"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Ivan Mihailovitch",
+    "names": [
+     "Ivan Mihailovitch"
+    ],
+    "described": [
+     "our governor"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Princess Bezzemelny",
+    "names": [
+     "Princess Bezzemelny"
+    ],
+    "described": [],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Prince Schegolskoy",
+    "names": [
+     "Prince Schegolskoy"
+    ],
+    "described": [
+     "a kammerjunker"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Most High",
+    "names": [
+     "Most High"
+    ],
+    "described": [
+     "God"
+    ],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Ave Maria",
+    "names": [
+     "Ave Maria"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Semyon Zaharovitch",
+    "names": [
+     "Semyon Zaharovitch"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Avdotya Romanovna",
+    "names": [
+     "Avdotya Romanovna"
+    ],
+    "described": [],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Darya Frantsovnas",
+    "names": [
+     "Darya Frantsovnas"
+    ],
+    "described": [],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Holy Mother",
+    "names": [
+     "Holy Mother"
+    ],
+    "described": [
+     "Our Lady of Kazan"
+    ],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Ivan Ivanitch Klopstock",
+    "names": [
+     "Ivan Ivanitch Klopstock"
+    ],
+    "described": [
+     "the civil counsellor"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Sofya Semyonovna",
+    "names": [
+     "Sofya Semyonovna"
+    ],
+    "described": [
+     "my daughter"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Nikolai Dementyev",
+    "names": [
+     "Nikolai Dementyev"
+    ],
+    "described": [
+     "a peasant"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Widow So-and-so",
+    "names": [
+     "Widow So-and-so"
+    ],
+    "described": [],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Afanasy Pavlovitch",
+    "names": [
+     "Afanasy Pavlovitch"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Tit Vassilitch",
+    "names": [
+     "Tit Vassilitch"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Nastasya Nikiforovna",
+    "names": [
+     "Nastasya Nikiforovna"
+    ],
+    "described": [
+     "the cook and only servant"
+    ],
+    "gender": "woman",
+    "changed": []
+   },
+   {
+    "full": "Alexey Semyonovitch",
+    "names": [
+     "Alexey Semyonovitch"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Porfiry Petrovitch",
+    "names": [
+     "Porfiry Petrovitch"
+    ],
+    "described": [
+     "the head of the Investigation Department"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Investigation Department",
+    "names": [
+     "Investigation Department"
+    ],
+    "described": [],
+    "gender": "unknown",
+    "changed": []
+   },
+   {
+    "full": "Nikolai Dementyev",
+    "names": [
+     "Nikolai Dementyev"
+    ],
+    "described": [
+     "a peasant"
+    ],
+    "gender": "man",
+    "changed": []
+   },
+   {
+    "full": "Mr. Razumihin",
+    "names": [
+     "Mr. Razumihin"
+    ],
+    "described": [],
+    "gender": "man",
+    "changed": []
+   }
+  ]
+ }
+}

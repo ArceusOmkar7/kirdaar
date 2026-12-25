@@ -1,0 +1,69 @@
+{
+ "stage": "observe",
+ "cost": {
+  "path": "/v2/systemone",
+  "seconds": 0.66,
+  "tokens": 4136,
+  "cached": 0,
+  "out": 0,
+  "rupees": 0.016544,
+  "at": 1798192690.88
+ },
+ "answer": {
+  "44.mind": {
+   "nobody": 0.797,
+   "rodion_romanovitch_raskolnikov": 0.034,
+   "razumihin": 0.013,
+   "nastasya": 0.045,
+   "afanasy_ivanovitch_vahrushin": 0.008,
+   "vahrushin": 0.008,
+   "semyon_semyonovitch": 0.022,
+   "praskovya_pavlovna": 0.007,
+   "narrator": 0.067
+  },
+  "44.speaks": {
+   "nobody": 0.025,
+   "rodion_romanovitch_raskolnikov": 0.011,
+   "razumihin": 0.011,
+   "nastasya": 0.788,
+   "afanasy_ivanovitch_vahrushin": 0.008,
+   "vahrushin": 0.008,
+   "semyon_semyonovitch": 0.017,
+   "praskovya_pavlovna": 0.02,
+   "other": 0.113
+  },
+  "44.new": 0.027,
+  "44.unseen": 0.047,
+  "45.0": 0.977,
+  "45.1": 0.969,
+  "45.2": 0.926,
+  "45.3": 0.075,
+  "45.4": 0.223,
+  "45.5": 0.4,
+  "45.6": 0.044,
+  "45.mind": {
+   "nobody": 0.016,
+   "rodion_romanovitch_raskolnikov": 0.914,
+   "razumihin": 0.008,
+   "nastasya": 0.008,
+   "afanasy_ivanovitch_vahrushin": 0.008,
+   "vahrushin": 0.008,
+   "semyon_semyonovitch": 0.01,
+   "praskovya_pavlovna": 0.008,
+   "narrator": 0.021
+  },
+  "45.speaks": {
+   "nobody": 0.933,
+   "rodion_romanovitch_raskolnikov": 0.034,
+   "razumihin": 0.005,
+   "nastasya": 0.005,
+   "afanasy_ivanovitch_vahrushin": 0.005,
+   "vahrushin": 0.004,
+   "semyon_semyonovitch": 0.004,
+   "praskovya_pavlovna": 0.004,
+   "other": 0.005
+  },
+  "45.new": 0.038,
+  "45.unseen": 0.744
+ }
+}

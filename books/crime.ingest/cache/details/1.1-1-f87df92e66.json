@@ -1,0 +1,27 @@
+{
+ "stage": "details",
+ "cost": {
+  "path": "/v2/chat/completions",
+  "seconds": 1.38,
+  "tokens": 1663,
+  "cached": 160,
+  "out": 127,
+  "rupees": 0.055061040000000006,
+  "at": 1798192738.16
+ },
+ "answer": {
+  "title": "Crime and Punishment",
+  "place": "S. Place, K. bridge, Petersburg",
+  "time": "early in July",
+  "summary": "A young man in a garret, crushed by poverty and isolation, walks toward a bridge to attempt a dark plan he has long dreamed of.",
+  "papers": [],
+  "told": [
+   {
+    "who": "the young man",
+    "by": "",
+    "what": "",
+    "quote": ""
+   }
+  ]
+ }
+}

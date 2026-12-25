@@ -1,0 +1,82 @@
+{
+ "stage": "observe",
+ "cost": {
+  "path": "/v2/systemone",
+  "seconds": 0.86,
+  "tokens": 7003,
+  "cached": 0,
+  "out": 0,
+  "rupees": 0.028012,
+  "at": 1798192658.12
+ },
+ "answer": {
+  "19.6": 0.039,
+  "19.7": 0.029,
+  "19.8": 0.03,
+  "19.mind": {
+   "nobody": 0.526,
+   "katerina_ivanovna": 0.075,
+   "rodion_romanovitch_raskolnikov": 0.02,
+   "marmeladov": 0.054,
+   "sonia": 0.057,
+   "mr_lebeziatnikov": 0.013,
+   "luise_ivanovna": 0.014,
+   "neva": 0.175,
+   "darya_frantsovna": 0.021,
+   "ivan_ivanitch_klopstock": 0.01,
+   "narrator": 0.034
+  },
+  "19.speaks": {
+   "nobody": 0.039,
+   "katerina_ivanovna": 0.005,
+   "rodion_romanovitch_raskolnikov": 0.008,
+   "marmeladov": 0.012,
+   "sonia": 0.005,
+   "mr_lebeziatnikov": 0.005,
+   "luise_ivanovna": 0.02,
+   "neva": 0.004,
+   "darya_frantsovna": 0.006,
+   "ivan_ivanitch_klopstock": 0.005,
+   "other": 0.89
+  },
+  "19.new": 0.028,
+  "19.unseen": 0.039,
+  "20.0": 0.184,
+  "20.1": 0.973,
+  "20.2": 0.923,
+  "20.3": 0.077,
+  "20.4": 0.051,
+  "20.5": 0.038,
+  "20.6": 0.039,
+  "20.7": 0.043,
+  "20.8": 0.059,
+  "20.mind": {
+   "nobody": 0.048,
+   "katerina_ivanovna": 0.042,
+   "rodion_romanovitch_raskolnikov": 0.008,
+   "marmeladov": 0.684,
+   "sonia": 0.022,
+   "mr_lebeziatnikov": 0.007,
+   "luise_ivanovna": 0.007,
+   "neva": 0.146,
+   "darya_frantsovna": 0.01,
+   "ivan_ivanitch_klopstock": 0.007,
+   "narrator": 0.02
+  },
+  "20.speaks": {
+   "nobody": 0.011,
+   "katerina_ivanovna": 0.007,
+   "rodion_romanovitch_raskolnikov": 0.007,
+   "marmeladov": 0.927,
+   "sonia": 0.007,
+   "mr_lebeziatnikov": 0.007,
+   "luise_ivanovna": 0.007,
+   "neva": 0.006,
+   "darya_frantsovna": 0.007,
+   "ivan_ivanitch_klopstock": 0.006,
+   "other": 0.007
+  },
+  "20.new": 0.033,
+  "20.unseen": 0.121
+ }
+}

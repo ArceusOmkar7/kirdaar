@@ -1,0 +1,51 @@
+{
+ "stage": "details",
+ "cost": {
+  "path": "/v2/chat/completions",
+  "seconds": 1.02,
+  "tokens": 555,
+  "cached": 0,
+  "out": 271,
+  "rupees": 0.036087600000000004,
+  "at": 1798192737.79
+ },
+ "answer": {
+  "title": "Raskolnikov visits the old pawnbroker",
+  "place": "a tiny flat with two rooms",
+  "time": "",
+  "summary": "Raskolnikov enters a clean, old flat to visit the pawnbroker, noting the rooms and Lizaveta's tidiness.",
+  "papers": [],
+  "told": [
+   {
+    "who": "Raskolnikov",
+    "by": "",
+    "what": "",
+    "quote": "So the sun will shine like this then too!"
+   },
+   {
+    "who": "Raskolnikov",
+    "by": "",
+    "what": "",
+    "quote": "It's in the houses of spiteful old widows that one finds such cleanliness"
+   },
+   {
+    "who": "Raskolnikov",
+    "by": "",
+    "what": "",
+    "quote": "Lizaveta's work,"
+   },
+   {
+    "who": "Raskolnikov",
+    "by": "",
+    "what": "",
+    "quote": "It's in the houses of spiteful old widows that one finds such cleanliness"
+   },
+   {
+    "who": "Raskolnikov",
+    "by": "",
+    "what": "",
+    "quote": "a student"
+   }
+  ]
+ }
+}

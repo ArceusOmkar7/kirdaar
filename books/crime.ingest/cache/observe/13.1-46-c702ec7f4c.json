@@ -1,0 +1,69 @@
+{
+ "stage": "observe",
+ "cost": {
+  "path": "/v2/systemone",
+  "seconds": 0.46,
+  "tokens": 4504,
+  "cached": 0,
+  "out": 0,
+  "rupees": 0.018016,
+  "at": 1798192719.43
+ },
+ "answer": {
+  "89.mind": {
+   "nobody": 0.559,
+   "rodion_romanovitch_raskolnikov": 0.102,
+   "zametov": 0.024,
+   "razumihin": 0.01,
+   "palais_de_cristal": 0.079,
+   "duclida": 0.025,
+   "luise_ivanovna": 0.011,
+   "peski": 0.127,
+   "narrator": 0.063
+  },
+  "89.speaks": {
+   "nobody": 0.011,
+   "rodion_romanovitch_raskolnikov": 0.936,
+   "zametov": 0.008,
+   "razumihin": 0.008,
+   "palais_de_cristal": 0.007,
+   "duclida": 0.007,
+   "luise_ivanovna": 0.007,
+   "peski": 0.007,
+   "other": 0.008
+  },
+  "89.new": 0.022,
+  "89.unseen": 0.079,
+  "90.0": 0.972,
+  "90.1": 0.975,
+  "90.2": 0.028,
+  "90.3": 0.065,
+  "90.4": 0.039,
+  "90.5": 0.029,
+  "90.6": 0.031,
+  "90.mind": {
+   "nobody": 0.636,
+   "rodion_romanovitch_raskolnikov": 0.029,
+   "zametov": 0.175,
+   "razumihin": 0.009,
+   "palais_de_cristal": 0.039,
+   "duclida": 0.018,
+   "luise_ivanovna": 0.009,
+   "peski": 0.058,
+   "narrator": 0.027
+  },
+  "90.speaks": {
+   "nobody": 0.011,
+   "rodion_romanovitch_raskolnikov": 0.012,
+   "zametov": 0.896,
+   "razumihin": 0.005,
+   "palais_de_cristal": 0.005,
+   "duclida": 0.005,
+   "luise_ivanovna": 0.005,
+   "peski": 0.005,
+   "other": 0.057
+  },
+  "90.new": 0.026,
+  "90.unseen": 0.048
+ }
+}

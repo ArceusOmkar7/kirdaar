@@ -1,0 +1,1326 @@
+{
+ "people": {
+  "rodion_romanovitch_raskolnikov": {
+   "name": "Rodion Romanovitch Raskolnikov",
+   "gender": "man",
+   "names": {
+    "Raskolnikov": 1,
+    "Rodya": 3,
+    "Rodion Romanovitch Raskolnikov": 4,
+    "Rodion": 14
+   },
+   "described": [
+    "the young man",
+    "a student"
+   ],
+   "changed": [],
+   "mentions": 315,
+   "first_chapter": 1,
+   "own_words": 5754,
+   "known_words": 49199,
+   "units_present": 95,
+   "score": 18054,
+   "from_chapter": 1
+  },
+  "razumihin": {
+   "name": "Razumihin",
+   "gender": "man",
+   "names": {
+    "Razumihin": 4,
+    "Vrazumihin": 10,
+    "Alexey Semyonovitch": 10
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 121,
+   "first_chapter": 4,
+   "own_words": 5504,
+   "known_words": 13232,
+   "units_present": 24,
+   "score": 8812,
+   "from_chapter": 9
+  },
+  "marmeladov": {
+   "name": "Marmeladov",
+   "gender": "man",
+   "names": {
+    "Marmeladov": 2,
+    "Semyon Zaharovitch": 2
+   },
+   "described": [
+    "a titular counsellor"
+   ],
+   "changed": [],
+   "mentions": 39,
+   "first_chapter": 2,
+   "own_words": 3861,
+   "known_words": 4389,
+   "units_present": 8,
+   "score": 4958,
+   "from_chapter": 2
+  },
+  "katerina_ivanovna": {
+   "name": "Katerina Ivanovna",
+   "gender": "woman",
+   "names": {
+    "Katerina Ivanovna": 2
+   },
+   "described": [
+    "his spouse"
+   ],
+   "changed": [],
+   "mentions": 57,
+   "first_chapter": 2,
+   "own_words": 1103,
+   "known_words": 3526,
+   "units_present": 11,
+   "score": 1984,
+   "from_chapter": 14
+  },
+  "pyotr_petrovitch": {
+   "name": "Luzhin",
+   "gender": "man",
+   "names": {
+    "Pyotr Petrovitch": 3,
+    "Pyotr Petrovitch Luzhin": 3,
+    "Luzhin": 4,
+    "Mr. Luzhin": 4
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 64,
+   "first_chapter": 3,
+   "own_words": 972,
+   "known_words": 3397,
+   "units_present": 3,
+   "score": 1821,
+   "from_chapter": 12
+  },
+  "nastasya": {
+   "name": "Nastasya",
+   "gender": "woman",
+   "names": {
+    "Nastasya": 3,
+    "Nastasya Nikiforovna": 10
+   },
+   "described": [
+    "the cook and only servant"
+   ],
+   "changed": [],
+   "mentions": 73,
+   "first_chapter": 3,
+   "own_words": 407,
+   "known_words": 3899,
+   "units_present": 21,
+   "score": 1382,
+   "from_chapter": 8
+  },
+  "zametov": {
+   "name": "Zametov",
+   "gender": "man",
+   "names": {
+    "Zametov": 10,
+    "Mr. Zametov": 10
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 53,
+   "first_chapter": 10,
+   "own_words": 486,
+   "known_words": 1984,
+   "units_present": 2,
+   "score": 982,
+   "from_chapter": 13
+  },
+  "luise_ivanovna": {
+   "name": "Amalia Ludwigovna",
+   "gender": "woman",
+   "names": {
+    "Amalia Fyodorovna Lippevechsel": 2,
+    "Amalia Fyodorovna": 2,
+    "Luise Ivanovna": 8,
+    "Amalia Ludwigovna": 14,
+    "Amalia Ivanovna": 14
+   },
+   "described": [
+    "the landlady",
+    "our landlady"
+   ],
+   "changed": [],
+   "mentions": 19,
+   "first_chapter": 2,
+   "own_words": 308,
+   "known_words": 1651,
+   "units_present": 6,
+   "score": 721,
+   "from_chapter": 8
+  },
+  "ilya_petrovitch": {
+   "name": "Ilya Petrovitch",
+   "gender": "man",
+   "names": {
+    "Ilya Petrovitch": 8
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 24,
+   "first_chapter": 8,
+   "own_words": 174,
+   "known_words": 2185,
+   "units_present": 7,
+   "score": 720,
+   "from_chapter": 8
+  },
+  "alyona_ivanovna": {
+   "name": "Alyona Ivanovna",
+   "gender": "woman",
+   "names": {
+    "Alyona Ivanovna": 1
+   },
+   "described": [
+    "the old pawnbroker",
+    "old witch"
+   ],
+   "changed": [],
+   "mentions": 13,
+   "first_chapter": 1,
+   "own_words": 400,
+   "known_words": 727,
+   "units_present": 3,
+   "score": 582,
+   "from_chapter": 7
+  },
+  "nikodim_fomitch": {
+   "name": "Nikodim Fomitch",
+   "gender": "man",
+   "names": {
+    "Nikodim Fomitch": 8
+   },
+   "described": [
+    "the superintendent of the district himself"
+   ],
+   "changed": [],
+   "mentions": 19,
+   "first_chapter": 8,
+   "own_words": 132,
+   "known_words": 1635,
+   "units_present": 4,
+   "score": 541,
+   "from_chapter": null
+  },
+  "polenka": {
+   "name": "Polenka",
+   "gender": "woman",
+   "names": {
+    "Polenka": 14
+   },
+   "described": [
+    "a child of ten"
+   ],
+   "changed": [],
+   "mentions": 12,
+   "first_chapter": 14,
+   "own_words": 195,
+   "known_words": 1233,
+   "units_present": 8,
+   "score": 503,
+   "from_chapter": 14
+  },
+  "mr_captain": {
+   "name": "Mr. Captain",
+   "gender": "man",
+   "names": {
+    "Mr. Captain": 8
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 8,
+   "first_chapter": 8,
+   "own_words": 0,
+   "known_words": 1682,
+   "units_present": 5,
+   "score": 420,
+   "from_chapter": null
+  },
+  "koch": {
+   "name": "Koch",
+   "gender": "man",
+   "names": {
+    "Koch": 7
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 20,
+   "first_chapter": 7,
+   "own_words": 134,
+   "known_words": 914,
+   "units_present": 2,
+   "score": 362,
+   "from_chapter": null
+  },
+  "mikolka": {
+   "name": "Mikolka",
+   "gender": "man",
+   "names": {
+    "Mikolka": 5
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 17,
+   "first_chapter": 5,
+   "own_words": 184,
+   "known_words": 324,
+   "units_present": 2,
+   "score": 265,
+   "from_chapter": null
+  },
+  "lady": {
+   "name": "Lady",
+   "gender": "unknown",
+   "names": {
+    "Lady": 3
+   },
+   "described": [
+    "Our Lady"
+   ],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 3,
+   "own_words": 0,
+   "known_words": 1009,
+   "units_present": 4,
+   "score": 252,
+   "from_chapter": null
+  },
+  "palmerston": {
+   "name": "Palmerston",
+   "gender": "unknown",
+   "names": {
+    "Palmerston": 10
+   },
+   "described": [
+    "Raskolnikov’s old, battered hat"
+   ],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 10,
+   "own_words": 0,
+   "known_words": 832,
+   "units_present": 1,
+   "score": 208,
+   "from_chapter": null
+  },
+  "mr_razumihin": {
+   "name": "Mr. Razumihin",
+   "gender": "man",
+   "names": {
+    "Mr. Razumihin": 13
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 13,
+   "own_words": 0,
+   "known_words": 814,
+   "units_present": 1,
+   "score": 204,
+   "from_chapter": null
+  },
+  "semyon_semyonovitch": {
+   "name": "Semyon Semyonovitch",
+   "gender": "man",
+   "names": {
+    "Semyon Semyonovitch": 10,
+    "Andrey Semyonovitch Lebeziatnikov": 12
+   },
+   "described": [
+    "a clerk in the Ministry"
+   ],
+   "changed": [],
+   "mentions": 4,
+   "first_chapter": 10,
+   "own_words": 0,
+   "known_words": 642,
+   "units_present": 3,
+   "score": 160,
+   "from_chapter": null
+  },
+  "sonia": {
+   "name": "Sonia",
+   "gender": "woman",
+   "names": {
+    "Sonia": 2,
+    "Sofya Semyonovna": 2,
+    "Sonia Marmeladov": 4,
+    "Sister Sonia": 14
+   },
+   "described": [
+    "the eternal victim",
+    "a gentle creature with a soft little voice"
+   ],
+   "changed": [],
+   "mentions": 36,
+   "first_chapter": 2,
+   "own_words": 0,
+   "known_words": 616,
+   "units_present": 4,
+   "score": 154,
+   "from_chapter": null
+  },
+  "lizaveta": {
+   "name": "Lizaveta",
+   "gender": "woman",
+   "names": {
+    "Lizaveta": 1,
+    "Lizaveta Ivanovna": 5
+   },
+   "described": [
+    "the younger sister of the old pawnbroker",
+    "a single woman of about"
+   ],
+   "changed": [],
+   "mentions": 29,
+   "first_chapter": 1,
+   "own_words": 9,
+   "known_words": 412,
+   "units_present": 2,
+   "score": 112,
+   "from_chapter": null
+  },
+  "hay_market": {
+   "name": "Hay Market",
+   "gender": "unknown",
+   "names": {
+    "Hay Market": 1
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 9,
+   "first_chapter": 1,
+   "own_words": 0,
+   "known_words": 395,
+   "units_present": 4,
+   "score": 99,
+   "from_chapter": null
+  },
+  "duclida": {
+   "name": "Duclida",
+   "gender": "unknown",
+   "names": {
+    "Duclida": 13
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 13,
+   "own_words": 35,
+   "known_words": 125,
+   "units_present": 2,
+   "score": 66,
+   "from_chapter": null
+  },
+  "nikolay": {
+   "name": "Nikolay",
+   "gender": "man",
+   "names": {
+    "Nikolay": 11
+   },
+   "described": [
+    "a journeyman house-painter"
+   ],
+   "changed": [],
+   "mentions": 18,
+   "first_chapter": 11,
+   "own_words": 0,
+   "known_words": 260,
+   "units_present": 1,
+   "score": 65,
+   "from_chapter": null
+  },
+  "dounia": {
+   "name": "Dounia",
+   "gender": "woman",
+   "names": {
+    "Dounia": 3,
+    "Avdotya Romanovna": 4
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 79,
+   "first_chapter": 3,
+   "own_words": 0,
+   "known_words": 250,
+   "units_present": 2,
+   "score": 62,
+   "from_chapter": null
+  },
+  "pulcheria_alexandrovna_raskolnikov": {
+   "name": "Pulcheria Alexandrovna Raskolnikov",
+   "gender": "woman",
+   "names": {
+    "Pulcheria Alexandrovna Raskolnikov": 14
+   },
+   "described": [
+    "his mother"
+   ],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 14,
+   "own_words": 0,
+   "known_words": 250,
+   "units_present": 2,
+   "score": 62,
+   "from_chapter": null
+  },
+  "lida": {
+   "name": "Lida",
+   "gender": "woman",
+   "names": {
+    "Lida": 14
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 6,
+   "first_chapter": 14,
+   "own_words": 0,
+   "known_words": 124,
+   "units_present": 2,
+   "score": 31,
+   "from_chapter": null
+  },
+  "american": {
+   "name": "American",
+   "gender": "unknown",
+   "names": {
+    "American": 2
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 2,
+   "own_words": 0,
+   "known_words": 120,
+   "units_present": 3,
+   "score": 30,
+   "from_chapter": null
+  },
+  "mr_svidrigailov": {
+   "name": "Mr. Svidrigaïlov",
+   "gender": "man",
+   "names": {
+    "Mr. Svidrigaïlov": 3,
+    "Svidrigaïlovs": 3
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 12,
+   "first_chapter": 3,
+   "own_words": 0,
+   "known_words": 107,
+   "units_present": 1,
+   "score": 27,
+   "from_chapter": null
+  },
+  "tit_vassilitch": {
+   "name": "Tit Vassilitch",
+   "gender": "man",
+   "names": {
+    "Tit Vassilitch": 13
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 13,
+   "own_words": 0,
+   "known_words": 90,
+   "units_present": 1,
+   "score": 22,
+   "from_chapter": null
+  },
+  "marfa_petrovna": {
+   "name": "Marfa Petrovna",
+   "gender": "woman",
+   "names": {
+    "Marfa Petrovna": 3
+   },
+   "described": [
+    "Mr. Svidrigaïlov’s wife"
+   ],
+   "changed": [],
+   "mentions": 13,
+   "first_chapter": 3,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "pestryakov": {
+   "name": "Pestryakov",
+   "gender": "man",
+   "names": {
+    "Pestryakov": 8
+   },
+   "described": [
+    "the student"
+   ],
+   "changed": [],
+   "mentions": 10,
+   "first_chapter": 8,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "dushkin": {
+   "name": "Dushkin",
+   "gender": "man",
+   "names": {
+    "Dushkin": 11
+   },
+   "described": [
+    "a peasant who keeps a dram-shop"
+   ],
+   "changed": [],
+   "mentions": 8,
+   "first_chapter": 11,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "afanasy_ivanovitch_vahrushin": {
+   "name": "Afanasy Ivanovitch Vahrushin",
+   "gender": "man",
+   "names": {
+    "Afanasy Ivanovitch": 3,
+    "Vassily Ivanovitch Vahrushin": 3,
+    "Afanasy Ivanovitch Vahrushin": 4
+   },
+   "described": [
+    "a merchant of this town",
+    "future millionaire Zeus"
+   ],
+   "changed": [],
+   "mentions": 7,
+   "first_chapter": 3,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "neva": {
+   "name": "Neva",
+   "gender": "unknown",
+   "names": {
+    "Neva": 2
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 7,
+   "first_chapter": 2,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "mr_lebeziatnikov": {
+   "name": "Mr. Lebeziatnikov",
+   "gender": "man",
+   "names": {
+    "Mr. Lebeziatnikov": 2
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 6,
+   "first_chapter": 2,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "palais_de_cristal": {
+   "name": "Palais de Cristal",
+   "gender": "unknown",
+   "names": {
+    "Palais de Cristal": 11
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 6,
+   "first_chapter": 11,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "kozel": {
+   "name": "Kozel",
+   "gender": "man",
+   "names": {
+    "Kozel": 2
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 5,
+   "first_chapter": 2,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "potchinkov": {
+   "name": "Potchinkov",
+   "gender": "man",
+   "names": {
+    "Potchinkov": 13
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 5,
+   "first_chapter": 13,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "vassilyevsky_ostrov": {
+   "name": "Vassilyevsky Ostrov",
+   "gender": "unknown",
+   "names": {
+    "Vassilyevsky Ostrov": 3,
+    "Vassilyevsky Prospect": 3
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 5,
+   "first_chapter": 3,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "porfiry_petrovitch": {
+   "name": "Porfiry Petrovitch",
+   "gender": "man",
+   "names": {
+    "Porfiry Petrovitch": 11,
+    "Porfiry": 11
+   },
+   "described": [
+    "the head of the Investigation Department"
+   ],
+   "changed": [],
+   "mentions": 4,
+   "first_chapter": 11,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "darya_frantsovna": {
+   "name": "Darya Frantsovna",
+   "gender": "woman",
+   "names": {
+    "Darya Frantsovna": 2,
+    "Darya Frantsovnas": 4
+   },
+   "described": [
+    "a woman of evil character and very well known to the police"
+   ],
+   "changed": [],
+   "mentions": 4,
+   "first_chapter": 2,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "vahrushin": {
+   "name": "Vahrushin",
+   "gender": "man",
+   "names": {
+    "Vahrushin": 10
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 4,
+   "first_chapter": 10,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "praskovya_pavlovna": {
+   "name": "Praskovya Pavlovna",
+   "gender": "woman",
+   "names": {
+    "Praskovya Pavlovna": 3
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 3,
+   "first_chapter": 3,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "karl": {
+   "name": "Karl",
+   "gender": "man",
+   "names": {
+    "Karl": 8
+   },
+   "described": [
+    "the porter"
+   ],
+   "changed": [],
+   "mentions": 3,
+   "first_chapter": 8,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "heruvimov": {
+   "name": "Heruvimov",
+   "gender": "man",
+   "names": {
+    "Heruvimov": 9
+   },
+   "described": [
+    "a bookseller"
+   ],
+   "changed": [],
+   "mentions": 3,
+   "first_chapter": 9,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "jove": {
+   "name": "Jove",
+   "gender": "unknown",
+   "names": {
+    "Jove": 9
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 3,
+   "first_chapter": 9,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "harlamov": {
+   "name": "Harlamov",
+   "gender": "man",
+   "names": {
+    "Harlamov": 10
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 3,
+   "first_chapter": 10,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "united_states": {
+   "name": "United States",
+   "gender": "unknown",
+   "names": {
+    "United States": 10,
+    "America": 10
+   },
+   "described": [
+    "the United States of America"
+   ],
+   "changed": [],
+   "mentions": 3,
+   "first_chapter": 10,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "ivan_afanasyvitch": {
+   "name": "Ivan Afanasyvitch",
+   "gender": "man",
+   "names": {
+    "Ivan Afanasyvitch": 2
+   },
+   "described": [
+    "his excellency"
+   ],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 2,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "heaven": {
+   "name": "Heaven",
+   "gender": "unknown",
+   "names": {
+    "Heaven": 2
+   },
+   "described": [
+    "the kingdom of Heaven"
+   ],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 2,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "senate": {
+   "name": "Senate",
+   "gender": "unknown",
+   "names": {
+    "Senate": 3
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 3,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "yusupov": {
+   "name": "Yusupov",
+   "gender": "unknown",
+   "names": {
+    "Yusupov": 6
+   },
+   "described": [
+    "Yusupov garden"
+   ],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 6,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "peski": {
+   "name": "Peski",
+   "gender": "unknown",
+   "names": {
+    "Peski": 11
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 11,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "kolomensky": {
+   "name": "Kolomensky",
+   "gender": "unknown",
+   "names": {
+    "Kolomensky": 11
+   },
+   "described": [
+    "the Kolomensky men"
+   ],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 11,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "bakaleyev": {
+   "name": "Bakaleyev",
+   "gender": "unknown",
+   "names": {
+    "Bakaleyev": 12
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 12,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "babushkin": {
+   "name": "Babushkin",
+   "gender": "unknown",
+   "names": {
+    "Babushkin": 13
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 2,
+   "first_chapter": 13,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "ekaterininsky_canal": {
+   "name": "Ekaterininsky Canal",
+   "gender": "unknown",
+   "names": {
+    "Ekaterininsky Canal": 9
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 9,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "little_neva": {
+   "name": "Little Neva",
+   "gender": "unknown",
+   "names": {
+    "Little Neva": 9
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 9,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "les_confessions": {
+   "name": "Les Confessions",
+   "gender": "unknown",
+   "names": {
+    "Les Confessions": 9
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 9,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "nikolaevsky_bridge": {
+   "name": "Nikolaevsky Bridge",
+   "gender": "unknown",
+   "names": {
+    "Nikolaevsky Bridge": 9
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 9,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "five_corners": {
+   "name": "Five Corners",
+   "gender": "unknown",
+   "names": {
+    "Five Corners": 10
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 10,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "general_kobelev": {
+   "name": "General Kobelev",
+   "gender": "unknown",
+   "names": {
+    "General Kobelev": 10
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 10,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "natalya_yegorovna": {
+   "name": "Natalya Yegorovna",
+   "gender": "woman",
+   "names": {
+    "Natalya Yegorovna": 10
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 10,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "krestovsky_island": {
+   "name": "Krestovsky Island",
+   "gender": "unknown",
+   "names": {
+    "Krestovsky Island": 10
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 10,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "ivan_mihailovitch": {
+   "name": "Ivan Mihailovitch",
+   "gender": "man",
+   "names": {
+    "Ivan Mihailovitch": 14
+   },
+   "described": [
+    "our governor"
+   ],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 14,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "princess_bezzemelny": {
+   "name": "Princess Bezzemelny",
+   "gender": "woman",
+   "names": {
+    "Princess Bezzemelny": 14
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 14,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "prince_schegolskoy": {
+   "name": "Prince Schegolskoy",
+   "gender": "man",
+   "names": {
+    "Prince Schegolskoy": 14
+   },
+   "described": [
+    "a kammerjunker"
+   ],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 14,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "most_high": {
+   "name": "Most High",
+   "gender": "unknown",
+   "names": {
+    "Most High": 14
+   },
+   "described": [
+    "God"
+   ],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 14,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "ave_maria": {
+   "name": "Ave Maria",
+   "gender": "unknown",
+   "names": {
+    "Ave Maria": 14
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 14,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "holy_mother": {
+   "name": "Holy Mother",
+   "gender": "unknown",
+   "names": {
+    "Holy Mother": 4
+   },
+   "described": [
+    "Our Lady of Kazan"
+   ],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 4,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "ivan_ivanitch_klopstock": {
+   "name": "Ivan Ivanitch Klopstock",
+   "gender": "man",
+   "names": {
+    "Ivan Ivanitch Klopstock": 2
+   },
+   "described": [
+    "the civil counsellor"
+   ],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 2,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "widow_so_and_so": {
+   "name": "Widow So-and-so",
+   "gender": "woman",
+   "names": {
+    "Widow So-and-so": 11
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 11,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "afanasy_pavlovitch": {
+   "name": "Afanasy Pavlovitch",
+   "gender": "man",
+   "names": {
+    "Afanasy Pavlovitch": 11
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 11,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  },
+  "investigation_department": {
+   "name": "Investigation Department",
+   "gender": "unknown",
+   "names": {
+    "Investigation Department": 11
+   },
+   "described": [],
+   "changed": [],
+   "mentions": 1,
+   "first_chapter": 11,
+   "own_words": 0,
+   "known_words": 0,
+   "units_present": 0,
+   "score": 0,
+   "from_chapter": null
+  }
+ },
+ "names_not_placed": {
+  "Petersburg": 21,
+  "Thy": 4,
+  "Amalia Lippevechsel": 2,
+  "Cathedral": 2,
+  "Lesser Neva": 1,
+  "Petrovsky Ostrov": 1,
+  "Mihailovsky Palace": 1,
+  "Alexandr Grigorievitch": 2,
+  "Zarnitsyn": 2,
+  "Mr. Tchebarov": 2,
+  "Explosive Lieutenant": 2,
+  "Pashenka": 12,
+  "Zossimov": 50,
+  "Tchebarov": 2,
+  "Nikolay Dementyev": 1,
+  "Dmitri": 23,
+  "Madame Lippevechsel": 3,
+  "Moscow": 3,
+  "Sadovy Street": 2,
+  "Moscow News": 1
+ }
+}

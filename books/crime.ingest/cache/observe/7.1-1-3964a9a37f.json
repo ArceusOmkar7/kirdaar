@@ -1,0 +1,31 @@
+{
+ "stage": "observe",
+ "cost": {
+  "path": "/v2/systemone",
+  "seconds": 0.64,
+  "tokens": 4423,
+  "cached": 0,
+  "out": 0,
+  "rupees": 0.017692,
+  "at": 1798192679.81
+ },
+ "answer": {
+  "35.2": 0.033,
+  "35.mind": {
+   "nobody": 0.173,
+   "rodion_romanovitch_raskolnikov": 0.68,
+   "lizaveta": 0.011,
+   "alyona_ivanovna": 0.011,
+   "narrator": 0.125
+  },
+  "35.speaks": {
+   "nobody": 0.952,
+   "rodion_romanovitch_raskolnikov": 0.015,
+   "lizaveta": 0.01,
+   "alyona_ivanovna": 0.01,
+   "other": 0.014
+  },
+  "35.new": 0.037,
+  "35.unseen": 0.261
+ }
+}

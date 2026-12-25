@@ -1,0 +1,33 @@
+{
+ "stage": "details",
+ "cost": {
+  "path": "/v2/chat/completions",
+  "seconds": 0.77,
+  "tokens": 1058,
+  "cached": 192,
+  "out": 176,
+  "rupees": 0.040347839999999996,
+  "at": 1798192738.97
+ },
+ "answer": {
+  "title": "Crime and Punishment",
+  "place": "St Petersburg",
+  "time": "",
+  "summary": "Raskolnikov leaves in confusion after a crime, seeks beer in a tavern, and observes drunk patrons.",
+  "papers": [],
+  "told": [
+   {
+    "who": "Raskolnikov",
+    "by": "",
+    "what": "",
+    "quote": ""
+   },
+   {
+    "who": "",
+    "by": "Raskolnikov",
+    "what": "He tells himself that all is nonsense and there is nothing to worry about",
+    "quote": "All that’s nonsense, and there is nothing in it all to worry about!"
+   }
+  ]
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "stage": "observe",
+ "cost": {
+  "path": "/v2/systemone",
+  "seconds": 0.65,
+  "tokens": 4999,
+  "cached": 0,
+  "out": 0,
+  "rupees": 0.019996,
+  "at": 1798192681.19
+ },
+ "answer": {
+  "41.0": 0.964,
+  "41.1": 0.975,
+  "41.mind": {
+   "nobody": 0.841,
+   "nastasya": 0.022,
+   "rodion_romanovitch_raskolnikov": 0.057,
+   "narrator": 0.08
+  },
+  "41.speaks": {
+   "nobody": 0.027,
+   "nastasya": 0.028,
+   "rodion_romanovitch_raskolnikov": 0.064,
+   "other": 0.882
+  },
+  "41.new": 0.029,
+  "41.unseen": 0.059,
+  "42.0": 0.97,
+  "42.1": 0.966,
+  "42.mind": {
+   "nobody": 0.855,
+   "nastasya": 0.014,
+   "rodion_romanovitch_raskolnikov": 0.056,
+   "narrator": 0.075
+  },
+  "42.speaks": {
+   "nobody": 0.823,
+   "nastasya": 0.017,
+   "rodion_romanovitch_raskolnikov": 0.022,
+   "other": 0.138
+  },
+  "42.new": 0.031,
+  "42.unseen": 0.081,
+  "43.0": 0.977,
+  "43.1": 0.959,
+  "43.mind": {
+   "nobody": 0.729,
+   "nastasya": 0.137,
+   "rodion_romanovitch_raskolnikov": 0.04,
+   "narrator": 0.094
+  },
+  "43.speaks": {
+   "nobody": 0.042,
+   "nastasya": 0.769,
+   "rodion_romanovitch_raskolnikov": 0.008,
+   "other": 0.181
+  },
+  "43.new": 0.026,
+  "43.unseen": 0.09,
+  "44.0": 0.973,
+  "44.1": 0.972,
+  "44.mind": {
+   "nobody": 0.653,
+   "nastasya": 0.108,
+   "rodion_romanovitch_raskolnikov": 0.177,
+   "narrator": 0.062
+  },
+  "44.speaks": {
+   "nobody": 0.02,
+   "nastasya": 0.797,
+   "rodion_romanovitch_raskolnikov": 0.012,
+   "other": 0.171
+  },
+  "44.new": 0.026,
+  "44.unseen": 0.163,
+  "45.0": 0.95,
+  "45.1": 0.954,
+  "45.mind": {
+   "nobody": 0.121,
+   "nastasya": 0.017,
+   "rodion_romanovitch_raskolnikov": 0.487,
+   "narrator": 0.375
+  },
+  "45.speaks": {
+   "nobody": 0.823,
+   "nastasya": 0.089,
+   "rodion_romanovitch_raskolnikov": 0.03,
+   "other": 0.058
+  },
+  "45.new": 0.032,
+  "45.unseen": 0.494
+ }
+}

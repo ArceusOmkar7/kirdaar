@@ -1,0 +1,662 @@
+{
+ "stage": "observe",
+ "cost": {
+  "path": "/v2/systemone",
+  "seconds": 3.05,
+  "tokens": 29099,
+  "cached": 0,
+  "out": 0,
+  "rupees": 0.116396,
+  "at": 1798192679.15
+ },
+ "answer": {
+  "1.0": 0.964,
+  "1.1": 0.044,
+  "1.2": 0.949,
+  "1.mind": {
+   "nobody": 0.293,
+   "rodion_romanovitch_raskolnikov": 0.175,
+   "lizaveta": 0.02,
+   "alyona_ivanovna": 0.03,
+   "narrator": 0.482
+  },
+  "1.speaks": {
+   "nobody": 0.922,
+   "rodion_romanovitch_raskolnikov": 0.02,
+   "lizaveta": 0.011,
+   "alyona_ivanovna": 0.025,
+   "other": 0.023
+  },
+  "1.new": 0.096,
+  "1.unseen": 0.099,
+  "2.0": 0.974,
+  "2.1": 0.038,
+  "2.2": 0.975,
+  "2.mind": {
+   "nobody": 0.345,
+   "rodion_romanovitch_raskolnikov": 0.278,
+   "lizaveta": 0.018,
+   "alyona_ivanovna": 0.035,
+   "narrator": 0.324
+  },
+  "2.speaks": {
+   "nobody": 0.523,
+   "rodion_romanovitch_raskolnikov": 0.081,
+   "lizaveta": 0.013,
+   "alyona_ivanovna": 0.241,
+   "other": 0.143
+  },
+  "2.new": 0.042,
+  "2.unseen": 0.298,
+  "3.0": 0.972,
+  "3.1": 0.035,
+  "3.2": 0.973,
+  "3.mind": {
+   "nobody": 0.358,
+   "rodion_romanovitch_raskolnikov": 0.195,
+   "lizaveta": 0.014,
+   "alyona_ivanovna": 0.021,
+   "narrator": 0.412
+  },
+  "3.speaks": {
+   "nobody": 0.016,
+   "rodion_romanovitch_raskolnikov": 0.948,
+   "lizaveta": 0.011,
+   "alyona_ivanovna": 0.013,
+   "other": 0.012
+  },
+  "3.new": 0.102,
+  "3.unseen": 0.151,
+  "4.0": 0.975,
+  "4.1": 0.093,
+  "4.2": 0.971,
+  "4.mind": {
+   "nobody": 0.715,
+   "rodion_romanovitch_raskolnikov": 0.095,
+   "lizaveta": 0.017,
+   "alyona_ivanovna": 0.04,
+   "narrator": 0.134
+  },
+  "4.speaks": {
+   "nobody": 0.16,
+   "rodion_romanovitch_raskolnikov": 0.051,
+   "lizaveta": 0.016,
+   "alyona_ivanovna": 0.724,
+   "other": 0.049
+  },
+  "4.new": 0.204,
+  "4.unseen": 0.069,
+  "5.0": 0.97,
+  "5.1": 0.137,
+  "5.2": 0.971,
+  "5.mind": {
+   "nobody": 0.705,
+   "rodion_romanovitch_raskolnikov": 0.026,
+   "lizaveta": 0.017,
+   "alyona_ivanovna": 0.181,
+   "narrator": 0.07
+  },
+  "5.speaks": {
+   "nobody": 0.027,
+   "rodion_romanovitch_raskolnikov": 0.012,
+   "lizaveta": 0.016,
+   "alyona_ivanovna": 0.844,
+   "other": 0.102
+  },
+  "5.new": 0.034,
+  "5.unseen": 0.049,
+  "6.0": 0.977,
+  "6.1": 0.055,
+  "6.2": 0.977,
+  "6.mind": {
+   "nobody": 0.742,
+   "rodion_romanovitch_raskolnikov": 0.089,
+   "lizaveta": 0.016,
+   "alyona_ivanovna": 0.035,
+   "narrator": 0.117
+  },
+  "6.speaks": {
+   "nobody": 0.016,
+   "rodion_romanovitch_raskolnikov": 0.946,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.013,
+   "other": 0.012
+  },
+  "6.new": 0.043,
+  "6.unseen": 0.074,
+  "7.0": 0.973,
+  "7.1": 0.086,
+  "7.2": 0.974,
+  "7.mind": {
+   "nobody": 0.395,
+   "rodion_romanovitch_raskolnikov": 0.154,
+   "lizaveta": 0.015,
+   "alyona_ivanovna": 0.089,
+   "narrator": 0.346
+  },
+  "7.speaks": {
+   "nobody": 0.135,
+   "rodion_romanovitch_raskolnikov": 0.783,
+   "lizaveta": 0.013,
+   "alyona_ivanovna": 0.048,
+   "other": 0.022
+  },
+  "7.new": 0.029,
+  "7.unseen": 0.148,
+  "8.0": 0.978,
+  "8.1": 0.362,
+  "8.2": 0.974,
+  "8.mind": {
+   "nobody": 0.489,
+   "rodion_romanovitch_raskolnikov": 0.187,
+   "lizaveta": 0.013,
+   "alyona_ivanovna": 0.026,
+   "narrator": 0.284
+  },
+  "8.speaks": {
+   "nobody": 0.015,
+   "rodion_romanovitch_raskolnikov": 0.953,
+   "lizaveta": 0.01,
+   "alyona_ivanovna": 0.011,
+   "other": 0.011
+  },
+  "8.new": 0.032,
+  "8.unseen": 0.071,
+  "9.0": 0.976,
+  "9.1": 0.052,
+  "9.2": 0.975,
+  "9.mind": {
+   "nobody": 0.537,
+   "rodion_romanovitch_raskolnikov": 0.128,
+   "lizaveta": 0.011,
+   "alyona_ivanovna": 0.019,
+   "narrator": 0.306
+  },
+  "9.speaks": {
+   "nobody": 0.016,
+   "rodion_romanovitch_raskolnikov": 0.954,
+   "lizaveta": 0.01,
+   "alyona_ivanovna": 0.011,
+   "other": 0.01
+  },
+  "9.new": 0.03,
+  "9.unseen": 0.279,
+  "10.0": 0.974,
+  "10.1": 0.216,
+  "10.2": 0.977,
+  "10.mind": {
+   "nobody": 0.428,
+   "rodion_romanovitch_raskolnikov": 0.043,
+   "lizaveta": 0.016,
+   "alyona_ivanovna": 0.403,
+   "narrator": 0.11
+  },
+  "10.speaks": {
+   "nobody": 0.02,
+   "rodion_romanovitch_raskolnikov": 0.014,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.938,
+   "other": 0.016
+  },
+  "10.new": 0.03,
+  "10.unseen": 0.062,
+  "11.0": 0.97,
+  "11.1": 0.079,
+  "11.2": 0.969,
+  "11.mind": {
+   "nobody": 0.718,
+   "rodion_romanovitch_raskolnikov": 0.093,
+   "lizaveta": 0.014,
+   "alyona_ivanovna": 0.035,
+   "narrator": 0.14
+  },
+  "11.speaks": {
+   "nobody": 0.022,
+   "rodion_romanovitch_raskolnikov": 0.94,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.013,
+   "other": 0.014
+  },
+  "11.new": 0.034,
+  "11.unseen": 0.094,
+  "12.0": 0.974,
+  "12.1": 0.181,
+  "12.2": 0.973,
+  "12.mind": {
+   "nobody": 0.359,
+   "rodion_romanovitch_raskolnikov": 0.211,
+   "lizaveta": 0.022,
+   "alyona_ivanovna": 0.189,
+   "narrator": 0.22
+  },
+  "12.speaks": {
+   "nobody": 0.942,
+   "rodion_romanovitch_raskolnikov": 0.008,
+   "lizaveta": 0.009,
+   "alyona_ivanovna": 0.026,
+   "other": 0.015
+  },
+  "12.new": 0.036,
+  "12.unseen": 0.141,
+  "13.0": 0.973,
+  "13.1": 0.058,
+  "13.2": 0.973,
+  "13.mind": {
+   "nobody": 0.165,
+   "rodion_romanovitch_raskolnikov": 0.337,
+   "lizaveta": 0.018,
+   "alyona_ivanovna": 0.116,
+   "narrator": 0.364
+  },
+  "13.speaks": {
+   "nobody": 0.02,
+   "rodion_romanovitch_raskolnikov": 0.018,
+   "lizaveta": 0.01,
+   "alyona_ivanovna": 0.891,
+   "other": 0.061
+  },
+  "13.new": 0.044,
+  "13.unseen": 0.196,
+  "14.0": 0.975,
+  "14.1": 0.085,
+  "14.2": 0.973,
+  "14.mind": {
+   "nobody": 0.378,
+   "rodion_romanovitch_raskolnikov": 0.221,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.032,
+   "narrator": 0.358
+  },
+  "14.speaks": {
+   "nobody": 0.024,
+   "rodion_romanovitch_raskolnikov": 0.934,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.015,
+   "other": 0.014
+  },
+  "14.new": 0.023,
+  "14.unseen": 0.142,
+  "15.0": 0.974,
+  "15.1": 0.069,
+  "15.2": 0.973,
+  "15.mind": {
+   "nobody": 0.647,
+   "rodion_romanovitch_raskolnikov": 0.074,
+   "lizaveta": 0.017,
+   "alyona_ivanovna": 0.095,
+   "narrator": 0.168
+  },
+  "15.speaks": {
+   "nobody": 0.749,
+   "rodion_romanovitch_raskolnikov": 0.155,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.056,
+   "other": 0.029
+  },
+  "15.new": 0.028,
+  "15.unseen": 0.111,
+  "16.0": 0.971,
+  "16.1": 0.086,
+  "16.2": 0.973,
+  "16.mind": {
+   "nobody": 0.405,
+   "rodion_romanovitch_raskolnikov": 0.112,
+   "lizaveta": 0.015,
+   "alyona_ivanovna": 0.277,
+   "narrator": 0.191
+  },
+  "16.speaks": {
+   "nobody": 0.038,
+   "rodion_romanovitch_raskolnikov": 0.019,
+   "lizaveta": 0.009,
+   "alyona_ivanovna": 0.898,
+   "other": 0.036
+  },
+  "16.new": 0.027,
+  "16.unseen": 0.122,
+  "17.0": 0.971,
+  "17.1": 0.133,
+  "17.2": 0.97,
+  "17.mind": {
+   "nobody": 0.24,
+   "rodion_romanovitch_raskolnikov": 0.264,
+   "lizaveta": 0.015,
+   "alyona_ivanovna": 0.108,
+   "narrator": 0.373
+  },
+  "17.speaks": {
+   "nobody": 0.042,
+   "rodion_romanovitch_raskolnikov": 0.907,
+   "lizaveta": 0.013,
+   "alyona_ivanovna": 0.019,
+   "other": 0.019
+  },
+  "17.new": 0.027,
+  "17.unseen": 0.126,
+  "18.0": 0.969,
+  "18.1": 0.086,
+  "18.2": 0.967,
+  "18.mind": {
+   "nobody": 0.205,
+   "rodion_romanovitch_raskolnikov": 0.08,
+   "lizaveta": 0.014,
+   "alyona_ivanovna": 0.443,
+   "narrator": 0.257
+  },
+  "18.speaks": {
+   "nobody": 0.052,
+   "rodion_romanovitch_raskolnikov": 0.015,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.86,
+   "other": 0.062
+  },
+  "18.new": 0.033,
+  "18.unseen": 0.395,
+  "19.0": 0.972,
+  "19.1": 0.179,
+  "19.2": 0.971,
+  "19.mind": {
+   "nobody": 0.079,
+   "rodion_romanovitch_raskolnikov": 0.419,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.025,
+   "narrator": 0.465
+  },
+  "19.speaks": {
+   "nobody": 0.049,
+   "rodion_romanovitch_raskolnikov": 0.015,
+   "lizaveta": 0.014,
+   "alyona_ivanovna": 0.825,
+   "other": 0.097
+  },
+  "19.new": 0.048,
+  "19.unseen": 0.755,
+  "20.0": 0.969,
+  "20.1": 0.096,
+  "20.2": 0.974,
+  "20.mind": {
+   "nobody": 0.525,
+   "rodion_romanovitch_raskolnikov": 0.026,
+   "lizaveta": 0.014,
+   "alyona_ivanovna": 0.318,
+   "narrator": 0.118
+  },
+  "20.speaks": {
+   "nobody": 0.02,
+   "rodion_romanovitch_raskolnikov": 0.011,
+   "lizaveta": 0.01,
+   "alyona_ivanovna": 0.946,
+   "other": 0.013
+  },
+  "20.new": 0.038,
+  "20.unseen": 0.092,
+  "21.0": 0.969,
+  "21.1": 0.072,
+  "21.2": 0.97,
+  "21.mind": {
+   "nobody": 0.252,
+   "rodion_romanovitch_raskolnikov": 0.449,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.014,
+   "narrator": 0.273
+  },
+  "21.speaks": {
+   "nobody": 0.557,
+   "rodion_romanovitch_raskolnikov": 0.017,
+   "lizaveta": 0.014,
+   "alyona_ivanovna": 0.379,
+   "other": 0.032
+  },
+  "21.new": 0.05,
+  "21.unseen": 0.231,
+  "22.0": 0.955,
+  "22.1": 0.119,
+  "22.2": 0.919,
+  "22.mind": {
+   "nobody": 0.259,
+   "rodion_romanovitch_raskolnikov": 0.072,
+   "lizaveta": 0.011,
+   "alyona_ivanovna": 0.085,
+   "narrator": 0.573
+  },
+  "22.speaks": {
+   "nobody": 0.082,
+   "rodion_romanovitch_raskolnikov": 0.016,
+   "lizaveta": 0.014,
+   "alyona_ivanovna": 0.862,
+   "other": 0.025
+  },
+  "22.new": 0.054,
+  "22.unseen": 0.363,
+  "23.0": 0.977,
+  "23.1": 0.198,
+  "23.2": 0.033,
+  "23.mind": {
+   "nobody": 0.075,
+   "rodion_romanovitch_raskolnikov": 0.617,
+   "lizaveta": 0.017,
+   "alyona_ivanovna": 0.032,
+   "narrator": 0.259
+  },
+  "23.speaks": {
+   "nobody": 0.677,
+   "rodion_romanovitch_raskolnikov": 0.017,
+   "lizaveta": 0.013,
+   "alyona_ivanovna": 0.251,
+   "other": 0.041
+  },
+  "23.new": 0.107,
+  "23.unseen": 0.289,
+  "24.0": 0.971,
+  "24.1": 0.199,
+  "24.2": 0.032,
+  "24.mind": {
+   "nobody": 0.211,
+   "rodion_romanovitch_raskolnikov": 0.531,
+   "lizaveta": 0.013,
+   "alyona_ivanovna": 0.025,
+   "narrator": 0.221
+  },
+  "24.speaks": {
+   "nobody": 0.907,
+   "rodion_romanovitch_raskolnikov": 0.014,
+   "lizaveta": 0.008,
+   "alyona_ivanovna": 0.049,
+   "other": 0.022
+  },
+  "24.new": 0.067,
+  "24.unseen": 0.271,
+  "25.0": 0.97,
+  "25.1": 0.326,
+  "25.2": 0.025,
+  "25.mind": {
+   "nobody": 0.262,
+   "rodion_romanovitch_raskolnikov": 0.383,
+   "lizaveta": 0.018,
+   "alyona_ivanovna": 0.031,
+   "narrator": 0.306
+  },
+  "25.speaks": {
+   "nobody": 0.913,
+   "rodion_romanovitch_raskolnikov": 0.032,
+   "lizaveta": 0.011,
+   "alyona_ivanovna": 0.026,
+   "other": 0.017
+  },
+  "25.new": 0.052,
+  "25.unseen": 0.251,
+  "26.0": 0.963,
+  "26.1": 0.911,
+  "26.2": 0.047,
+  "26.mind": {
+   "nobody": 0.289,
+   "rodion_romanovitch_raskolnikov": 0.261,
+   "lizaveta": 0.099,
+   "alyona_ivanovna": 0.019,
+   "narrator": 0.332
+  },
+  "26.speaks": {
+   "nobody": 0.729,
+   "rodion_romanovitch_raskolnikov": 0.01,
+   "lizaveta": 0.072,
+   "alyona_ivanovna": 0.039,
+   "other": 0.15
+  },
+  "26.new": 0.087,
+  "26.unseen": 0.292,
+  "27.0": 0.967,
+  "27.1": 0.975,
+  "27.2": 0.057,
+  "27.mind": {
+   "nobody": 0.365,
+   "rodion_romanovitch_raskolnikov": 0.032,
+   "lizaveta": 0.425,
+   "alyona_ivanovna": 0.013,
+   "narrator": 0.166
+  },
+  "27.speaks": {
+   "nobody": 0.905,
+   "rodion_romanovitch_raskolnikov": 0.01,
+   "lizaveta": 0.025,
+   "alyona_ivanovna": 0.02,
+   "other": 0.04
+  },
+  "27.new": 0.112,
+  "27.unseen": 0.259,
+  "28.0": 0.965,
+  "28.1": 0.132,
+  "28.2": 0.026,
+  "28.mind": {
+   "nobody": 0.035,
+   "rodion_romanovitch_raskolnikov": 0.449,
+   "lizaveta": 0.011,
+   "alyona_ivanovna": 0.011,
+   "narrator": 0.494
+  },
+  "28.speaks": {
+   "nobody": 0.845,
+   "rodion_romanovitch_raskolnikov": 0.119,
+   "lizaveta": 0.013,
+   "alyona_ivanovna": 0.011,
+   "other": 0.011
+  },
+  "28.new": 0.067,
+  "28.unseen": 0.889,
+  "29.0": 0.976,
+  "29.1": 0.089,
+  "29.2": 0.026,
+  "29.mind": {
+   "nobody": 0.144,
+   "rodion_romanovitch_raskolnikov": 0.616,
+   "lizaveta": 0.013,
+   "alyona_ivanovna": 0.014,
+   "narrator": 0.212
+  },
+  "29.speaks": {
+   "nobody": 0.241,
+   "rodion_romanovitch_raskolnikov": 0.727,
+   "lizaveta": 0.008,
+   "alyona_ivanovna": 0.008,
+   "other": 0.016
+  },
+  "29.new": 0.117,
+  "29.unseen": 0.439,
+  "30.0": 0.973,
+  "30.1": 0.266,
+  "30.2": 0.033,
+  "30.mind": {
+   "nobody": 0.358,
+   "rodion_romanovitch_raskolnikov": 0.407,
+   "lizaveta": 0.038,
+   "alyona_ivanovna": 0.013,
+   "narrator": 0.183
+  },
+  "30.speaks": {
+   "nobody": 0.644,
+   "rodion_romanovitch_raskolnikov": 0.321,
+   "lizaveta": 0.011,
+   "alyona_ivanovna": 0.01,
+   "other": 0.014
+  },
+  "30.new": 0.047,
+  "30.unseen": 0.185,
+  "31.0": 0.975,
+  "31.1": 0.146,
+  "31.2": 0.029,
+  "31.mind": {
+   "nobody": 0.627,
+   "rodion_romanovitch_raskolnikov": 0.261,
+   "lizaveta": 0.012,
+   "alyona_ivanovna": 0.012,
+   "narrator": 0.088
+  },
+  "31.speaks": {
+   "nobody": 0.885,
+   "rodion_romanovitch_raskolnikov": 0.078,
+   "lizaveta": 0.011,
+   "alyona_ivanovna": 0.012,
+   "other": 0.014
+  },
+  "31.new": 0.033,
+  "31.unseen": 0.053,
+  "32.0": 0.964,
+  "32.1": 0.088,
+  "32.2": 0.027,
+  "32.mind": {
+   "nobody": 0.102,
+   "rodion_romanovitch_raskolnikov": 0.745,
+   "lizaveta": 0.017,
+   "alyona_ivanovna": 0.015,
+   "narrator": 0.122
+  },
+  "32.speaks": {
+   "nobody": 0.415,
+   "rodion_romanovitch_raskolnikov": 0.557,
+   "lizaveta": 0.01,
+   "alyona_ivanovna": 0.009,
+   "other": 0.009
+  },
+  "32.new": 0.044,
+  "32.unseen": 0.129,
+  "33.0": 0.974,
+  "33.1": 0.241,
+  "33.2": 0.028,
+  "33.mind": {
+   "nobody": 0.561,
+   "rodion_romanovitch_raskolnikov": 0.313,
+   "lizaveta": 0.017,
+   "alyona_ivanovna": 0.014,
+   "narrator": 0.095
+  },
+  "33.speaks": {
+   "nobody": 0.945,
+   "rodion_romanovitch_raskolnikov": 0.023,
+   "lizaveta": 0.01,
+   "alyona_ivanovna": 0.011,
+   "other": 0.011
+  },
+  "33.new": 0.075,
+  "33.unseen": 0.077,
+  "34.0": 0.973,
+  "34.1": 0.049,
+  "34.2": 0.033,
+  "34.mind": {
+   "nobody": 0.44,
+   "rodion_romanovitch_raskolnikov": 0.364,
+   "lizaveta": 0.013,
+   "alyona_ivanovna": 0.011,
+   "narrator": 0.173
+  },
+  "34.speaks": {
+   "nobody": 0.172,
+   "rodion_romanovitch_raskolnikov": 0.014,
+   "lizaveta": 0.007,
+   "alyona_ivanovna": 0.009,
+   "other": 0.798
+  },
+  "34.new": 0.038,
+  "34.unseen": 0.176,
+  "35.0": 0.962,
+  "35.1": 0.179
+ }
+}

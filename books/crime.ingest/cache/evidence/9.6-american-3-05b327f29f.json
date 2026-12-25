@@ -1,0 +1,18 @@
+{
+ "stage": "evidence",
+ "cost": {
+  "path": "/v2/systemone",
+  "seconds": 0.35,
+  "tokens": 75,
+  "cached": 0,
+  "out": 0,
+  "rupees": 0.0003,
+  "at": 1798192818.59
+ },
+ "answer": {
+  "q": {
+   "0": 0.887,
+   "1": 0.113
+  }
+ }
+}

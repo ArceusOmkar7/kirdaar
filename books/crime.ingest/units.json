@@ -1,0 +1,858 @@
+[
+ {
+  "id": "1.1",
+  "chapter": 1,
+  "kind": "scene",
+  "first": 1,
+  "words": 1156,
+  "paragraphs": 9
+ },
+ {
+  "id": "1.2",
+  "chapter": 1,
+  "kind": "scene",
+  "first": 10,
+  "words": 654,
+  "paragraphs": 7
+ },
+ {
+  "id": "1.3",
+  "chapter": 1,
+  "kind": "scene",
+  "first": 17,
+  "words": 248,
+  "paragraphs": 4
+ },
+ {
+  "id": "1.4",
+  "chapter": 1,
+  "kind": "scene",
+  "first": 21,
+  "words": 601,
+  "paragraphs": 24
+ },
+ {
+  "id": "1.5",
+  "chapter": 1,
+  "kind": "scene",
+  "first": 45,
+  "words": 667,
+  "paragraphs": 8
+ },
+ {
+  "id": "2.1",
+  "chapter": 2,
+  "kind": "scene",
+  "first": 1,
+  "words": 5724,
+  "paragraphs": 40
+ },
+ {
+  "id": "2.2",
+  "chapter": 2,
+  "kind": "scene",
+  "first": 41,
+  "words": 261,
+  "paragraphs": 3
+ },
+ {
+  "id": "2.3",
+  "chapter": 2,
+  "kind": "scene",
+  "first": 44,
+  "words": 1091,
+  "paragraphs": 9
+ },
+ {
+  "id": "2.4",
+  "chapter": 2,
+  "kind": "scene",
+  "first": 53,
+  "words": 204,
+  "paragraphs": 3
+ },
+ {
+  "id": "3.1",
+  "chapter": 3,
+  "kind": "scene",
+  "first": 1,
+  "words": 5540,
+  "paragraphs": 43
+ },
+ {
+  "id": "4.1",
+  "chapter": 4,
+  "kind": "scene",
+  "first": 1,
+  "words": 3109,
+  "paragraphs": 13
+ },
+ {
+  "id": "4.2",
+  "chapter": 4,
+  "kind": "scene",
+  "first": 14,
+  "words": 433,
+  "paragraphs": 11
+ },
+ {
+  "id": "4.3",
+  "chapter": 4,
+  "kind": "scene",
+  "first": 25,
+  "words": 129,
+  "paragraphs": 4
+ },
+ {
+  "id": "4.4",
+  "chapter": 4,
+  "kind": "scene",
+  "first": 29,
+  "words": 1071,
+  "paragraphs": 23
+ },
+ {
+  "id": "4.5",
+  "chapter": 4,
+  "kind": "scene",
+  "first": 52,
+  "words": 345,
+  "paragraphs": 1
+ },
+ {
+  "id": "5.1",
+  "chapter": 5,
+  "kind": "scene",
+  "first": 1,
+  "words": 731,
+  "paragraphs": 8
+ },
+ {
+  "id": "5.2",
+  "chapter": 5,
+  "kind": "scene",
+  "first": 9,
+  "words": 925,
+  "paragraphs": 9
+ },
+ {
+  "id": "5.3",
+  "chapter": 5,
+  "kind": "scene",
+  "first": 18,
+  "words": 339,
+  "paragraphs": 10
+ },
+ {
+  "id": "5.4",
+  "chapter": 5,
+  "kind": "scene",
+  "first": 28,
+  "words": 707,
+  "paragraphs": 23
+ },
+ {
+  "id": "5.5",
+  "chapter": 5,
+  "kind": "scene",
+  "first": 51,
+  "words": 143,
+  "paragraphs": 4
+ },
+ {
+  "id": "5.6",
+  "chapter": 5,
+  "kind": "scene",
+  "first": 55,
+  "words": 304,
+  "paragraphs": 7
+ },
+ {
+  "id": "5.7",
+  "chapter": 5,
+  "kind": "scene",
+  "first": 62,
+  "words": 374,
+  "paragraphs": 3
+ },
+ {
+  "id": "5.8",
+  "chapter": 5,
+  "kind": "scene",
+  "first": 65,
+  "words": 459,
+  "paragraphs": 9
+ },
+ {
+  "id": "5.9",
+  "chapter": 5,
+  "kind": "scene",
+  "first": 74,
+  "words": 216,
+  "paragraphs": 3
+ },
+ {
+  "id": "6.1",
+  "chapter": 6,
+  "kind": "scene",
+  "first": 1,
+  "words": 601,
+  "paragraphs": 6
+ },
+ {
+  "id": "6.2",
+  "chapter": 6,
+  "kind": "scene",
+  "first": 7,
+  "words": 907,
+  "paragraphs": 16
+ },
+ {
+  "id": "6.3",
+  "chapter": 6,
+  "kind": "scene",
+  "first": 23,
+  "words": 147,
+  "paragraphs": 3
+ },
+ {
+  "id": "6.4",
+  "chapter": 6,
+  "kind": "scene",
+  "first": 26,
+  "words": 188,
+  "paragraphs": 13
+ },
+ {
+  "id": "6.5",
+  "chapter": 6,
+  "kind": "scene",
+  "first": 39,
+  "words": 1773,
+  "paragraphs": 10
+ },
+ {
+  "id": "6.6",
+  "chapter": 6,
+  "kind": "scene",
+  "first": 49,
+  "words": 404,
+  "paragraphs": 4
+ },
+ {
+  "id": "6.7",
+  "chapter": 6,
+  "kind": "scene",
+  "first": 53,
+  "words": 1002,
+  "paragraphs": 9
+ },
+ {
+  "id": "7.1",
+  "chapter": 7,
+  "kind": "scene",
+  "first": 1,
+  "words": 858,
+  "paragraphs": 22
+ },
+ {
+  "id": "7.2",
+  "chapter": 7,
+  "kind": "scene",
+  "first": 23,
+  "words": 2081,
+  "paragraphs": 13
+ },
+ {
+  "id": "7.3",
+  "chapter": 7,
+  "kind": "scene",
+  "first": 36,
+  "words": 1028,
+  "paragraphs": 41
+ },
+ {
+  "id": "7.4",
+  "chapter": 7,
+  "kind": "scene",
+  "first": 77,
+  "words": 324,
+  "paragraphs": 8
+ },
+ {
+  "id": "7.5",
+  "chapter": 7,
+  "kind": "scene",
+  "first": 85,
+  "words": 324,
+  "paragraphs": 4
+ },
+ {
+  "id": "7.6",
+  "chapter": 7,
+  "kind": "scene",
+  "first": 89,
+  "words": 267,
+  "paragraphs": 1
+ },
+ {
+  "id": "8.1",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 1,
+  "words": 1232,
+  "paragraphs": 26
+ },
+ {
+  "id": "8.2",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 27,
+  "words": 511,
+  "paragraphs": 28
+ },
+ {
+  "id": "8.3",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 55,
+  "words": 405,
+  "paragraphs": 10
+ },
+ {
+  "id": "8.4",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 65,
+  "words": 128,
+  "paragraphs": 3
+ },
+ {
+  "id": "8.5",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 68,
+  "words": 337,
+  "paragraphs": 10
+ },
+ {
+  "id": "8.6",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 78,
+  "words": 318,
+  "paragraphs": 7
+ },
+ {
+  "id": "8.7",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 85,
+  "words": 275,
+  "paragraphs": 3
+ },
+ {
+  "id": "8.8",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 88,
+  "words": 285,
+  "paragraphs": 14
+ },
+ {
+  "id": "8.9",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 102,
+  "words": 216,
+  "paragraphs": 6
+ },
+ {
+  "id": "8.10",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 108,
+  "words": 741,
+  "paragraphs": 10
+ },
+ {
+  "id": "8.11",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 118,
+  "words": 282,
+  "paragraphs": 6
+ },
+ {
+  "id": "8.12",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 124,
+  "words": 1373,
+  "paragraphs": 21
+ },
+ {
+  "id": "8.13",
+  "chapter": 8,
+  "kind": "scene",
+  "first": 145,
+  "words": 613,
+  "paragraphs": 30
+ },
+ {
+  "id": "9.1",
+  "chapter": 9,
+  "kind": "scene",
+  "first": 1,
+  "words": 1757,
+  "paragraphs": 17
+ },
+ {
+  "id": "9.2",
+  "chapter": 9,
+  "kind": "scene",
+  "first": 18,
+  "words": 927,
+  "paragraphs": 19
+ },
+ {
+  "id": "9.3",
+  "chapter": 9,
+  "kind": "scene",
+  "first": 37,
+  "words": 198,
+  "paragraphs": 9
+ },
+ {
+  "id": "9.4",
+  "chapter": 9,
+  "kind": "scene",
+  "first": 46,
+  "words": 448,
+  "paragraphs": 3
+ },
+ {
+  "id": "9.5",
+  "chapter": 9,
+  "kind": "scene",
+  "first": 49,
+  "words": 472,
+  "paragraphs": 3
+ },
+ {
+  "id": "9.6",
+  "chapter": 9,
+  "kind": "scene",
+  "first": 52,
+  "words": 169,
+  "paragraphs": 7
+ },
+ {
+  "id": "9.7",
+  "chapter": 9,
+  "kind": "scene",
+  "first": 59,
+  "words": 184,
+  "paragraphs": 11
+ },
+ {
+  "id": "10.1",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 1,
+  "words": 332,
+  "paragraphs": 4
+ },
+ {
+  "id": "10.2",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 5,
+  "words": 387,
+  "paragraphs": 11
+ },
+ {
+  "id": "10.3",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 16,
+  "words": 409,
+  "paragraphs": 20
+ },
+ {
+  "id": "10.4",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 36,
+  "words": 423,
+  "paragraphs": 20
+ },
+ {
+  "id": "10.5",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 56,
+  "words": 244,
+  "paragraphs": 5
+ },
+ {
+  "id": "10.6",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 61,
+  "words": 317,
+  "paragraphs": 7
+ },
+ {
+  "id": "10.7",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 68,
+  "words": 1242,
+  "paragraphs": 21
+ },
+ {
+  "id": "10.8",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 89,
+  "words": 684,
+  "paragraphs": 6
+ },
+ {
+  "id": "10.9",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 95,
+  "words": 314,
+  "paragraphs": 14
+ },
+ {
+  "id": "10.10",
+  "chapter": 10,
+  "kind": "scene",
+  "first": 109,
+  "words": 929,
+  "paragraphs": 14
+ },
+ {
+  "id": "11.1",
+  "chapter": 11,
+  "kind": "scene",
+  "first": 1,
+  "words": 422,
+  "paragraphs": 15
+ },
+ {
+  "id": "11.2",
+  "chapter": 11,
+  "kind": "scene",
+  "first": 16,
+  "words": 189,
+  "paragraphs": 9
+ },
+ {
+  "id": "11.3",
+  "chapter": 11,
+  "kind": "scene",
+  "first": 25,
+  "words": 165,
+  "paragraphs": 4
+ },
+ {
+  "id": "11.4",
+  "chapter": 11,
+  "kind": "scene",
+  "first": 29,
+  "words": 440,
+  "paragraphs": 16
+ },
+ {
+  "id": "11.5",
+  "chapter": 11,
+  "kind": "scene",
+  "first": 45,
+  "words": 1605,
+  "paragraphs": 10
+ },
+ {
+  "id": "11.6",
+  "chapter": 11,
+  "kind": "scene",
+  "first": 55,
+  "words": 1244,
+  "paragraphs": 24
+ },
+ {
+  "id": "12.1",
+  "chapter": 12,
+  "kind": "scene",
+  "first": 1,
+  "words": 2586,
+  "paragraphs": 68
+ },
+ {
+  "id": "12.2",
+  "chapter": 12,
+  "kind": "scene",
+  "first": 69,
+  "words": 230,
+  "paragraphs": 4
+ },
+ {
+  "id": "12.3",
+  "chapter": 12,
+  "kind": "scene",
+  "first": 73,
+  "words": 821,
+  "paragraphs": 27
+ },
+ {
+  "id": "12.4",
+  "chapter": 12,
+  "kind": "scene",
+  "first": 100,
+  "words": 335,
+  "paragraphs": 17
+ },
+ {
+  "id": "13.1",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 1,
+  "words": 631,
+  "paragraphs": 6
+ },
+ {
+  "id": "13.2",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 7,
+  "words": 142,
+  "paragraphs": 10
+ },
+ {
+  "id": "13.3",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 17,
+  "words": 374,
+  "paragraphs": 5
+ },
+ {
+  "id": "13.4",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 22,
+  "words": 149,
+  "paragraphs": 8
+ },
+ {
+  "id": "13.5",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 30,
+  "words": 261,
+  "paragraphs": 13
+ },
+ {
+  "id": "13.6",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 43,
+  "words": 156,
+  "paragraphs": 5
+ },
+ {
+  "id": "13.7",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 48,
+  "words": 2578,
+  "paragraphs": 75
+ },
+ {
+  "id": "13.8",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 123,
+  "words": 842,
+  "paragraphs": 22
+ },
+ {
+  "id": "13.9",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 145,
+  "words": 880,
+  "paragraphs": 10
+ },
+ {
+  "id": "13.10",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 155,
+  "words": 843,
+  "paragraphs": 21
+ },
+ {
+  "id": "13.11",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 176,
+  "words": 433,
+  "paragraphs": 30
+ },
+ {
+  "id": "13.12",
+  "chapter": 13,
+  "kind": "scene",
+  "first": 206,
+  "words": 217,
+  "paragraphs": 5
+ },
+ {
+  "id": "14.1",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 1,
+  "words": 641,
+  "paragraphs": 13
+ },
+ {
+  "id": "14.2",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 14,
+  "words": 627,
+  "paragraphs": 4
+ },
+ {
+  "id": "14.3",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 18,
+  "words": 150,
+  "paragraphs": 7
+ },
+ {
+  "id": "14.4",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 25,
+  "words": 399,
+  "paragraphs": 7
+ },
+ {
+  "id": "14.5",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 32,
+  "words": 548,
+  "paragraphs": 9
+ },
+ {
+  "id": "14.6",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 41,
+  "words": 161,
+  "paragraphs": 5
+ },
+ {
+  "id": "14.7",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 46,
+  "words": 569,
+  "paragraphs": 19
+ },
+ {
+  "id": "14.8",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 65,
+  "words": 324,
+  "paragraphs": 6
+ },
+ {
+  "id": "14.9",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 71,
+  "words": 176,
+  "paragraphs": 6
+ },
+ {
+  "id": "14.10",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 77,
+  "words": 408,
+  "paragraphs": 9
+ },
+ {
+  "id": "14.11",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 86,
+  "words": 149,
+  "paragraphs": 3
+ },
+ {
+  "id": "14.12",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 89,
+  "words": 139,
+  "paragraphs": 4
+ },
+ {
+  "id": "14.13",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 93,
+  "words": 610,
+  "paragraphs": 20
+ },
+ {
+  "id": "14.14",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 113,
+  "words": 366,
+  "paragraphs": 4
+ },
+ {
+  "id": "14.15",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 117,
+  "words": 431,
+  "paragraphs": 9
+ },
+ {
+  "id": "14.16",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 126,
+  "words": 851,
+  "paragraphs": 22
+ },
+ {
+  "id": "14.17",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 148,
+  "words": 222,
+  "paragraphs": 4
+ },
+ {
+  "id": "14.18",
+  "chapter": 14,
+  "kind": "scene",
+  "first": 152,
+  "words": 150,
+  "paragraphs": 3
+ }
+]

@@ -1,0 +1,51 @@
+{
+ "stage": "observe",
+ "cost": {
+  "path": "/v2/systemone",
+  "seconds": 0.88,
+  "tokens": 7043,
+  "cached": 0,
+  "out": 0,
+  "rupees": 0.028172,
+  "at": 1798192667.76
+ },
+ "answer": {
+  "39.0": 0.029,
+  "39.1": 0.454,
+  "39.2": 0.13,
+  "39.3": 0.889,
+  "39.4": 0.687,
+  "39.5": 0.033,
+  "39.6": 0.099,
+  "39.7": 0.368,
+  "39.8": 0.035,
+  "39.mind": {
+   "nobody": 0.058,
+   "rodion_romanovitch_raskolnikov": 0.017,
+   "dounia": 0.673,
+   "pyotr_petrovitch": 0.009,
+   "marfa_petrovna": 0.022,
+   "mr_svidrigailov": 0.016,
+   "nastasya": 0.004,
+   "afanasy_ivanovitch_vahrushin": 0.015,
+   "lady": 0.103,
+   "senate": 0.042,
+   "narrator": 0.04
+  },
+  "39.speaks": {
+   "nobody": 0.331,
+   "rodion_romanovitch_raskolnikov": 0.038,
+   "dounia": 0.013,
+   "pyotr_petrovitch": 0.035,
+   "marfa_petrovna": 0.45,
+   "mr_svidrigailov": 0.027,
+   "nastasya": 0.011,
+   "afanasy_ivanovitch_vahrushin": 0.009,
+   "lady": 0.011,
+   "senate": 0.006,
+   "other": 0.069
+  },
+  "39.new": 0.112,
+  "39.unseen": 0.645
+ }
+}
