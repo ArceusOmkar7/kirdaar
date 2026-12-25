@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirdaar</title>
+<style>
+:root { --paper:#f3eee3; --ink:#26211b; --soft:#6d6252; --line:#d3c8b3; --mark:#8c2f26; --card:#fbf8f1; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper:#191613; --ink:#ece4d6; --soft:#a89c89; --line:#3a332b; --mark:#e08572; --card:#221e19; }
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; background:var(--paper); color:var(--ink);
+  font:1.0625rem/1.6 Georgia, "Noto Serif", "Noto Serif Devanagari", "Noto Serif Gujarati", serif }
+main { max-width:38rem; margin:0 auto; padding:2rem 1.25rem; min-height:100dvh; display:flex; flex-direction:column }
+h1 { font-size:1.9rem; font-weight:normal; line-height:1.2; margin:0 0 .4rem; text-wrap:balance }
+p { margin:0 0 1rem } .soft { color:var(--soft) }
+fieldset { border:0; padding:0; margin:0 0 1.4rem } legend, .label { padding:0; color:var(--soft); margin-bottom:.4rem; display:block }
+.row { display:flex; flex-wrap:wrap; gap:.5rem }
+.pick { position:relative } .pick input { position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:pointer }
+.pick span { display:block; padding:.55rem 1rem; border:1px solid var(--line); border-radius:4px; background:var(--card) }
+.pick input:checked + span { border-color:var(--mark); box-shadow:inset 0 0 0 1px var(--mark) }
+.pick input:disabled + span { opacity:.45 }
+:focus-visible, .pick input:focus-visible + span { outline:2px solid var(--mark); outline-offset:2px }
+input[type=range] { width:100%; accent-color:var(--mark); height:2rem }
+button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:.6rem 1.1rem; min-height:2.75rem; cursor:pointer }
+button:disabled { opacity:.5; cursor:default }
+.main { background:var(--mark); border-color:var(--mark); color:var(--paper) }
+.link { background:none; border:0; padding:.4rem 0; color:var(--soft); text-decoration:underline }
+#log { flex:1; margin:1.2rem 0; display:flex; flex-direction:column; gap:1.1rem }
+.you { color:var(--soft); padding-left:1rem; border-left:2px solid var(--line) }
+.them { font-size:1.2rem } .them p { margin:0 } .them button { font-size:.95rem }
+#bar { position:sticky; bottom:0; background:var(--paper); padding:.75rem 0 1rem; border-top:1px solid var(--line) }
+#status { min-height:1.6rem; margin:0 0 .5rem }
+#mic { width:100% } #mic.on { background:var(--card); color:var(--mark) }
+form { display:flex; gap:.5rem; margin-top:.6rem }
+#text { flex:1; min-width:0; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:.55rem .75rem }
+</style>
+</head>
+<body>
+<main id="setup">
+  <h1>Talk to someone in <span id="title">the book</span></h1>
+  <p class="soft">They only know what you've read.</p>
+  <label class="label" for="chapter">I've finished chapter <strong id="chapterNow">4</strong></label>
+  <input type="range" id="chapter" min="1" max="14" value="4">
+  <fieldset style="margin-top:1rem"><legend>Talk to</legend><div class="row" id="characters"></div></fieldset>
+  <fieldset><legend>In</legend><div class="row" id="languages"></div></fieldset>
+  <p class="soft" id="note"></p>
+  <button class="main" id="begin" disabled>Start talking</button>
+  <p class="soft" id="setupError" role="alert"></p>
+</main>
+<main id="room" hidden>
+  <button class="link" id="leave" style="align-self:flex-start">Leave</button>
+  <h1 id="who"></h1>
+  <p class="soft" id="where"></p>
+  <div id="log" aria-live="polite"></div>
+  <div id="bar">
+    <p id="status" class="soft" role="status"></p>
+    <button class="main" id="mic">Tap to speak</button>
+    <form id="form"><input id="text" maxlength="600" autocomplete="off" aria-label="Type instead" placeholder="Or type here"><button id="send">Send</button></form>
+  </div>
+</main>
+<audio id="player"></audio>
+<script>
+const $ = id => document.getElementById(id);
+const LIMIT = 28; // seconds; Saaras takes up to 30
+let book, talk, recorder, clock, busy = false, visit = 0;
+
+async function api(path, options) {
+  const r = await fetch(path, options);
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Try again.");
+  }
+  return r.json();
+}
+const post = (path, body) => api(path, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) });
+
+function picks(box, name, items) {
+  box.replaceChildren(...items.map(([value, label], i) => {
+    const l = document.createElement("label"); l.className = "pick";
+    const input = Object.assign(document.createElement("input"), { type:"radio", name, value, checked:i === 0 });
+    const s = document.createElement("span"); s.textContent = label;
+    l.append(input, s); return l;
+  }));
+}
+const chosen = name => document.querySelector(`input[name=${name}]:checked`)?.value;
+
+function chapterChanged() {
+  const n = +$("chapter").value;
+  $("chapterNow").textContent = n;
+  for (const c of book.characters) {
+    const input = document.querySelector(`input[value=${c.id}]`);
+    input.disabled = n < c.from_chapter;
+    input.nextSibling.textContent = input.disabled ? `${c.name} (from chapter ${c.from_chapter})` : c.name;
+    if (input.disabled && input.checked) document.querySelector("input[name=character]:not(:disabled)").checked = true;
+  }
+}
+
+function setBusy(on, message = "") {
+  busy = on; $("status").textContent = message;
+  $("mic").disabled = $("send").disabled = on;
+}
+
+function line(kind, text) {
+  const d = document.createElement("div"); d.className = kind;
+  const p = document.createElement("p"); p.textContent = text; p.lang = talk.language; p.style.margin = 0;
+  d.append(p); $("log").append(d); d.scrollIntoView({ block:"nearest" });
+  return d;
+}
+
+// Plays a reply sentence by sentence, fetching the next one while this one plays.
+let playing = 0;
+function hush() { playing++; $("player").pause(); }
+async function fetchPart(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("no audio");
+  return URL.createObjectURL(await r.blob());
+}
+async function play(base, parts, saved) {
+  hush();
+  const mine = playing, player = $("player");
+  const get = i => saved[i] ??= fetchPart(`${base}/${i}`).catch(e => { delete saved[i]; throw e; });
+  try {
+    for (let i = 0; i < parts; i++) {
+      const src = await get(i);
+      if (mine !== playing) return;
+      if (i + 1 < parts) get(i + 1).catch(() => {});
+      player.src = src;
+      await player.play();
+      await new Promise(done => { player.onended = player.onpause = player.onerror = done; });
+      if (mine !== playing) return;
+    }
+  } catch { if (mine === playing) $("status").textContent = "Couldn't play the voice. Use “Hear again”."; }
+}
+
+async function say(text) {
+  const here = visit, id = talk.id;
+  line("you", text);
+  setBusy(true, `${talk.name} is thinking…`);
+  try {
+    const r = await post(`/api/conversations/${id}/say`, { text });
+    if (here !== visit) return;
+    const base = `/api/conversations/${id}/audio/${r.turn}`, saved = [];
+    const again = Object.assign(document.createElement("button"), { className:"link", textContent:"Hear again" });
+    again.onclick = () => play(base, r.parts, saved);
+    line("them", r.text).append(again);
+    setBusy(false);
+    play(base, r.parts, saved);
+  } catch (e) { if (here === visit) setBusy(false, e.message); }
+}
+
+async function heard(blob) {
+  const here = visit;
+  setBusy(true, "Listening back…");
+  try {
+    const r = await api(`/api/conversations/${talk.id}/listen`, { method:"POST", body:blob });
+    if (here !== visit) return;
+    if (!r.text) return setBusy(false, "I didn't catch that. Try again.");
+    await say(r.text);
+  } catch (e) { if (here === visit) setBusy(false, e.message); }
+}
+
+async function toggleMic() {
+  if (recorder) return recorder.stop();
+  hush();
+  const here = visit;
+  $("mic").disabled = true;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
+  catch { $("mic").disabled = false; $("status").textContent = "The microphone is blocked. Allow it in your browser, or type instead."; return; }
+  if (here !== visit) return stream.getTracks().forEach(t => t.stop());
+  const parts = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => parts.push(e.data);
+  recorder.onstop = () => {
+    clearInterval(clock); stream.getTracks().forEach(t => t.stop());
+    const type = recorder.mimeType; recorder = null;
+    $("mic").textContent = "Tap to speak"; $("mic").classList.remove("on");
+    if (here === visit) heard(new Blob(parts, { type }));
+  };
+  recorder.start();
+  let left = LIMIT;
+  $("status").textContent = "Listening…";
+  $("mic").disabled = false; $("send").disabled = true;
+  $("mic").textContent = "Tap when you're done"; $("mic").classList.add("on");
+  clock = setInterval(() => {
+    left--; if (left <= 8) $("status").textContent = `Listening… ${left}s left`;
+    if (left <= 0) recorder?.stop();
+  }, 1000);
+}
+
+$("begin").onclick = async () => {
+  const language = chosen("language"), chapter = +$("chapter").value;
+  $("begin").disabled = true; $("setupError").textContent = "";
+  try {
+    talk = { ...await post("/api/conversations", { character:chosen("character"), chapter, language }), language };
+    visit++;
+    $("who").textContent = talk.name;
+    $("where").textContent = `${book.title}, end of chapter ${chapter}`;
+    $("log").replaceChildren(); setBusy(false, "Ask them anything, or tell them something they don't know.");
+    $("setup").hidden = true; $("room").hidden = false; $("mic").focus();
+  } catch (e) { $("setupError").textContent = e.message; }
+  $("begin").disabled = false;
+};
+$("leave").onclick = () => { visit++; recorder?.stop(); hush(); $("room").hidden = true; $("setup").hidden = false; };
+$("mic").onclick = toggleMic;
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const text = $("text").value.trim();
+  if (!text || busy || recorder) return;
+  $("text").value = ""; say(text);
+};
+$("chapter").oninput = chapterChanged;
+
+api("/api/book").then(b => {
+  book = b; $("title").textContent = b.title; $("note").textContent = b.content_note;
+  $("chapter").max = b.last_chapter;
+  picks($("characters"), "character", b.characters.map(c => [c.id, c.name]));
+  const own = { en:"English", hi:"हिन्दी", mr:"मराठी", gu:"ગુજરાતી" };
+  picks($("languages"), "language", Object.keys(b.languages).map(k => [k, own[k] || b.languages[k]]));
+  chapterChanged(); $("begin").disabled = false;
+}).catch(e => { $("setupError").textContent = e.message; });
+</script>
+</body>
+</html>

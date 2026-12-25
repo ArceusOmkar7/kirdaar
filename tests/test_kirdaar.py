@@ -131,3 +131,18 @@ def test_errors_are_not_hidden():
     client = Sarvam("k", httpx.MockTransport(lambda r: httpx.Response(403, text="bad key")))
     with pytest.raises(RuntimeError, match="403"):
         client.chat([])
+
+
+def test_speech_requests():
+    def handler(request):
+        if request.url.path == "/speech-to-text":
+            body = request.content.decode("utf-8", "replace")
+            assert '["हार्कर"]' in body and "hi-IN" in body and "saaras:v4" in body
+            return httpx.Response(200, json={"transcript": " हाँ "})
+        sent = json.loads(request.content)
+        assert sent["speaker"] == "shubh" and sent["language_code"] == "hi-IN"
+        return httpx.Response(200, json={"audios": ["bXAz"]})
+
+    client = Sarvam("k", httpx.MockTransport(handler))
+    assert client.listen(b"x", "hi", ["हार्कर"]) == "हाँ"
+    assert client.speak("हाँ", "hi", "shubh") == b"mp3"

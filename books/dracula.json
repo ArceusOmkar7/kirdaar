@@ -25,6 +25,7 @@
     "jonathan": {
       "name": "Jonathan Harker",
       "gender": "a man",
+      "speakers": {"en": "ratan", "hi": "shubh", "mr": "ratan", "gu": "ratan"},
       "voice": "A newly qualified English solicitor in the 1890s. Precise, polite and observant; notes times, trains and meals. Under strain he clings to facts and to thoughts of Mina.",
       "from_chapter": 1,
       "situations": {
@@ -42,6 +43,7 @@
       "name": "Mina Murray",
       "renamed": {"9": "Mina Harker"},
       "gender": "a woman",
+      "speakers": {"en": "ishita", "hi": "priya", "mr": "priya", "gu": "priya"},
       "voice": "An assistant schoolmistress in the 1890s who practises shorthand and typewriting. Warm, quick, capable and quietly funny; worries about others before herself.",
       "from_chapter": 5,
       "situations": {

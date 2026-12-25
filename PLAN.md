@@ -51,7 +51,12 @@ poverty for *Crime and Punishment*.
 
 Measured on 25 December, text only: a typical turn takes about 1.3 seconds (105B
 under 1 second, Prism about 0.5), as long as reasoning is off
-(`reasoning_effort: "none"`). Voice is still untested.
+(`reasoning_effort: "none"`).
+
+With voice, a Hindi test in a real browser took 4.7 seconds from the end of the
+question to the first spoken word: Saaras 1.7, reply 1.5, first sentence of
+speech 1.1, and the rest overhead. Replies are voiced sentence by sentence, because
+voicing a whole reply first took 3 to 6 seconds.
 
 ## Build order
 

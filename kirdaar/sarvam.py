@@ -1,4 +1,6 @@
-"""Small client for the two Sarvam endpoints used so far."""
+"""Small client for the Sarvam endpoints Kirdaar uses."""
+import base64
+import json
 import os
 import random
 import time
@@ -17,9 +19,9 @@ class Sarvam:
         self.http = httpx.Client(base_url=URL, headers={"api-subscription-key": key},
                                  timeout=90, transport=transport)
 
-    def _post(self, path: str, body: dict) -> dict:
+    def _post(self, path: str, body: dict | None = None, **form) -> dict:
         for attempt in range(5):
-            r = self.http.post(path, json=body)
+            r = self.http.post(path, json=body, **form)
             if r.status_code not in RETRY or attempt == 4:
                 break
             time.sleep(2 ** (attempt + 1) + random.random())
@@ -45,3 +47,17 @@ class Sarvam:
             "model": "sarvam-prism", "state": state,
             "questions": {k: {"type": "noul", "instructions": q} for k, q in questions.items()}})
         return {k: data["answers"][k]["noul"] for k in questions}
+
+    def listen(self, audio: bytes, language: str, names: list[str]) -> str:
+        """Speech to text with Saaras. Up to 30 seconds; the format is detected."""
+        data = self._post("/speech-to-text", files={"file": ("speech", audio)}, data={
+            "model": "saaras:v4", "mode": "transcribe", "language_code": f"{language}-IN",
+            "keyterms": json.dumps(names, ensure_ascii=False)})
+        return (data.get("transcript") or "").strip()
+
+    def speak(self, text: str, language: str, speaker: str) -> bytes:
+        """Text to speech with Bulbul. Returns MP3."""
+        data = self._post("/text-to-speech", {
+            "text": text, "language_code": f"{language}-IN", "model": "bulbul:v3",
+            "speaker": speaker, "speech_sample_rate": 24000, "output_audio_codec": "mp3"})
+        return base64.b64decode(data["audios"][0])

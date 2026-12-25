@@ -1,4 +1,5 @@
 """A conversation with one character at one point in a book."""
+import re
 from dataclasses import dataclass, field
 
 from .book import Book
@@ -10,6 +11,7 @@ LANGUAGES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}
 SPOILER_LIMIT = 0.15
 CHARACTER_LIMIT = 0.35
 ATTEMPTS = 3
+LONGEST = 450  # characters; about half a minute of speech
 
 # Used only if every attempt fails the check.
 DEFLECT = {
@@ -57,6 +59,26 @@ RETRY = ("\n\n(Answer only as {name}, in {language}, living in this very moment.
          "you, say so, and speak of what is around you now.)")
 
 
+def shorten(text: str) -> str:
+    """Keep whole sentences up to LONGEST characters: replies are heard, not read."""
+    text = " ".join(text.split())
+    if len(text) <= LONGEST:
+        return text
+    ends = [m.end() for m in re.finditer(r"[.!?।](?=\s)", text) if m.end() <= LONGEST]
+    return text[:ends[-1]] if ends else text[:LONGEST].rsplit(" ", 1)[0] + "…"
+
+
+def spoken_parts(text: str, least: int = 40) -> list[str]:
+    """Split into sentences, so the first can play while the rest are being voiced."""
+    parts: list[str] = []
+    for sentence in re.split(r"(?<=[.!?।…])\s+", text):
+        if parts and len(parts[-1]) < least:
+            parts[-1] += " " + sentence
+        else:
+            parts.append(sentence)
+    return parts
+
+
 @dataclass
 class Reply:
     text: str
@@ -66,6 +88,7 @@ class Reply:
 
 class Conversation:
     def __init__(self, book: Book, client, character: str, chapter: int, language: str = "en"):
+        book.check(character, chapter)
         self.client, self.language = client, language
         self.person = book.characters[character]
         self.name = book.name(character, chapter)
@@ -73,8 +96,11 @@ class Conversation:
         self.forbidden = book.forbidden(character, chapter)
         memories = "\n\n".join(f"[{s.title}]\n{s.text}" for s in book.known(character, chapter))
         # Only names this character already knows, or the list itself would be a spoiler.
-        names = [f"{en}: {local[language]}" for en, local in book.config["names"].items()
-                 if language in local and en in memories]
+        known = {en: local.get(language, en) for en, local in book.config["names"].items()
+                 if en in memories}
+        self.names = list(known.values())
+        self.speaker = self.person["speakers"][language]
+        names = [f"{en}: {local}" for en, local in known.items()] if language != "en" else []
         self.system = PROMPT.format(
             spellings=f" Spell names this way: {', '.join(names)}." if names else "",
             name=self.name, voice=self.person["voice"],
@@ -107,7 +133,7 @@ class Conversation:
                     {"role": "user", "content": message}]
         rejected = []
         for _ in range(ATTEMPTS):
-            text = self.client.chat(messages)
+            text = shorten(self.client.chat(messages))
             failed = self.problems(message, text)
             if not failed:
                 break
