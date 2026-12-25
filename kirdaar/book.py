@@ -69,6 +69,11 @@ class Book:
         """The character's first line at this point, in every language."""
         return self._latest(character, "openings", chapter)
 
+    def life(self, character: str, chapter: int) -> list[str]:
+        """What nobody forgets about themselves, so it is never left to searching."""
+        self.check(character, chapter)
+        return [text for since, text in self.characters[character]["life"] if since <= chapter]
+
     def opening_mood(self, character: str, chapter: int) -> str:
         return self._latest(character, "opening_moods", chapter)
 

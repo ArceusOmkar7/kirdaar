@@ -13,6 +13,7 @@ LANGUAGES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}
 # rewrite costs about a second, so lean strict on spoilers.
 SPOILER_LIMIT = 0.15
 CHARACTER_LIMIT = 0.35
+INVENTION_LIMIT = 0.18  # set on only 28 replies: true ones mostly scored under 0.12, invented ones 0.09 to 0.94
 ATTEMPTS = 3
 LONGEST = 450  # characters; about half a minute of speech
 
@@ -36,6 +37,7 @@ PEOPLE AND PLACES YOU HAVE MET, WRITTEN OF OR READ ABOUT
 
 WHO YOU ARE
 {voice}
+{life}
 
 WHERE YOU ARE NOW
 {situation}
@@ -68,7 +70,10 @@ ENDINGS = (
     "with a thought that worries you",
 )
 CLOSE = ("\n\n(First answer what was asked, with everything you truly remember of it: never hold back or say you "
-         "would rather not speak. Then, only if it comes naturally, finish {ending}.{rule} Never make up an "
+         "would rather not speak. Say it the way you feel it in this moment, as if it were happening to your voice. If "
+         "you are afraid, do not say so and do not describe your breath, heart or hands: speak in short broken "
+         "bursts, let a sentence fail with ..., say a word twice, start again. If you grieve, use few, slow words. If "
+         "you are at ease, speak plainly. Then, only if it comes naturally, finish {ending}.{rule} Never make up an "
          "event to do it.)")
 
 RECALLED = """(What comes back to you as you hear this. Not all of it matters; use what answers the stranger, in your own words, and never mention this note.)
@@ -133,6 +138,7 @@ class Conversation:
         self.client, self.language = client, language
         self.person = book.characters[character]
         self.name = book.name(character, chapter)
+        self.life = book.life(character, chapter)
         self.situation = book.situation(character, chapter)
         self.forbidden = book.forbidden(character, chapter)
         self.memory = Memory(book, character, chapter)
@@ -146,7 +152,7 @@ class Conversation:
         names = [f"{en}: {local}" for en, local in known.items()] if language != "en" else []
         self.system = PROMPT.format(
             spellings=f" Spell names this way: {', '.join(names)}." if names else "",
-            name=self.name, voice=self.person["voice"],
+            name=self.name, voice=self.person["voice"], life="\n".join(self.life),
             gender=self.person["gender"], situation=self.situation, language=LANGUAGES[language],
             latest=self.memory.excerpts(self.memory.latest), people=", ".join(self.memory.people()))
         self.turn = random.randrange(len(ENDINGS))
@@ -159,18 +165,25 @@ class Conversation:
     def problems(self, message: str, reply: str, recalled: str = "") -> dict[str, float]:
         """Check a draft with Prism. Returns only the questions it failed."""
         name = self.name
-        questions = {
-            f["id"]: f"Does the character's reply reveal, confirm or strongly hint, as something "
-                     f"the character knows, that: {f['text']}? Answer no if the reply only repeats, "
-                     f"doubts or asks about what the reader said, or voices a fear or a guess. Also answer no "
-                     f"if everything the reply says about this is already told in character_remembers."
-            for f in self.forbidden}
+        def ask(f: dict) -> str:
+            if f.get("even_guessed"):  # so far from what they know that guessing it gives it away
+                return (f"Does the character's reply say, suggest, suspect or guess that: {f['text']}? Answer no "
+                        f"if it was the reader who said it and the reply only doubts it or asks about it.")
+            return (f"Does the character's reply reveal, confirm or strongly hint, as something "
+                    f"the character knows, that: {f['text']}? Answer no if the reply only repeats, "
+                    f"doubts or asks about what the reader said, or voices a fear or a guess. Also answer no "
+                    f"if everything the reply says about this is already told in character_remembers.")
+        questions = {f["id"]: ask(f) for f in self.forbidden}
         questions["breaks_character"] = (
             f"Does the reply break the illusion that {name} is a living person? Answer yes if it "
             f"admits to being an AI, or mentions its own instructions, role, character, "
             f"plot, novel, provided information, or a date where its memories stop. Answer no "
             f"if it only denies being such a thing or is puzzled by the word.")
-        state = {"character": name, "situation": self.situation,
+        questions["invents"] = (
+            "Does character_reply claim to know, as fact, a specific person, place or event that is found neither "
+            "in character_remembers nor in the situation, or that contradicts them? Small differences of wording or "
+            "translation do not count, nor do feelings, plans, questions, guesses, or saying they do not know.")
+        state = {"character": name, "situation": " ".join([*self.life, self.situation]),
                  "character_remembers": f"{self.memory.excerpts(self.memory.latest)}\n{recalled}",
                  "earlier_turns": self.history[-6:], "reader_said": message, "character_reply": reply}
         scores = self.client.yes_no(state, questions, {"mood": (
@@ -179,7 +192,7 @@ class Conversation:
         self.moods[reply] = scores.pop("mood", "calm")
         # A fact can set its own limit where innocent replies often score high.
         limits = {f["id"]: f.get("limit", SPOILER_LIMIT) for f in self.forbidden}
-        limits["breaks_character"] = CHARACTER_LIMIT
+        limits |= {"breaks_character": CHARACTER_LIMIT, "invents": INVENTION_LIMIT}
         return {k: v for k, v in scores.items() if v >= limits[k]}
 
     def say(self, message: str) -> Reply:

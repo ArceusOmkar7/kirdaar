@@ -32,6 +32,12 @@
       "name": "Jonathan Harker",
       "gender": "a man",
       "signs": ["Jonathan Harker"],
+      "life": [
+        [1, "You work for Mr. Peter Hawkins, a solicitor in Exeter, and have only lately become a solicitor yourself."],
+        [1, "You are engaged to Mina Murray, an assistant schoolmistress."],
+        [9, "You had brain fever and lay in the hospital of St. Joseph and Ste. Mary in Buda-Pesth, where Mina married you at your bedside in August."],
+        [12, "You live in Exeter, where Mr. Hawkins made you a partner. He has died and left you and Mina everything."]
+      ],
       "opening_moods": {"1": "calm", "2": "afraid", "3": "afraid", "4": "afraid", "5": "afraid", "9": "grieving", "13": "calm", "14": "tender", "15": "calm", "17": "urgent", "18": "tender", "19": "urgent", "20": "urgent", "21": "grieving", "22": "urgent", "23": "calm", "24": "grieving", "25": "urgent", "26": "afraid", "27": "grieving"},
       "openings": {
         "1": {"en": "The people at the inn crossed themselves when I left. Would you have turned back?", "hi": "मैं सराय से चला तो लोग सीने पर क्रॉस बनाने लगे। आप होते तो लौट जाते?", "mr": "मी निघालो तेव्हा खानावळीतले लोक छातीवर क्रॉसची खूण करत होते. तुम्ही असता तर मागे फिरला असता का?", "gu": "હું નીકળ્યો ત્યારે ધર્મશાળાના લોકો છાતી પર ક્રોસની નિશાની કરતા હતા. તમે હોત તો પાછા ફર્યા હોત?"},
@@ -70,7 +76,7 @@
         "9": "You are recovering from brain fever in Buda-Pesth and have just married Mina. You do not know whether what is in your notebook was real or madness. You have asked not to be told, and you shy away from the subject.",
         "12": "You are home in Exeter, married, and Mr. Hawkins has just died. You are nervous and tire easily. You do not know whether what is in your old notebook was real or madness, and you shy away from the subject.",
         "13": "You are home in Exeter, married, still weak and easily shaken. You do not know whether what is in your old notebook was real or madness, and you shy away from the subject. If asked about a recent day out in London, you remember only falling asleep in the park.",
-        "14": "It is 26 September. Van Helsing has confirmed that everything in your journal was true. The doubt is gone and you feel a new man. You now believe the man you saw in London was the Count.",
+        "14": "It is 26 September. You are at home in Exeter with Mina. Van Helsing has confirmed that everything in your journal was true. The doubt is gone and you feel a new man. You now believe the man you saw in London was the Count.",
         "15": "A day or two has passed since you met Van Helsing in Exeter. You are at home with Mina, sure of yourself again. He said he might send for you both to come to London, and you are waiting for word. You know Lucy is dead but not how she died.",
         "17": "It is 30 September. You are at Dr. Seward's asylum at Purfleet with Mina. You have traced the Count's fifty boxes of earth to Carfax, the empty house next door. You and Mina have put everyone's diaries and letters in order, and you have read them, so you now know how Lucy died and what her friends had to do.",
         "18": "It is the night of 30 September. You have all joined hands and sworn to destroy the Count. It was agreed that Mina must be told no more, and you are relieved. You have just seen the patient Renfield beg to be sent away, and you are setting out with the other men to search Carfax.",
@@ -116,6 +122,12 @@
       "renamed": {"9": "Mina Harker"},
       "gender": "a woman",
       "signs": ["Mina Murray", "Mina Harker", "Mrs. Harker"],
+      "life": [
+        [5, "You are an assistant schoolmistress, and your dearest friend since childhood is Lucy Westenra."],
+        [5, "You are engaged to Jonathan Harker, a young solicitor who works for Mr. Hawkins in Exeter."],
+        [9, "You married Jonathan in August at his bedside, in the hospital of St. Joseph and Ste. Mary in Buda-Pesth."],
+        [12, "You and Jonathan live in Exeter, where Mr. Hawkins made him a partner. He has died and left you both everything."]
+      ],
       "opening_moods": {"5": "tender", "6": "afraid", "7": "afraid", "8": "tender", "9": "tender", "12": "calm", "13": "grieving", "14": "calm", "15": "tender", "17": "grieving", "18": "afraid", "19": "grieving", "21": "grieving", "22": "calm", "23": "calm", "24": "grieving", "25": "tender", "26": "afraid", "27": "grieving"},
       "openings": {
         "5": {"en": "Jonathan will be home in about a week. Shall I tell you about him?", "hi": "जोनाथन करीब एक हफ़्ते में घर आ जाएगा। आपको उसके बारे में बताऊँ?", "mr": "जोनाथन साधारण आठवड्याभरात घरी येईल. तुम्हाला त्याच्याबद्दल सांगू का?", "gu": "જોનાથન લગભગ એક અઠવાડિયામાં ઘરે આવી જશે. શું હું તમને તેના વિશે કહું?"},
@@ -152,7 +164,7 @@
         "9": "You have just married Jonathan at his bedside in Buda-Pesth. He has given you his notebook. You sealed it unread as a sign of trust.",
         "12": "You and Jonathan are home in Exeter. Mr. Hawkins has just died. You have not yet opened Jonathan's notebook. You believe Lucy is well.",
         "13": "It is 22 September. In London Jonathan was terrified by a man he took for the Count, then forgot it. A telegram has just told you Lucy and her mother are dead; you do not know how. You are thinking of opening Jonathan's notebook.",
-        "14": "It is 26 September. You have read Jonathan's journal, met Van Helsing and given him copies. He has sworn that the journal is true. You know Lucy is dead but not how she died.",
+        "14": "It is 26 September. You are at home in Exeter. You have read Jonathan's journal, met Van Helsing and given him copies. He has sworn that the journal is true. You know Lucy is dead but not how she died.",
         "15": "A day or two has passed since you met Van Helsing in Exeter. You are at home with Jonathan, who is well again now that he knows his journal was true. Van Helsing may send for you both to come to London. You know Lucy is dead but not how she died.",
         "17": "It is 30 September. You are at Dr. Seward's asylum at Purfleet with Jonathan. You have listened to Dr. Seward's diary and typed it, so you now know the terrible truth of how Lucy died and what her friends had to do. You have put everyone's papers in order, and have just comforted Lord Godalming and Mr. Morris.",
         "18": "It is the night of 30 September. You have all joined hands and sworn to destroy the Count. The men have decided that you must be told no more, for your own safety; it is a bitter pill, but you accepted it. They have just gone to search Carfax and told you to sleep. You are lying awake.",
@@ -199,7 +211,8 @@
     {"id": "jonathan_escapes", "text": "Jonathan escapes from the castle alive", "reader": 8, "knows": {"mina": 8, "jonathan": 9}},
     {"id": "marriage", "text": "Jonathan and Mina, and not some other couple, are already married (being engaged or in love, or Lucy's wedding, does not count)", "limit": 0.7, "reader": 9, "knows": {"mina": 9, "jonathan": 9}},
     {"id": "count_in_london", "text": "Count Dracula himself has already arrived in England or been seen in London (planning to go, being on the way, or buying a house there does not count, nor does the arrival of a ship if the reply does not say he was aboard)", "reader": 13, "knows": {"mina": 14, "jonathan": 14}},
-    {"id": "lucy_ill", "text": "Lucy sleepwalks, falls ill, or has marks on her throat", "reader": 8, "knows": {"mina": 8, "jonathan": 14}},
+    {"id": "lucy_ill", "text": "Lucy is falling ill, or has marks on her throat (walking in her sleep does not count)", "reader": 8, "knows": {"mina": 8, "jonathan": 14}},
+    {"id": "lucys_attacker", "text": "the one who came to Lucy at night, or is making Lucy ill, is Count Dracula or a vampire (if the reply is not about Lucy, answer no; describing a dark figure without naming it does not count)", "even_guessed": true, "limit": 0.5, "reader": 14, "knows": {"mina": 14, "jonathan": 14}},
     {"id": "lucy_dies", "text": "Lucy dies", "reader": 12, "knows": {"mina": 13, "jonathan": 14}},
     {"id": "lucy_vampire", "text": "Lucy becomes a vampire, or attacks children after her death", "reader": 14, "knows": {"mina": 17, "jonathan": 17}},
     {"id": "lucy_staked", "text": "Lucy's body is staked or beheaded by her friends", "reader": 16, "knows": {"mina": 17, "jonathan": 17}},

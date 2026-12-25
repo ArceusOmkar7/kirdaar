@@ -378,3 +378,9 @@ def test_choices_are_asked_in_the_same_request():
         return httpx.Response(200, json={"answers": {"q": {"noul": 0.1}, "mood": {"choice": "afraid"}}})
     client = Sarvam("k", httpx.MockTransport(handler))
     assert client.yes_no({}, {"q": "?"}, {"mood": ("How?", {"calm": "x", "afraid": "y"})}) == {"q": 0.1, "mood": "afraid"}
+
+
+def test_life_facts_wait_for_their_chapter(book):
+    assert not any("Buda-Pesth" in l or "married" in l for c in ("jonathan", "mina") for l in book.life(c, 8))
+    assert any("Buda-Pesth" in l for l in book.life("mina", 9))
+    assert "Buda-Pesth" in Conversation(book, None, "mina", 14).system
