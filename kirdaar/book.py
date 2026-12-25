@@ -3,8 +3,14 @@
 Two limits apply together: the reader's chapter, and the chapter at which this
 character learned of a document. `knows` stores the second, and a document is
 visible only once the reader has reached it. The same rule covers plot facts.
+
+`witnessed` covers a document the character has not read, but whose events they
+partly lived through or were told of: [first paragraph, last paragraph, chapter].
+Dr. Seward alone records the night Mina is attacked, for example. The evidence
+for every entry is in docs/<book>-knowledge.md.
 """
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from .epub import Segment, read_segments
@@ -29,10 +35,25 @@ class Book:
             raise ValueError(f"{character} can be talked to from chapter {first} to {last}")
 
     def known(self, character: str, chapter: int) -> list[Segment]:
-        """Documents this character knows, in story order."""
+        """Documents this character knows, in story order.
+
+        A partly known document has its own id, such as "21.1:43-54,56-64", so that
+        nothing prepared from the whole document can be mistaken for it."""
         self.check(character, chapter)
         knows = self.characters[character]["knows"]
-        return [s for s in self.segments if s.id in knows and max(knows[s.id], s.chapter) <= chapter]
+        witnessed = self.characters[character].get("witnessed", {})
+        found = []
+        for s in self.segments:
+            if s.chapter > chapter:
+                continue
+            if knows.get(s.id, 10**6) <= chapter:
+                found.append(s)
+            elif parts := [(a, b) for a, b, when in witnessed.get(s.id, []) if when <= chapter]:
+                found.append(replace(
+                    s, id=f"{s.id}:" + ",".join(f"{a}-{b}" for a, b in parts),
+                    title=f"{s.title} (only what you saw, heard or were told yourself)",
+                    paragraphs=[p for a, b in parts for p in s.paragraphs[a - 1:b]]))
+        return found
 
     def name(self, character: str, chapter: int) -> str:
         """The name in use at this point; a later one could itself be a spoiler."""
@@ -47,6 +68,14 @@ class Book:
     def opening(self, character: str, chapter: int) -> dict[str, str]:
         """The character's first line at this point, in every language."""
         return self._latest(character, "openings", chapter)
+
+    def life(self, character: str, chapter: int) -> list[str]:
+        """What nobody forgets about themselves, so it is never left to searching."""
+        self.check(character, chapter)
+        return [text for since, text in self.characters[character]["life"] if since <= chapter]
+
+    def opening_mood(self, character: str, chapter: int) -> str:
+        return self._latest(character, "opening_moods", chapter)
 
     def _latest(self, character: str, field: str, chapter: int):
         self.check(character, chapter)

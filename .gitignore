@@ -2,9 +2,12 @@
 .env.*
 !.env.example
 *.epub
+!books/dracula.epub
 node_modules/
 __pycache__/
 .venv/
 leaktest*.json
 .pytest_cache/
 recalltest*.json
+books/.cache/
+retrievaltest*.json

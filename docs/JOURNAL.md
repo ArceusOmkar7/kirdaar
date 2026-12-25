@@ -1,0 +1,83 @@
+# Build journal
+
+What we ran into while building Kirdaar, and what we did about it. Newest last.
+Figures come from our own small tests, so treat them as signs, not proof.
+
+## 25 December: from idea to talking characters
+
+**Which book?** Schoolbook stories were free but nobody wanted to read them. *Dracula*
+is public domain, gripping, and made of diaries and letters. That turned out to be
+the key: every document has a writer and readers, so "who knows what" can be worked
+out from the text.
+
+**Two limits, not one.** We began with "nothing past the reader's chapter". That is not
+enough: the reader knows Lucy dies in chapter 12, but Mina only hears in 13. Each
+character now has their own list of what they know and since when.
+
+**Empty replies.** Sarvam 105B returned nothing: it had spent every token on hidden
+reasoning. Sending `reasoning_effort: null` does not turn it off. The string `"none"` does.
+
+**The model has read the book.** Locked in a castle, Jonathan described marks on the
+throat of Lucy, whom he has never heard of. Keeping later text out of the prompt cannot
+prevent this, so Prism now checks every reply before anyone sees it.
+
+**The checker missed leaks.** It passed Jonathan hinting at something seven chapters
+ahead. It had scored 0.20 where harmless replies score about 0.03; our cutoff was 0.5.
+Lesson: read the replies. A pass mark alone told us nothing was wrong.
+
+**A name can be a spoiler.** We called her "Mina Harker" before her wedding.
+
+## Memory
+
+**Forgetting that was not forgetting.** Characters denied things they had written. The cause
+was often our own checker rejecting true answers, and a retry note that then told them to
+talk about something else.
+
+**The book does not fit.** By the last chapter each character knows about 150,000 words,
+more than the model's 128K tokens. We tried three designs:
+
+| Design | What we found |
+|---|---|
+| Everything in the prompt | Good recall early on; about 60K tokens by chapter 14, refused by chapter 21 |
+| AI-written summary cards | About 11% of notes had a wrong fact or date, even after automatic checks |
+| Retrieval (chosen) | About 4.5K tokens at any chapter, roughly a quarter of the cost |
+
+**Retrieval details that mattered.** Sarvam's embeddings match a Hindi question to English
+text directly. Searching each passage *and* the scene around it raised answers found from
+125 to 133 of 140. The filter for what a character may know runs before the search.
+
+**"I" is not always you.** Mina retold Jonathan's diary as if she had been the prisoner.
+Each recalled passage now says whether it is her own words or someone else's.
+
+**Invented memories.** Asked where she married, Mina named the wrong city. Basic facts of a
+life are now always present, and Prism also flags claims with no support in memory. Set too
+strictly, that check refused true answers, so it only stops clear inventions.
+
+**Where it stands.** On 12 new questions in four languages: 40 of 48 right (English 12 of 12,
+Marathi 8 of 12), before the last adjustment to that check.
+
+## Voice
+
+**Glued sentences.** We voiced sentence by sentence to save time, and it sounded like it.
+Each reply is now one continuous stream. Speech is also transcribed during pauses, so the
+wait fell from 3.6-5.1 seconds to about 2.7-3.1 in our browser test.
+
+**No emotion setting.** Bulbul has none. Prism now names the mood of each reply and that sets
+speed, pitch and volume, and characters are told to act the feeling in the words themselves:
+broken sentences when afraid, few words in grief. The words made the bigger difference.
+
+## Mistakes in how we worked
+
+- **Testing cost far too much.** Sending the whole book with every test reply used up our
+  credits. Tests now have a hard shared limit, and the public site has a daily one.
+- **Changing rules in a hurry.** A spoiler rule added minutes before a test blocked true
+  answers and spoiled the result. New rules now get tried on saved replies first.
+- **Questions stop being fair once read.** After looking at the misses, we needed new ones.
+
+## Still open
+
+- Marathi and Gujarati are weaker than English and Hindi: more small slips and odd phrasing.
+- At chapter 14 Jonathan can sound frightened when he should be relieved.
+- Characters are mapped by hand for *Dracula*. A tool to do it for any book is on the
+  `try/cast` branch and has not been run on a whole book.
+- Not tried on a real phone, or with background noise.

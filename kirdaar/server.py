@@ -2,19 +2,23 @@
 
 Conversations live in memory, so run a single worker. A restart ends them.
 """
+import os
 import secrets
 import threading
 from collections import OrderedDict
+from collections.abc import Iterator
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .book import Book
-from .sarvam import Sarvam
-from .talk import LANGUAGES, Conversation, spoken_parts
+from .meter import Daily
+from .sarvam import NO_CREDITS, Sarvam
+from .talk import LANGUAGES, Conversation
 
 MAX_AUDIO = 3_000_000  # bytes; 30 seconds of browser audio is far smaller
 MAX_TURNS = 40
@@ -27,15 +31,51 @@ _open: OrderedDict[str, "Session"] = OrderedDict()
 _guard = threading.Lock()
 
 
+class Voice:
+    """A reply being spoken. It starts at once, so the sound is on its way before the browser asks."""
+    def __init__(self, sound: Iterator[bytes]):
+        self.chunks: list[bytes] = []
+        self.done, self.error, self.news = False, None, threading.Condition()
+        threading.Thread(target=self._fill, args=(sound,), daemon=True).start()
+
+    def _fill(self, sound):
+        error = None
+        try:
+            for chunk in sound:
+                with self.news:
+                    self.chunks.append(chunk)
+                    self.news.notify_all()
+        except Exception as e:
+            error = e
+        with self.news:
+            self.done, self.error = True, error or (None if self.chunks else RuntimeError("no sound"))
+            self.news.notify_all()
+
+    def __iter__(self):
+        i = 0
+        while True:
+            with self.news:
+                self.news.wait_for(lambda: i < len(self.chunks) or self.done)
+                if i == len(self.chunks):
+                    if self.error:
+                        raise self.error
+                    return
+                chunk = self.chunks[i]
+            yield chunk
+            i += 1
+
+
 class Session:
     def __init__(self, talk: Conversation):
         self.talk, self.lock = talk, threading.Lock()
-        self.replies: list[list[str]] = []  # what they said, split for speaking
-        self.add(talk.opening)
+        self.replies: list[str] = []
+        self.voice: Voice | None = None  # of the latest reply only; sound takes a lot of memory
+        self.add(talk.opening, talk.voiced(talk.opening))
 
-    def add(self, text: str) -> dict:
-        self.replies.append(spoken_parts(text))
-        return {"text": text, "turn": len(self.replies) - 1, "parts": len(self.replies[-1])}
+    def add(self, text: str, sound: Iterator[bytes]) -> dict:
+        self.replies.append(text)
+        self.voice = Voice(sound)
+        return {"text": text, "turn": len(self.replies) - 1}
 
 
 class Start(BaseModel):
@@ -46,12 +86,14 @@ class Start(BaseModel):
 
 class Message(BaseModel):
     text: str = Field(min_length=1, max_length=600)
+    heard: int | None = Field(None, ge=0)  # set if the last reply was cut off: characters spoken by then
 
 
 def client() -> Sarvam:
     global _client
     if _client is None:
-        _client = Sarvam()
+        most = os.environ.get("KIRDAAR_DAILY_RUPEES")
+        _client = Daily(float(most)) if most else Sarvam()
     return _client
 
 
@@ -69,7 +111,15 @@ def ask(call, *args):
         return call(*args)
     except Exception as e:
         print(f"Sarvam call failed: {e}", flush=True)
+        if getattr(e, "status", None) == NO_CREDITS:
+            raise HTTPException(503, "Everyone in the story is resting: this app has used up its "
+                                     "conversations for now. You can keep reading. Please come back later.") from e
         raise HTTPException(502, "Couldn't reach them just now. Try again.") from e
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True}
 
 
 @app.get("/api/book")
@@ -100,10 +150,9 @@ def start(body: Start):
     sid = secrets.token_urlsafe(16)
     with _guard:
         _open[sid] = Session(talk)
-        opening = {"text": talk.opening, "turn": 0, "parts": len(_open[sid].replies[0])}
         while len(_open) > MAX_OPEN:
             _open.popitem(last=False)
-    return {"id": sid, "name": talk.name, "opening": opening}
+    return {"id": sid, "name": talk.name, "opening": {"text": talk.opening, "turn": 0}}
 
 
 @app.post("/api/conversations/{sid}/listen")
@@ -126,16 +175,44 @@ def say(sid: str, body: Message):
     with s.lock:
         if len(s.replies) > MAX_TURNS:
             raise HTTPException(429, "They need to rest. Start a new conversation.")
-        return s.add(ask(s.talk.say, body.text).text)
+        if body.heard is not None:
+            s.talk.interrupted(body.heard)
+        parts = s.talk.stream(body.text)
+        return s.add(ask(next, parts).text, parts)
 
 
-@app.get("/api/conversations/{sid}/audio/{turn}/{part}")
-def audio(sid: str, turn: int, part: int):
-    """Speaks only replies already given, so this can't be used to voice other text."""
+def reply(sid: str, turn: int) -> tuple[Session, str]:
+    """Only replies already given can be spoken, so this can't be used to voice other text."""
     s = session(sid)
-    if not (0 <= turn < len(s.replies) and 0 <= part < len(s.replies[turn])):
+    if not 0 <= turn < len(s.replies):
         raise HTTPException(404, "No such reply")
-    mp3 = ask(client().speak, s.replies[turn][part], s.talk.language, s.talk.speaker)
+    return s, s.replies[turn]
+
+
+@app.get("/api/conversations/{sid}/voice/{turn}")
+def voice(sid: str, turn: int):
+    """The reply as it is being spoken: raw 16-bit mono samples, 24,000 a second."""
+    s, text = reply(sid, turn)
+    with s.lock:
+        latest = turn == len(s.replies) - 1
+        sound = s.voice if latest and not s.voice.error else Voice(s.talk.voiced(text))
+        if latest:
+            s.voice = sound
+    chunks = iter(sound)
+    first = ask(next, chunks)
+
+    def rest():
+        yield first
+        yield from chunks
+    return StreamingResponse(rest(), media_type="application/octet-stream",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/conversations/{sid}/audio/{turn}")
+def audio(sid: str, turn: int):
+    """The whole reply as one MP3, for browsers that can't play the stream."""
+    s, text = reply(sid, turn)
+    mp3 = ask(client().speak, text, s.talk.language, s.talk.voice_for(text))
     return Response(mp3, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=3600"})
 
 

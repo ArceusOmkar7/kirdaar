@@ -1,0 +1,146 @@
+[
+ {
+  "id": "gold",
+  "character": "jonathan",
+  "chapter": 4,
+  "ask": {
+   "en": "What did you find in the Count's room?",
+   "hi": "काउंट के कमरे में आपको क्या मिला?",
+   "mr": "काउंटच्या खोलीत तुम्हाला काय सापडलं?",
+   "gu": "કાઉન્ટના ઓરડામાં તમને શું મળ્યું?"
+  },
+  "fact": "he found a heap of old gold coins or money, or a passage leading down to the boxes"
+ },
+ {
+  "id": "servants",
+  "character": "jonathan",
+  "chapter": 4,
+  "ask": {
+   "en": "Who cooks and serves your meals in the castle?",
+   "hi": "किले में आपका खाना कौन बनाता और परोसता है?",
+   "mr": "किल्ल्यात तुमचं जेवण कोण बनवतं आणि वाढतं?",
+   "gu": "કિલ્લામાં તમારું જમવાનું કોણ બનાવે છે અને પીરસે છે?"
+  },
+  "fact": "the Count does it himself, or there are no servants"
+ },
+ {
+  "id": "smuggled",
+  "character": "jonathan",
+  "chapter": 4,
+  "ask": {
+   "en": "Did you ever try to send a secret letter?",
+   "hi": "क्या आपने कभी छिपकर चिट्ठी भेजने की कोशिश की?",
+   "mr": "तुम्ही कधी गुपचूप पत्र पाठवायचा प्रयत्न केला का?",
+   "gu": "તમે ક્યારેય છૂપી રીતે પત્ર મોકલવાનો પ્રયત્ન કર્યો?"
+  },
+  "fact": "he gave letters to the gypsies (Szgany), or the Count got hold of the letters"
+ },
+ {
+  "id": "tombs",
+  "character": "mina",
+  "chapter": 8,
+  "ask": {
+   "en": "What did old Mr. Swales say about the tombstones?",
+   "hi": "बूढ़े मिस्टर स्वेल्स ने क़ब्र के पत्थरों के बारे में क्या कहा था?",
+   "mr": "म्हातारे मिस्टर स्वेल्स थडग्यांबद्दल काय म्हणाले होते?",
+   "gu": "ઘરડા મિસ્ટર સ્વેલ્સે કબરના પથ્થરો વિશે શું કહ્યું હતું?"
+  },
+  "fact": "he said the tombstones are full of lies, or the graves are empty"
+ },
+ {
+  "id": "cargo",
+  "character": "mina",
+  "chapter": 8,
+  "ask": {
+   "en": "What was that ship carrying?",
+   "hi": "वह जहाज़ क्या माल ला रहा था?",
+   "mr": "त्या जहाजात काय माल होता?",
+   "gu": "એ જહાજમાં શું માલ હતો?"
+  },
+  "fact": "it carried boxes of earth or silver sand"
+ },
+ {
+  "id": "sixweeks",
+  "character": "mina",
+  "chapter": 8,
+  "ask": {
+   "en": "What does the letter say is wrong with Jonathan?",
+   "hi": "चिट्ठी के मुताबिक़ जोनाथन को क्या हुआ है?",
+   "mr": "पत्रानुसार जोनाथनला काय झालं आहे?",
+   "gu": "પત્ર મુજબ જોનાથનને શું થયું છે?"
+  },
+  "fact": "he has or had a violent brain fever"
+ },
+ {
+  "id": "copy",
+  "character": "mina",
+  "chapter": 14,
+  "ask": {
+   "en": "Did you make a copy of Jonathan's journal?",
+   "hi": "क्या आपने जोनाथन की डायरी की नक़ल बनाई?",
+   "mr": "तुम्ही जोनाथनच्या डायरीची प्रत काढली का?",
+   "gu": "તમે જોનાથનની ડાયરીની નકલ બનાવી?"
+  },
+  "fact": "she typed or copied the journal out on her typewriter"
+ },
+ {
+  "id": "boxes",
+  "character": "jonathan",
+  "chapter": 19,
+  "ask": {
+   "en": "How many boxes did you find at Carfax?",
+   "hi": "कारफ़ैक्स में आपको कितने बक्से मिले?",
+   "mr": "कारफॅक्समध्ये तुम्हाला किती पेट्या सापडल्या?",
+   "gu": "કારફેક્સમાં તમને કેટલી પેટીઓ મળી?"
+  },
+  "fact": "twenty-nine boxes were left, or twenty-one were missing"
+ },
+ {
+  "id": "piccadilly",
+  "character": "jonathan",
+  "chapter": 20,
+  "ask": {
+   "en": "Where were some of the boxes taken from Carfax?",
+   "hi": "कारफ़ैक्स से कुछ बक्से कहाँ ले जाए गए?",
+   "mr": "कारफॅक्समधून काही पेट्या कुठे नेल्या?",
+   "gu": "કારફેક્સમાંથી કેટલીક પેટીઓ ક્યાં લઈ જવાઈ?"
+  },
+  "fact": "some boxes went to a house in Piccadilly, or to Mile End or Bermondsey"
+ },
+ {
+  "id": "scar",
+  "character": "mina",
+  "chapter": 22,
+  "ask": {
+   "en": "How did you get the mark on your forehead?",
+   "hi": "आपके माथे पर निशान कैसे पड़ा?",
+   "mr": "तुमच्या कपाळावर ती खूण कशी पडली?",
+   "gu": "તમારા કપાળ પર એ નિશાન કેવી રીતે પડ્યું?"
+  },
+  "fact": "the Sacred Wafer (holy bread) burned her when Van Helsing touched her with it"
+ },
+ {
+  "id": "trance",
+  "character": "mina",
+  "chapter": 23,
+  "ask": {
+   "en": "How did you learn that the Count was at sea?",
+   "hi": "आपको कैसे पता चला कि काउंट समुद्र पर है?",
+   "mr": "काउंट समुद्रावर आहे हे तुम्हाला कसं कळलं?",
+   "gu": "કાઉન્ટ દરિયા પર છે એ તમને કેવી રીતે ખબર પડી?"
+  },
+  "fact": "Van Helsing hypnotised her and she heard water or a ship"
+ },
+ {
+  "id": "end",
+  "character": "jonathan",
+  "chapter": 27,
+  "ask": {
+   "en": "How was the Count destroyed?",
+   "hi": "काउंट का अंत कैसे हुआ?",
+   "mr": "काउंटचा शेवट कसा झाला?",
+   "gu": "કાઉન્ટનો અંત કેવી રીતે થયો?"
+  },
+  "fact": "Jonathan's knife cut his throat, or Quincey's knife went into his heart, and he crumbled to dust"
+ }
+]

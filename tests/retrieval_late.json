@@ -1,0 +1,98 @@
+[
+ {
+  "id": "scar",
+  "character": "mina",
+  "chapter": 27,
+  "ask": {
+   "en": "How did you get the scar on your forehead?",
+   "hi": "आपके माथे पर निशान कैसे पड़ा?",
+   "mr": "तुमच्या कपाळावरचा डाग कसा पडला?",
+   "gu": "તમારા કપાળ પરનો ડાઘ કેવી રીતે પડ્યો?"
+  },
+  "passage": "seared it|burned into the flesh"
+ },
+ {
+  "id": "renfield",
+  "character": "mina",
+  "chapter": 27,
+  "ask": {
+   "en": "What did Mr. Renfield like to eat?",
+   "hi": "मिस्टर रेनफील्ड क्या खाते थे?",
+   "mr": "मिस्टर रेनफिल्ड काय खायचे?",
+   "gu": "મિસ્ટર રેનફિલ્ડ શું ખાતા હતા?"
+  },
+  "passage": "\\b(flies|spiders)\\b"
+ },
+ {
+  "id": "hypnosis",
+  "character": "mina",
+  "chapter": 27,
+  "ask": {
+   "en": "What did Van Helsing do to you at sunrise?",
+   "hi": "सूर्योदय के समय वैन हेल्सिंग आपके साथ क्या करते थे?",
+   "mr": "सूर्योदयाच्या वेळी व्हॅन हेल्सिंग तुमच्यावर काय करायचे?",
+   "gu": "સૂર્યોદય વખતે વાન હેલ્સિંગ તમારી સાથે શું કરતા હતા?"
+  },
+  "passage": "hypnoti"
+ },
+ {
+  "id": "boxes",
+  "character": "jonathan",
+  "chapter": 27,
+  "ask": {
+   "en": "How many boxes of earth did the Count bring to Carfax?",
+   "hi": "काउंट कारफैक्स में मिट्टी के कितने बक्से लाया था?",
+   "mr": "काउंटने कारफॅक्समध्ये मातीच्या किती पेट्या आणल्या?",
+   "gu": "કાઉન્ટ કારફેક્સમાં માટીનાં કેટલાં ખોખાં લાવ્યો હતો?"
+  },
+  "passage": "fifty|twenty-nine"
+ },
+ {
+  "id": "lucytomb",
+  "character": "jonathan",
+  "chapter": 27,
+  "ask": {
+   "en": "What did Arthur do to Lucy in the tomb?",
+   "hi": "आर्थर ने मकबरे में लूसी के साथ क्या किया?",
+   "mr": "आर्थरने थडग्यात लूसीचं काय केलं?",
+   "gu": "આર્થરે કબરમાં લૂસી સાથે શું કર્યું?"
+  },
+  "passage": "mercy-bearing stake|stake"
+ },
+ {
+  "id": "end",
+  "character": "mina",
+  "chapter": 27,
+  "ask": {
+   "en": "How did Quincey Morris die?",
+   "hi": "क्विंसी मॉरिस की मौत कैसे हुई?",
+   "mr": "क्विन्सी मॉरिस यांचा मृत्यू कसा झाला?",
+   "gu": "ક્વિન્સી મોરિસનું મૃત્યુ કેવી રીતે થયું?"
+  },
+  "passage": "blood was spurting through his fingers|sunk to the ground|gallant gentleman"
+ },
+ {
+  "id": "ship",
+  "character": "jonathan",
+  "chapter": 27,
+  "ask": {
+   "en": "Which ship did the Count escape on?",
+   "hi": "काउंट किस जहाज़ से भागा?",
+   "mr": "काउंट कोणत्या जहाजातून पळाला?",
+   "gu": "કાઉન્ટ કયા જહાજમાં ભાગ્યો?"
+  },
+  "passage": "Czarina Catherine"
+ },
+ {
+  "id": "early",
+  "character": "jonathan",
+  "chapter": 27,
+  "ask": {
+   "en": "What did the old lady at the inn give you?",
+   "hi": "सराय की बूढ़ी औरत ने आपको क्या दिया था?",
+   "mr": "खानावळीतल्या म्हातारीने तुम्हाला काय दिलं होतं?",
+   "gu": "ધર્મશાળાની ઘરડી સ્ત્રીએ તમને શું આપ્યું હતું?"
+  },
+  "passage": "taking a crucifix from her neck|put the rosary round my neck"
+ }
+]

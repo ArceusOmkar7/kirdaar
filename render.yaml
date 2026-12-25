@@ -1,0 +1,17 @@
+# One free web service on Render: https://render.com/deploy?repo=https://github.com/ArceusOmkar7/kirdaar
+services:
+  - type: web
+    name: kirdaar
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn kirdaar.server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      - key: SARVAM_API_KEY
+        sync: false # asked for when you deploy, never kept in the repo
+      - key: KIRDAAR_DAILY_RUPEES
+        value: "60"

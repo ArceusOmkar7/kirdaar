@@ -12,15 +12,19 @@ let book, talk, recorder, clock, busy = false;
 let visit = 0; // goes up on every screen change, so late replies are ignored
 let watcher;
 
-async function api(path, options) {
+async function ask(path, options) {
   let r;
-  try { r = await fetch(path, options); } catch { throw new Error("Couldn't connect. Check your internet and try again."); }
+  try { r = await fetch(path, options); } catch (e) {
+    if (options?.signal?.aborted) throw e;
+    throw new Error("Couldn't connect. Check your internet and try again.");
+  }
   if (!r.ok) {
     const d = await r.json().catch(() => ({}));
     throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Try again.");
   }
-  return r.json();
+  return r;
 }
+const api = async (path, options) => (await ask(path, options)).json();
 const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 /* Screens */
@@ -158,6 +162,11 @@ function setBusy(on, message = "") {
   $("mic").disabled = $("send").disabled = on;
 }
 
+function nameMic() {
+  $("mic").textContent = recorder ? "Tap when you're done" : speaking ? "Tap to interrupt" : "Tap to speak";
+  $("mic").classList.toggle("on", !!recorder);
+}
+
 function line(kind, text) {
   const d = make("div", { className: kind }, make("p", { textContent: text, lang: talk.language }));
   $("log").append(d);
@@ -165,38 +174,140 @@ function line(kind, text) {
 }
 
 function answer(r) {
-  const base = `/api/conversations/${talk.id}/audio/${r.turn}`, clips = [];
   const again = make("button", { className: "link", textContent: "Hear again" });
-  again.onclick = () => play(base, r.parts, clips);
-  const said = line("them", r.text); said.append(again);
+  const now = make("span"), ahead = make("span", { className: "ahead" });
+  const said = line("them", ""); said.firstChild.append(now, ahead); said.append(again);
+  const v = { url: `/api/conversations/${talk.id}`, turn: r.turn, text: r.text, now, ahead, said, fresh: true, sound: [], whole: false };
+  again.onclick = () => play(v);
+  reveal(v, 0);
   if (r.turn) said.scrollIntoView({ block: "center" });
-  play(base, r.parts, clips);
+  play(v);
 }
 
-// Plays a reply sentence by sentence, fetching the next one while this one plays.
-let playing = 0;
-function hush() { playing++; $("player").pause(); }
-async function clip(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error("no audio");
-  return URL.createObjectURL(await r.blob());
+/* The voice. The server sends one continuous take as raw samples, which are
+   queued end to end as they arrive. The words appear as they are spoken. */
+
+const RATE = 24000;
+const PACE = 14.5; // characters a second, until the real length is known
+let sound, speaking = null, stalls = 0;
+
+// Browsers allow sound only after a tap, so this runs on taps.
+function wake() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context || !window.ReadableStream) return;
+  sound ??= new Context({ sampleRate: RATE });
+  if (navigator.audioSession && !recorder) navigator.audioSession.type = "playback"; // iPhone: play even when the ringer is off
+  if (sound.state !== "running") sound.resume().catch(() => {});
 }
-async function play(base, parts, clips) {
+document.addEventListener("click", e => { if (e.target.closest(".person, #talk")) wake(); }, true);
+
+function reveal(v, count) {
+  if (count < v.text.length) count = v.text.lastIndexOf(" ", count) + 1; // whole words only
+  v.shown = count;
+  v.now.textContent = v.text.slice(0, count); v.ahead.textContent = v.text.slice(count);
+}
+
+const played = v => v.begun ? Math.max(0, Math.min(sound.currentTime - v.begun, v.queued)) : 0;
+const sounding = () => !!speaking && (speaking.begun ? played(speaking) > 0 : !$("player").paused && $("player").currentTime > 0);
+
+function queue(v, samples) {
+  const buffer = sound.createBuffer(1, samples.length, RATE), out = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) out[i] = samples[i] / 32768;
+  const source = sound.createBufferSource();
+  source.buffer = buffer; source.connect(sound.destination);
+  const now = sound.currentTime;
+  if (!v.begun) v.begun = now + .12; // a small reserve against a slow network
+  else if (v.begun + v.queued < now) { stalls++; v.begun = now + .2 - v.queued; }
+  source.start(v.begun + v.queued);
+  v.queued += samples.length / RATE;
+  v.sources.push(source);
+}
+
+function finish(v) {
+  clearInterval(v.timer); v.stop.abort();
+  for (const s of v.sources) s.stop();
+  $("player").pause();
+  if (speaking === v) { speaking = null; nameMic(); }
+  v.said.removeAttribute("aria-busy");
+}
+
+function heardAll(v, message) {
+  finish(v); reveal(v, v.text.length); v.fresh = false;
+  if (message) $("status").textContent = message;
+}
+
+// Stop the voice. A reply cut off the first time it is heard ends there, for both sides.
+function hush() {
+  const v = speaking;
+  if (!v) return;
+  if (v.fresh) {
+    v.text = v.text.slice(0, v.shown).trimEnd(); v.fresh = false;
+    talk.heard = v.text.length;
+    let left = Math.round(played(v) * RATE);
+    v.sound = v.sound.map(s => { const part = s.subarray(0, left); left -= part.length; return part; }).filter(s => s.length);
+    v.whole = true;
+  }
+  finish(v); reveal(v, v.text.length);
+  if (!v.text) v.now.textContent = "…";
+}
+
+async function play(v) {
   hush();
-  const mine = playing, player = $("player");
-  const get = i => clips[i] ??= clip(`${base}/${i}`).catch(e => { delete clips[i]; throw e; });
+  if (v.whole && !v.sound.length) return;
+  Object.assign(v, { begun: 0, queued: 0, sources: [], stop: new AbortController(), ended: false });
+  speaking = v; nameMic(); v.said.setAttribute("aria-busy", "true");
+  const mine = v.stop.signal;
+  if (!sound) {
+    if (window.AudioContext || window.webkitAudioContext) return heardAll(v, "Tap “Hear again” to hear them."); // opened from a link: no tap yet
+    return playFile(v, mine);
+  }
+  v.timer = setInterval(() => {
+    if (!v.begun) return;
+    if (v.ended && played(v) >= v.queued) return heardAll(v);
+    const total = v.ended ? v.queued : Math.max(v.queued, v.text.length / PACE);
+    if (v.fresh) reveal(v, Math.max(v.shown, Math.floor(played(v) / total * v.text.length)));
+  }, 60);
   try {
-    for (let i = 0; i < parts; i++) {
-      const src = await get(i);
-      if (mine !== playing) return;
-      if (i + 1 < parts) get(i + 1).catch(() => {});
-      player.src = src;
-      await player.play();
-      await new Promise(done => { player.onended = player.onpause = player.onerror = done; });
-      if (mine !== playing) return;
+    if (v.whole) v.sound.forEach(s => queue(v, s));
+    else {
+      v.sound = [];
+      const reader = (await ask(`${v.url}/voice/${v.turn}`, { signal: mine })).body.getReader();
+      let odd = new Uint8Array();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (mine.aborted) return;
+        if (done) break;
+        const bytes = new Uint8Array(odd.length + value.length); // a copy, so samples line up
+        bytes.set(odd); bytes.set(value, odd.length);
+        odd = bytes.slice(bytes.length & ~1);
+        const samples = new Int16Array(bytes.buffer, 0, bytes.length >> 1);
+        if (!samples.length) continue;
+        // Without a tap first (a page opened from a link), the browser stays silent.
+        if (!v.begun && sound.state !== "running") {
+          await new Promise(done => setTimeout(done, 300));
+          if (mine.aborted) return;
+          if (sound.state !== "running") return heardAll(v, "Tap “Hear again” to hear them.");
+        }
+        v.sound.push(samples); queue(v, samples);
+      }
+      v.whole = true;
     }
-  } catch { if (mine === playing) $("status").textContent = "The voice didn't play. Tap “Hear again”."; }
+    v.ended = true;
+  } catch (e) {
+    if (!mine.aborted) heardAll(v, v.begun ? "The voice broke off. Tap “Hear again”." : e.message);
+  }
 }
+
+// For browsers without streaming sound: one MP3, with the words shown at once.
+async function playFile(v, mine) {
+  const player = $("player"), missing = "The voice didn't play. Tap “Hear again”.";
+  reveal(v, v.text.length); v.fresh = false;
+  player.onended = () => { if (!mine.aborted) heardAll(v); };
+  player.onerror = () => { if (!mine.aborted) heardAll(v, missing); };
+  player.src = `${v.url}/audio/${v.turn}`;
+  try { await player.play(); } catch { if (!mine.aborted) heardAll(v, missing); }
+}
+addEventListener("pagehide", hush);
 
 async function say(text) {
   const here = visit;
@@ -204,21 +315,45 @@ async function say(text) {
   line("you", text).scrollIntoView({ block: "center" });
   setBusy(true, `${talk.name} is thinking…`);
   try {
-    const r = await post(`/api/conversations/${talk.id}/say`, { text });
+    const r = await post(`/api/conversations/${talk.id}/say`, { text, heard: talk.heard });
     if (here !== visit) return;
+    talk.heard = undefined;
     setBusy(false); answer(r);
   } catch (e) { if (here === visit) setBusy(false, e.message); }
 }
 
-async function heard(blob) {
+/* Listening. The reader usually stops talking a moment before tapping the button. So at
+   each pause what has been said so far is sent off, and if nothing more was said by the
+   tap, the words are already there. Otherwise the whole recording is sent. */
+
+const listenTo = blob => api(`/api/conversations/${talk.id}/listen`, { method: "POST", body: blob });
+const PAUSE = 400, DRAFTS = 4; // milliseconds of quiet; most early tries in one recording
+
+async function heard(blob, early) {
   const here = visit;
   setBusy(true, "Listening back…");
   try {
-    const r = await api(`/api/conversations/${talk.id}/listen`, { method: "POST", body: blob });
+    let r = await early?.catch(() => null);
+    if (here !== visit) return;
+    if (!r?.text) r = await listenTo(blob);
     if (here !== visit) return;
     if (!r.text) return setBusy(false, "I didn't catch that. Try again.");
     await say(r.text);
   } catch (e) { if (here === visit) setBusy(false, e.message); }
+}
+
+// Calls back about every 40ms with how loud the microphone is. Never, if it can't be measured.
+function loudness(stream, tell) {
+  try {
+    const from = sound.createMediaStreamSource(stream), meter = sound.createAnalyser();
+    meter.fftSize = 1024; from.connect(meter);
+    const wave = new Float32Array(meter.fftSize);
+    const timer = setInterval(() => {
+      meter.getFloatTimeDomainData(wave);
+      tell(Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length));
+    }, 40);
+    return () => { clearInterval(timer); from.disconnect(); };
+  } catch { return () => {}; }
 }
 
 $("mic").onclick = async () => {
@@ -227,6 +362,7 @@ $("mic").onclick = async () => {
   const here = visit;
   $("mic").disabled = true;
   let stream;
+  if (navigator.audioSession) navigator.audioSession.type = "auto";
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch {
     if (here === visit) { $("mic").disabled = false; $("status").textContent = "The microphone is blocked. Allow it in your browser, or type instead."; }
@@ -234,18 +370,29 @@ $("mic").onclick = async () => {
   }
   if (here !== visit) return stream.getTracks().forEach(t => t.stop());
   const parts = [], mine = recorder = new MediaRecorder(stream);
-  mine.ondataavailable = e => parts.push(e.data);
+  let voiceAt = 0, partAt = 0, loud = 0, quietest = 1, draft = null, drafts = 0;
+  const unmeter = loudness(stream, level => {
+    quietest = Math.min(level, quietest * 1.01 + 1e-5);
+    loud = level > Math.max(.006, quietest * 2.5) ? loud + 1 : 0; // easily set off on purpose: a miss would lose words
+    const now = performance.now();
+    if (loud >= 3) voiceAt = now;
+    else if (voiceAt && now - voiceAt > PAUSE && partAt - voiceAt > PAUSE / 2 && draft?.at !== voiceAt && drafts < DRAFTS) {
+      drafts++;
+      draft = { at: voiceAt, words: listenTo(new Blob(parts, { type: mine.mimeType })) };
+      draft.words.catch(() => {}); // the whole recording is sent instead
+    }
+  });
+  mine.ondataavailable = e => { parts.push(e.data); partAt = performance.now(); };
   mine.onstop = () => {
-    clearInterval(clock); stream.getTracks().forEach(t => t.stop());
-    recorder = null;
-    $("mic").textContent = "Tap to speak"; $("mic").classList.remove("on");
-    if (here === visit) heard(new Blob(parts, { type: mine.mimeType }));
+    clearInterval(clock); unmeter(); stream.getTracks().forEach(t => t.stop());
+    recorder = null; nameMic(); wake();
+    if (here === visit) heard(new Blob(parts, { type: mine.mimeType }), draft?.at === voiceAt ? draft?.words : null);
   };
-  mine.start();
+  mine.start(200);
   let left = LIMIT;
   $("status").textContent = "Listening…";
   $("mic").disabled = false; $("send").disabled = true;
-  $("mic").textContent = "Tap when you're done"; $("mic").classList.add("on");
+  nameMic();
   clock = setInterval(() => {
     left--; if (left <= 8) $("status").textContent = `Listening… ${left}s left`;
     if (left <= 0) recorder?.stop();
