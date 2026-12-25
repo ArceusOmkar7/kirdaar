@@ -93,6 +93,13 @@ director it did well, choosing setting, clothes and colours for three books it w
 **The microphone failed on a real Android phone.** We could not reproduce it on a computer, and our message blamed permissions
 whatever had happened. The app now tries again with plainer settings, and says which problem it met.
 
+**Too elegant.** The first chat screen was handsome and stiff. It is now a sticker book: bright, outlined, with faces that wake up and
+talk. Reading stays calm, so opening a chat feels like the characters coming alive.
+
+**Which book is this?** For books readers add, we read the title and author from the file and otherwise search. Google Books refuses
+keyless searches once a shared daily limit is used up, so we use Open Library. It knows Hindi and Marathi titles, but a messy file name
+("the guide rk narayan") did not find the novel, so readers must be able to correct the words. (Not in the app yet.)
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply used up our

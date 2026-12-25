@@ -4,20 +4,19 @@
   --paper:#E3E4D7; --ink:#1E2B26; --soft:#56635B; --pencil:#D9501F;
   --ground:#1C2E29; --on:#EDE8D3; --on-soft:#A9B5A6; --glow:#F07A45;
   --display:"Rozha One","Mukta Vaani",Georgia,serif; --book:"Literata","Tiro","Mukta Vaani",Georgia,serif;
-  --plain:"Mukta","Mukta Vaani",system-ui,sans-serif; --hand:"Kalam","Mukta Vaani",cursive;
+  --plain:"Mukta","Mukta Vaani",system-ui,sans-serif; --fun:"Baloo","Mukta Vaani",system-ui,sans-serif; --hand:"Kalam","Mukta Vaani",cursive;
   --size:1.15rem; --ease:cubic-bezier(.22,.8,.3,1); --edge:clamp(1.25rem,5vw,4rem) }
-[data-book=dracula] { --paper:#E1E4DA; --ground:#172724; --on:#EDE8D3; --on-soft:#A3B3A6; --glow:#F07A45 }
-[data-book=crime] { --paper:#F0E7CC; --ink:#2B2414; --soft:#6E6040; --pencil:#B53A17; --ground:#E2B04A; --on:#2B2110; --on-soft:#5E4817; --glow:#A02F12 }
-@media (prefers-color-scheme:dark) {
-  [data-screen=read] { --paper:#171D1A; --ink:#D8D6C6; --soft:#93A096; --pencil:#F07A45 }
-  [data-screen=read][data-book=crime] { --paper:#1F1A10; --ink:#E0D5B8; --soft:#A7986F; --pencil:#E58A4E }
-}
+[data-book=dracula] { --paper:#E4EFE6; --ground:#BFE8D8; --on:#1E2B3A; --on-soft:#46605F; --glow:#D9501F }
+[data-book=crime] { --paper:#FBF1D3; --ink:#2B2414; --soft:#6E6040; --pencil:#B53A17; --ground:#FFD36B; --on:#2B2110; --on-soft:#5E4817; --glow:#B53A17 }
+:root[data-theme=dark] { color-scheme:dark; --paper:#181F2B; --ink:#EDE8D8; --soft:#A3AFBA; --pencil:#FF8A5C; --ground:#2A2B57; --on:#F4EEDC; --on-soft:#B6B5DA; --glow:#FF9A6B }
+[data-theme=dark] [data-book=dracula] { --paper:#171D2C; --ground:#2C2A5E; --on:#F4EEDC; --on-soft:#B9B4E2; --glow:#FF9A6B }
+[data-theme=dark] [data-book=crime] { --paper:#211B12; --ink:#EDE0C2; --soft:#B3A27A; --pencil:#FF9B62; --ground:#1F3F63; --on:#FFF1D2; --on-soft:#A9C3DC; --glow:#FFB84D }
 * { box-sizing:border-box }
 [hidden] { display:none !important }
 html { background:var(--paper); -webkit-text-size-adjust:100% }
 body { margin:0; background:var(--paper) url(art/grain.png); color:var(--ink); font:1.0625rem/1.6 var(--plain); overflow-x:clip; transition:background-color .6s }
 body[data-screen=read] { background-image:none }
-body[data-screen=talk] { background-color:var(--ground); color:var(--on) }
+body[data-screen=talk] { background:var(--sky); color:var(--on); font-family:var(--fun) }
 h1, h2 { font-family:var(--display); font-weight:400; line-height:1; margin:0; letter-spacing:-.01em }
 :lang(gu) { font-weight:inherit } p { margin:0 } a { color:inherit }
 button, select, input { font:inherit; color:inherit }
@@ -65,7 +64,12 @@ main { overflow-x:clip }
 @keyframes flit { 0% { transform:translate(-14px,6px) } 40% { transform:translate(16px,-10px) } 70% { transform:translate(34px,4px) } 100% { transform:translate(58px,-14px) } }
 @keyframes flap { from { scale:1 1 } to { scale:1 .55 } }
 
-/* Portraits breathe */
+.theme { width:2.75rem; height:2.75rem; display:grid; place-items:center; flex:none } .mast .theme { margin-left:auto; align-self:center }
+.theme svg { width:1.5rem; height:1.5rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:rotate .6s var(--ease) } .theme:hover svg { rotate:18deg }
+.theme .i-sun, [data-theme=dark] .theme .i-moon { display:none } [data-theme=dark] .theme .i-sun { display:block }
+
+/* Portraits breathe. Their faces appear only when you talk to them. */
+.who .face { display:none }
 .who svg { display:block; width:100%; height:100% }
 .who .head { transform-box:view-box; transform-origin:120px 190px; animation:nod 9s ease-in-out infinite }
 .who .body { transform-box:view-box; transform-origin:120px 280px; animation:breathe 5s ease-in-out infinite }
@@ -96,7 +100,7 @@ main { overflow-x:clip }
 #home { padding-bottom:5rem }
 .scene { position:relative; color:#F4EDD6 }
 .scene .art { position:absolute; inset:0 0 2.2rem; border-radius:0 0 48% 52%/0 0 3.2rem 2.2rem }
-.scene .top { position:relative; text-shadow:0 1px 12px #0006 } [data-book=crime] .scene { color:#2B2110 } [data-book=crime] .scene .top { text-shadow:none }
+.scene .top { position:relative; text-shadow:0 1px 12px #0006 } [data-book=crime] .scene .top { color:#2B2110; text-shadow:none }
 .scene { min-height:min(74svh,46rem); display:flex; flex-direction:column; justify-content:space-between }
 .scene h1 { position:relative; color:var(--ink); font-size:clamp(2.6rem,min(17vw,calc(140vw/var(--long,8))),9rem); line-height:.9; padding:0 var(--edge) }
 .scene h1 span { display:table; line-height:1; background:var(--paper) url(art/grain.png); padding:.03em .14em .09em; border-radius:.12em; margin-left:-.14em }
@@ -148,30 +152,45 @@ select { background:none; border:0; border-bottom:1.5px dashed var(--pencil); pa
 #page .first::first-letter { font:400 3.9em/.78 var(--display); float:left; padding:.03em .08em 0 0; color:var(--pencil) }
 .turn { background:var(--ground) url(art/grain.png); color:var(--on); display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:0 var(--edge) 3.5rem }
 .nobody-here .turn { background:none; color:inherit; max-width:44rem; margin:0 auto } .turn a:not(.pill) { padding:.8rem 0; color:var(--on-soft) } .nobody-here .turn a:not(.pill) { color:var(--soft) }
-.turn .pill { margin-left:auto; background:var(--glow); color:#1A1208 } [data-book=crime] .turn .pill { color:#FFF3DC } .nobody-here .turn .pill { background:var(--pencil); color:#FFF6E6 }
+.turn .pill { margin-left:auto; background:var(--glow); color:#FFF6E6 } [data-theme=dark] .pill, [data-theme=dark] .turn .pill { color:#1A1208 } .nobody-here .turn .pill { background:var(--pencil); color:#FFF6E6 }
 
-/* Talking */
-#talk { height:100dvh; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; max-width:80rem; margin:0 auto; --pencil:var(--glow) }
-#talk .top { color:var(--on-soft); padding-bottom:0 }
-.stage { display:flex; align-items:flex-end; padding:0 var(--edge); position:relative }
-.figure { position:relative; width:min(54vw,33svh); aspect-ratio:1; flex:none; margin-left:auto; order:2; transition:width .8s var(--ease) }
-.stage .who { position:absolute; inset:9%; border-radius:50%; overflow:hidden; background:color-mix(in srgb,var(--on) 16%,var(--ground)) } .stage .who svg { position:absolute; inset:6% 0 auto; height:auto }
-.rings { position:absolute; inset:0; overflow:visible; fill:none; stroke:var(--glow); stroke-width:3; stroke-linecap:round; opacity:.85 }
-.rings path { transform-box:view-box; transform-origin:center; animation:sway 13s ease-in-out infinite; scale:calc(1 + var(--loud,0)*.13); transition:scale .09s linear } .rings path + path { animation-direction:reverse; animation-duration:17s; stroke-width:1.8; opacity:.6; scale:calc(1 + var(--loud,0)*.3) }
-@keyframes sway { 0%,100% { rotate:-5deg } 50% { rotate:6deg } }
-.stage h1 { font-size:clamp(2.5rem,11.5vw,5rem); line-height:.92; margin-right:-18vw; position:relative; z-index:1; text-shadow:0 0 18px var(--ground),0 0 6px var(--ground) } .stage h1 span { display:block } .stage h1 span + span { margin-left:.55em }
-.stage p { font-size:.98rem; color:var(--on-soft); margin-top:.7rem; max-width:11rem; line-height:1.35 }
-#talk.deep .figure { width:min(34vw,19svh) } #talk.deep .stage h1 { font-size:clamp(1.9rem,8vw,3.2rem) } #talk.deep .stage p { display:none }
-#log { overflow-y:auto; overscroll-behavior:contain; padding:1.5rem var(--edge) 2rem; display:flex; flex-direction:column; gap:1.35rem; mask:linear-gradient(#0000,#000 1.4rem,#000 calc(100% - 1.6rem),#0000); -webkit-mask:linear-gradient(#0000,#000 1.4rem,#000 calc(100% - 1.6rem),#0000); scrollbar-width:none } #log:focus-visible { outline:none }
-#log > :first-child { margin-top:auto } #log > * { animation:rise .7s var(--ease) both } @keyframes rise { from { opacity:0; transform:translateY(14px) } }
-.them { font:400 1.36rem/1.5 var(--book); max-width:33rem; text-wrap:pretty } .them .ahead { opacity:0 }
-.them button { font:400 1rem var(--plain); color:var(--on-soft); min-height:2.6rem; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--glow) }
-.you { align-self:flex-end; max-width:82%; font:400 1.22rem/1.4 var(--hand); color:var(--on); text-align:right; rotate:-.8deg; padding-right:.9rem; border-right:2.5px solid var(--glow) }
-#bar { padding:.2rem var(--edge) max(1.1rem,env(safe-area-inset-bottom)); display:grid; justify-items:center; gap:.15rem }
-#status { font-size:1.15rem; min-height:1.55em; text-align:center; text-wrap:balance }
-#mic { display:grid; justify-items:center; gap:.35rem; font-weight:600; padding:.4rem 1rem } #mic svg { width:4.7rem; height:4.7rem; padding:1.25rem; border-radius:50%; background:var(--glow); fill:none; stroke:#1A1208; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; transition:scale .12s linear,background-color .4s; scale:calc(1 + var(--mic,0)*.16) } [data-book=crime] #mic svg { stroke:#FFF3DC }
-#mic:active svg { scale:.95 } #mic:disabled { opacity:.55; cursor:default } #mic .i-stop { display:none; fill:currentColor } #mic.on .i-mic, #mic.cut .i-mic { display:none } #mic.on .i-stop, #mic.cut .i-stop { display:block } #mic.on svg { background:var(--on); stroke:var(--ground); color:var(--ground) }
-form { display:flex; width:min(100%,27rem); gap:.8rem; align-items:center } #text { flex:1; min-width:0; background:none; border:0; border-bottom:1.5px solid color-mix(in srgb,var(--on) 35%,transparent); padding:.6rem .1rem; font:400 1.15rem var(--hand); border-radius:0 } #text::placeholder { color:var(--on-soft); opacity:1 } #text:focus { outline:none; border-color:var(--glow) } #send { min-height:2.75rem; padding:0 .3rem; font-weight:600 } #send:disabled { opacity:.5 }
+/* Talking: a sticker book. Thick lines, round letters, more colours, and a face that talks. */
+[data-screen=talk][data-book=dracula] { --sky:#D5F3EA; --blob:#A9C4FF; --them:#FFFFFF; --you:#FFD95E; --mic:#FF6F55; --hill:#C9B4FF; --line:#2B2350; --on:#2B2350; --on-soft:#4E4776 }
+[data-screen=talk][data-book=crime] { --sky:#FFF3C4; --blob:#8FD6F5; --them:#FFFFFF; --you:#A8E59A; --mic:#FF6F55; --hill:#FFB866; --line:#2B2350; --on:#2B2350; --on-soft:#5A4A5E }
+[data-theme=dark] [data-screen=talk][data-book=dracula] { --sky:#2B2560; --blob:#6E8BE8; --them:#433A8C; --you:#FFD95E; --mic:#FF7F66; --hill:#5A46B0; --line:#140F33; --on:#FFF6E8; --on-soft:#CFC8F2 }
+[data-theme=dark] [data-screen=talk][data-book=crime] { --sky:#1D3E66; --blob:#4FA3D1; --them:#2F5F94; --you:#A8E59A; --mic:#FF7F66; --hill:#3E6FA8; --line:#0D1D33; --on:#FFF6E8; --on-soft:#C3DAF0 }
+#talk[data-who=mina] { --blob:#FFA6CB } #talk[data-who=nastasya] { --blob:#C9B0FF } #talk[data-who=razumihin] { --blob:#FFB38A }
+#talk { height:100dvh; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; max-width:80rem; margin:0 auto; position:relative; isolation:isolate; font-weight:500; overflow-x:visible; overflow-y:clip }
+#talk .top { padding-bottom:0; font-weight:500 } #talk .right { display:flex; align-items:center; gap:.5rem }
+#talk .top a { border:0 } #talk .top a:hover { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:5px }
+#bits { position:absolute; inset:0; z-index:-1; pointer-events:none } #bits img { position:absolute; width:var(--w,3rem); animation:bob 5.5s var(--d,0s) ease-in-out infinite alternate } [data-theme=dark] #bits img { opacity:.85 }
+@keyframes bob { from { transform:translateY(-6px) rotate(-7deg) } to { transform:translateY(7px) rotate(8deg) } }
+.stage { display:flex; align-items:center; justify-content:flex-end; padding:0 var(--edge); position:relative }
+.figure { position:relative; width:min(52vw,30svh); aspect-ratio:1; flex:none; order:2; transition:width .7s var(--ease); translate:0 calc(var(--loud,0)*-9px) }
+.blob { position:absolute; inset:0; overflow:visible } .blob path { transform-box:view-box; transform-origin:center }
+.blob .fill { fill:var(--blob); stroke:var(--line); stroke-width:6 } .blob .wave { fill:var(--hill); opacity:.75; scale:calc(1 + var(--loud,0)*.2); animation:sway 9s ease-in-out infinite }
+@keyframes sway { 0%,100% { rotate:-9deg } 50% { rotate:11deg } }
+.stage .who { position:absolute; inset:3% 9% 9.5%; overflow:hidden; border-radius:44% 44% 47% 47%/50% 50% 46% 46% } .stage .who svg { position:absolute; inset:auto 0 -6%; height:auto }
+.stage .face { display:block } .stage .head { animation-duration:6s }
+.stage .eyes, .stage .mouth { transform-box:view-box } .stage .eyes { animation:blink 4.6s infinite } @keyframes blink { 0%,94%,100% { transform:scaleY(1) } 97% { transform:scaleY(.08) } }
+.stage .mouth { transform:scale(calc(.6 + var(--loud,0)*.5),min(1.15,calc(var(--loud,0)*2.6))) } .stage .smile { opacity:calc(1 - var(--loud,0)*9) }
+.tag { flex:1; min-width:0; margin-right:-1.2rem; z-index:1 } .tag h1 { font:800 clamp(2.1rem,10vw,4.4rem)/.95 var(--fun); letter-spacing:-.02em } .tag h1 span { display:table; rotate:-3deg; background:var(--them); border:3px solid var(--line); border-radius:1.1rem .8rem 1.2rem .7rem; padding:.16em .3em .02em; box-shadow:3px 4px 0 var(--line) } .tag h1 span + span { rotate:2deg; margin:-.1em 0 0 .7em; background:var(--you); color:#2B2350 }
+.tag p { font-size:1rem; line-height:1.3; margin-top:.8rem; max-width:11rem; color:var(--on-soft) }
+#talk.deep .figure { width:min(32vw,18svh) } #talk.deep .tag h1 { font-size:clamp(1.5rem,6.6vw,3rem) } #talk.deep .tag p { display:none }
+#log { overflow-y:auto; overscroll-behavior:contain; padding:1.2rem var(--edge) 1.6rem; display:flex; flex-direction:column; gap:1.1rem; scrollbar-width:none } #log:focus-visible { outline:none }
+#log > :first-child { margin-top:auto } #log > * { animation:pop .5s cubic-bezier(.3,1.5,.5,1) both } @keyframes pop { from { opacity:0; transform:scale(.8) translateY(16px) } }
+.them, .you, .think { position:relative; border:3px solid var(--line); width:fit-content; max-width:min(88%,33rem); padding:.75rem 1.1rem .65rem; line-height:1.42; box-shadow:3px 4px 0 var(--line) }
+.them { background:var(--them); font-size:1.24rem; border-radius:1.5rem 1.7rem 1.5rem .35rem; transform-origin:0 100%; min-width:7rem; min-height:3.4rem }
+.them .ahead { display:none } .them button { font-size:1rem; font-weight:500; color:var(--on-soft); min-height:2.4rem; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px }
+.you { align-self:flex-end; background:var(--you); color:#2B2350; font-size:1.2rem; border-radius:1.6rem 1.5rem .35rem 1.7rem; rotate:.7deg; transform-origin:100% 100% }
+.think { background:var(--them); border-radius:1.5rem 1.7rem 1.5rem .35rem; display:flex; gap:.45rem; padding:1.1rem 1.3rem } .think i { width:.75rem; height:.75rem; border-radius:50%; background:var(--mic); animation:hop .9s ease-in-out infinite } .think i:nth-child(2) { background:var(--blob); animation-delay:.14s } .think i:nth-child(3) { background:var(--you); animation-delay:.28s } @keyframes hop { 0%,60%,100% { transform:none } 30% { transform:translateY(-8px) } }
+#bar { position:relative; padding:1.1rem var(--edge) max(1rem,env(safe-area-inset-bottom)); display:grid; justify-items:center; gap:.3rem }
+#bar::before { content:""; position:absolute; z-index:-1; inset:1.9rem -14vw -4rem; background:var(--hill); border:3px solid var(--line); border-radius:47% 53% 0 0/3.400rem 2.200rem 0 0 }
+#status { font-weight:500; font-size:1.08rem; line-height:1.3; text-align:center; text-wrap:balance; max-width:24rem } #status:not(:empty) { background:var(--them); border:3px solid var(--line); border-radius:1.2rem; padding:.3rem 1rem .2rem; margin-bottom:.45rem }
+#mic { display:grid; justify-items:center; gap:.4rem; font-weight:800; font-size:1.1rem } #mic svg { width:5.2rem; height:5.2rem; padding:1.35rem; border-radius:47% 53% 50% 50%/52% 48% 54% 46%; background:var(--mic); border:3px solid var(--line); box-shadow:3px 5px 0 var(--line); fill:none; stroke:#2B2350; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transition:translate .12s,box-shadow .12s,background-color .3s; scale:calc(1 + var(--mic-loud,0)*.2) }
+#mic:active svg { translate:2px 4px; box-shadow:1px 1px 0 var(--line) } #mic:disabled { cursor:default } #mic:disabled svg { opacity:.55 } #mic .i-stop { display:none; fill:currentColor; color:#2B2350 } #mic.on .i-mic, #mic.cut .i-mic { display:none } #mic.on .i-stop, #mic.cut .i-stop { display:block } #mic.on svg { background:#FFD95E; animation:wob 1.3s ease-in-out infinite } @keyframes wob { 0%,100% { rotate:-4deg } 50% { rotate:4deg } }
+form { display:flex; width:min(100%,27rem); gap:.6rem; margin-top:.35rem } #text { flex:1; min-width:0; min-height:3rem; background:var(--them); border:3px solid var(--line); border-radius:1.4rem; padding:.35rem 1rem .25rem; font-size:1.08rem } #text::placeholder { color:var(--on-soft); opacity:1 } #send { min-height:3rem; padding:.2rem 1.1rem 0; font-weight:800; background:var(--you); color:#2B2350; border:3px solid var(--line); border-radius:1.4rem } #send:disabled { opacity:.6 }
+#talk :focus-visible { outline-color:var(--line) }
 #problem { padding:30vh var(--edge); font:400 1.4rem/1.5 var(--book) } #problem .pill { margin-top:1.6rem; font:600 1.0625rem var(--plain) }
 
 @media (min-width:52rem) {
@@ -184,13 +203,13 @@ form { display:flex; width:min(100%,27rem); gap:.8rem; align-items:center } #tex
   .scene { min-height:min(84svh,50rem) } .scene .art { left:34%; bottom:3rem; border-radius:0 0 0 38%/0 0 0 60% } .scene .art svg { height:auto; margin-top:-11% }
   .scene .top, [data-book=crime] .scene .top { color:var(--ink); text-shadow:none } .scene h1 { padding-left:9vw } .about { padding-left:22vw } #home > .people, #homePeople .people, #end .people { padding-left:max(var(--edge),calc(50vw - 34rem)); padding-right:max(var(--edge),calc(50vw - 34rem)) }
   .person { max-width:40rem } .person q { font-size:1.5rem } .turn { padding-left:max(var(--edge),calc(50vw - 34rem)); padding-right:max(var(--edge),calc(50vw - 34rem)) }
-  #talk { grid-template:auto minmax(0,1fr) auto/45% 1fr } #talk .top { grid-column:1/-1 } .stage, #talk.deep .stage { grid-row:2/4; flex-direction:column; align-items:flex-start; justify-content:center }
-  .figure, #talk.deep .figure { order:0; margin:0; width:min(38vw,56svh) } .stage h1, #talk.deep .stage h1 { font-size:clamp(3.4rem,6.4vw,5.6rem); margin:-.75em 0 0 .3em } .stage p, #talk.deep .stage p { display:block; margin-left:2.2rem; max-width:20rem }
-  #log { padding-top:3rem } .them { font-size:1.55rem }
+  #talk { grid-template:auto minmax(0,1fr) auto/44% 1fr } #talk .top { grid-column:1/-1 } .stage, #talk.deep .stage { grid-row:2/4; flex-direction:column; align-items:center; justify-content:center }
+  .figure, #talk.deep .figure { order:0; width:min(36vw,54svh) } .tag { flex:none; margin:-2.6rem 0 0 } .tag h1, #talk.deep .tag h1 { font-size:clamp(2.8rem,4.6vw,4.4rem) } .tag p, #talk.deep .tag p { display:block; max-width:26rem; text-align:center; margin-inline:auto }
+  .them { font-size:1.4rem } #bar::before { left:-80vw; border-radius:62% 38% 0 0/4.6rem 2.6rem 0 0 }
 }
-@media (max-height:40rem) and (max-width:51.99rem) { .figure { width:min(36vw,24svh) } .stage p { display:none } #mic svg { width:3.8rem; height:3.8rem; padding:1rem } }
+@media (max-height:40rem) and (max-width:51.99rem) { .figure { width:min(36vw,22svh) } .tag p { display:none } #mic svg { width:3.8rem; height:3.8rem; padding:.95rem } }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation:none !important; transition:none !important }
-  .stroke path { stroke-dashoffset:0 } [data-in] { opacity:1; translate:none } .rings path, #mic svg { scale:1 !important } .art g { translate:none !important }
+  .stroke path { stroke-dashoffset:0 } [data-in] { opacity:1; translate:none } .blob .wave, #mic svg { scale:1 !important } .figure { translate:none } .art g { translate:none !important }
   .art .coach { transform:translate(176px,520px) }
 }

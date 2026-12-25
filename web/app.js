@@ -4,7 +4,7 @@ const LIMIT = 28; // seconds of recording; Saaras takes up to 30
 const LANGUAGES = { en: "English", hi: "हिन्दी", mr: "मराठी", gu: "ગુજરાતી" };
 
 // What this reader has done, kept in their browser only.
-const saved = { books: {}, language: "en", size: 1.15 };
+const saved = { books: {}, language: "en", size: 1.15, theme: "light" };
 try {
   const { at, finished, places, ...rest } = JSON.parse(localStorage.kirdaar);
   Object.assign(saved, rest);
@@ -37,10 +37,22 @@ function show(id) {
   document.body.dataset.screen = id;
   if (book && id !== "shelf") document.body.dataset.book = book.id; else delete document.body.dataset.book;
   for (const m of document.querySelectorAll("main")) m.hidden = m.id !== id;
-  document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue(id === "talk" ? "--ground" : "--paper").trim();
+  document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue(id === "talk" ? "--sky" : "--paper").trim();
   for (const e of document.querySelectorAll(`#${id} [data-in]:not(.in)`)) arrivals.observe(e);
   slide();
 }
+
+document.addEventListener("click", e => {
+  if (!e.target.closest(".theme")) return;
+  saved.theme = saved.theme === "dark" ? "light" : "dark"; save(); theme();
+});
+function theme() {
+  document.documentElement.dataset.theme = saved.theme;
+  for (const b of document.querySelectorAll(".theme")) b.setAttribute("aria-label", saved.theme === "dark" ? "Light mode" : "Dark mode");
+  const shown = document.body.dataset.screen;
+  if (shown) document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue(shown === "talk" ? "--sky" : "--paper").trim();
+}
+theme();
 
 /* Small movements. Nothing here is needed to use the page. */
 
@@ -264,6 +276,12 @@ function waiting(n, people) {
 
 /* Talking */
 
+// Doodles behind the conversation: which, where (% across and down), how big, and when they start to sway.
+const BITS = {
+  dracula: [["moon", 5, 28, 3.4, 0], ["bat", 82, 37, 3.8, -2], ["star", 37, 36, 2.2, -1], ["garlic", 86, 63, 3, -3], ["bat", 44, 51, 2.4, -4]],
+  crime: [["sun", 4, 29, 4, 0], ["coin", 38, 36, 2.2, -2], ["hat", 82, 38, 3.4, -1], ["soup", 85, 62, 3.3, -3], ["coin", 48, 52, 1.9, -4]],
+};
+
 async function meet(n, who, here) {
   const language = saved.language;
   const t = await post("/api/conversations", { book: book.id, character: who, chapter: n, language });
@@ -272,11 +290,16 @@ async function meet(n, who, here) {
   document.title = `${talk.name}, ${book.title}`;
   $("who").replaceChildren(...talk.name.split(" ").map(w => make("span", { textContent: `${w} ` })));
   $("portrait").innerHTML = ""; draw(portrait(who), $("portrait"));
-  $("talk").classList.remove("deep");
+  $("talk").classList.remove("deep"); $("talk").dataset.who = portrait(who);
+  $("bits").replaceChildren(...(BITS[book.id] || BITS.dracula).map(([name, left, top, size, wait]) => {
+    const i = make("img", { src: `art/bits/${name}.svg`, alt: "" });
+    i.style.cssText = `left:${left}%;top:${top}%;--w:${size}rem;--d:${wait}s`;
+    return i;
+  }));
   $("talkWhere").textContent = `${book.title}, end of ${mid(n)}`;
   $("back").href = link("read", n); $("onward").href = link("read", n + 1);
   $("log").replaceChildren(); $("text").value = "";
-  setBusy(false, "Ask them anything, or tell them something they don't know.");
+  setBusy(false, "Ask me anything! Or tell me something I don't know.");
   show("talk"); scrollTo(0, 0); $("who").focus();
   answer(talk.opening);
 }
@@ -304,7 +327,7 @@ function answer(r) {
   const v = { url: `/api/conversations/${talk.id}`, turn: r.turn, text: r.text, now, ahead, said, fresh: true, sound: [], whole: false };
   again.onclick = () => play(v);
   reveal(v, 0);
-  if (r.turn) said.scrollIntoView({ block: "center" });
+  $("log").scrollTop = $("log").scrollHeight;
   play(v);
 }
 
@@ -348,6 +371,8 @@ function reveal(v, count) {
   if (count < v.text.length) count = v.text.lastIndexOf(" ", count) + 1; // whole words only
   v.shown = count;
   v.now.textContent = v.text.slice(0, count); v.ahead.textContent = v.text.slice(count);
+  const log = $("log"); // follow the words down, unless the reader has scrolled back
+  if (v.said === log.lastChild && log.scrollHeight - log.scrollTop - log.clientHeight < 90) log.scrollTop = log.scrollHeight;
 }
 
 const played = v => v.begun ? Math.max(0, Math.min(sound.currentTime - v.begun, v.queued)) : 0;
@@ -456,14 +481,16 @@ async function say(text) {
   const here = visit;
   hush();
   $("talk").classList.add("deep");
-  line("you", text).scrollIntoView({ block: "center" });
-  setBusy(true, `${talk.name} is thinking…`);
+  line("you", text);
+  const think = make("div", { className: "think", role: "img", ariaLabel: `${talk.name} is thinking` }, make("i"), make("i"), make("i"));
+  $("log").append(think); $("log").scrollTop = $("log").scrollHeight;
+  setBusy(true);
   try {
     const r = await post(`/api/conversations/${talk.id}/say`, { text, heard: talk.heard });
     if (here !== visit) return;
-    talk.heard = undefined;
+    talk.heard = undefined; think.remove();
     setBusy(false); answer(r);
-  } catch (e) { if (here === visit) setBusy(false, e.message); }
+  } catch (e) { think.remove(); if (here === visit) setBusy(false, e.message); }
 }
 
 /* Listening. The reader usually stops talking a moment before tapping the button. So at
@@ -553,7 +580,7 @@ $("mic").onclick = async () => {
   }
   let voiceAt = 0, partAt = 0, loud = 0, quietest = 1, draft = null, drafts = 0;
   const unmeter = loudness(stream, level => {
-    $("mic").style.setProperty("--mic", Math.min(1, level * 9).toFixed(3));
+    $("mic").style.setProperty("--mic-loud", Math.min(1, level * 9).toFixed(3));
     quietest = Math.min(level, quietest * 1.01 + 1e-5);
     loud = level > Math.max(.006, quietest * 2.5) ? loud + 1 : 0; // easily set off on purpose: a miss would lose words
     const now = performance.now();
@@ -566,7 +593,7 @@ $("mic").onclick = async () => {
   });
   mine.ondataavailable = e => { parts.push(e.data); partAt = performance.now(); };
   mine.onstop = () => {
-    clearInterval(clock); unmeter(); $("mic").style.removeProperty("--mic"); stream.getTracks().forEach(t => t.stop());
+    clearInterval(clock); unmeter(); $("mic").style.removeProperty("--mic-loud"); stream.getTracks().forEach(t => t.stop());
     recorder = null; nameMic(); wake();
     if (here === visit) heard(new Blob(parts, { type: mine.mimeType }), draft?.at === voiceAt ? draft?.words : null);
   };

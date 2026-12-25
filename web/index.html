@@ -7,12 +7,13 @@
 <meta name="description" content="Read a chapter, then talk to the people in it, in Hindi, Marathi, Gujarati or English. They only know what you've read.">
 <meta name="theme-color" content="#E3E4D7">
 <link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<script>try { document.documentElement.dataset.theme = JSON.parse(localStorage.kirdaar).theme || "light" } catch { document.documentElement.dataset.theme = "light" }</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="shelf" hidden>
-  <header class="mast"><span class="word">Kirdaar</span><span class="deva" lang="hi">किरदार</span></header>
+  <header class="mast"><span class="word">Kirdaar</span><span class="deva" lang="hi">किरदार</span><button class="theme" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-moon" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/><path class="i-sun" d="M12 7.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19"/></svg></button></header>
   <h1 class="steps"><span>Read a chapter.</span> <span>Then <em class="ringed">talk</em></span> <span>to the people</span> <span>in it.</span></h1>
   <p class="pencil aside">They only know what you've read.</p>
   <div id="books"></div>
@@ -21,7 +22,7 @@
 <main id="home" hidden>
   <header class="scene">
     <div class="art" id="scene"></div>
-    <nav class="top"><a href="#/">All books</a></nav>
+    <nav class="top"><a href="#/">All books</a><button class="theme" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-moon" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/><path class="i-sun" d="M12 7.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19"/></svg></button></nav>
     <h1 id="title"></h1>
   </header>
   <div class="about">
@@ -38,23 +39,24 @@
 <main id="read" hidden>
   <div class="thread" aria-hidden="true"></div>
   <nav class="top"><a id="toBook"></a><span id="readWhere"></span>
-    <span class="sizes"><button id="smaller" aria-label="Smaller text">A</button><button id="bigger" aria-label="Bigger text">A</button></span></nav>
+    <span class="sizes"><button id="smaller" aria-label="Smaller text">A</button><button id="bigger" aria-label="Bigger text">A</button><button class="theme" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-moon" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/><path class="i-sun" d="M12 7.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19"/></svg></button></span></nav>
   <article id="page"></article>
   <section id="end"></section>
   <nav class="turn"><a id="prev">Previous</a><a class="pill" id="next">Next chapter</a></nav>
 </main>
 
 <main id="talk" hidden>
-  <nav class="top"><a id="back">Back to the book</a><a id="onward">Next chapter</a></nav>
+  <div id="bits" aria-hidden="true"></div>
+  <nav class="top"><a id="back">Back to the book</a><span class="right"><a id="onward">Next chapter</a><button class="theme" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-moon" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z"/><path class="i-sun" d="M12 7.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19"/></svg></button></span></nav>
   <header class="stage">
-    <div class="figure"><svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><path d="M150 14 C66 12 18 74 20 152 C22 236 84 288 154 286 C234 284 284 222 280 146 C276 66 216 14 132 18"/><path d="M146 26 C72 28 30 86 32 154 C34 226 90 276 156 274 C226 270 270 214 268 148 C264 78 212 28 140 30"/></svg><div class="who" id="portrait"></div></div>
-    <div><h1 id="who" tabindex="-1"></h1><p id="talkWhere"></p></div>
+    <div class="figure"><svg class="blob" viewBox="0 0 300 300" aria-hidden="true"><path class="wave" d="M150 14C205 8 268 44 282 108C296 172 268 250 206 278C144 304 62 282 30 224C-2 166 14 88 62 46C88 24 118 17 150 14Z"/><path class="fill" d="M154 26C206 24 256 62 268 118C280 176 250 240 196 264C140 286 70 266 42 212C16 160 28 94 74 56C98 36 124 27 154 26Z"/></svg><div class="who" id="portrait"></div></div>
+    <div class="tag"><h1 id="who" tabindex="-1"></h1><p id="talkWhere"></p></div>
   </header>
   <div id="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
   <div id="bar">
-    <p id="status" class="pencil" role="status"></p>
-    <button id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-mic" d="M12 3.2a3 3 0 0 1 3 3v5.4a3 3 0 0 1-6 0V6.200a3 3 0 0 1 3-3ZM5.800 11.200a6.200 6.200 0 0 0 12.400 0M12 17.500V21"/><path class="i-stop" d="M7.500 7.500h9v9h-9Z"/></svg><span id="micName">Tap to speak</span></button>
-    <form id="form"><input id="text" maxlength="600" autocomplete="off" aria-label="Type instead" placeholder="or write to them"><button id="send">Send</button></form>
+    <p id="status" role="status"></p>
+    <button id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-mic" d="M12 3.200a3 3 0 0 1 3 3v5.400a3 3 0 0 1-6 0V6.200a3 3 0 0 1 3-3ZM5.800 11.200a6.200 6.200 0 0 0 12.400 0M12 17.500V21"/><path class="i-stop" d="M8 7.500h8a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.500H8a.5.5 0 0 1-.5-.5V8a.5.5 0 0 1 .5-.5Z"/></svg><span id="micName">Tap to speak</span></button>
+    <form id="form"><input id="text" maxlength="600" autocomplete="off" aria-label="Type instead" placeholder="or type it here"><button id="send">Send</button></form>
   </div>
 </main>
 
