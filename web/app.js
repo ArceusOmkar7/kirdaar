@@ -257,7 +257,10 @@ async function play(v) {
   Object.assign(v, { begun: 0, queued: 0, sources: [], stop: new AbortController(), ended: false });
   speaking = v; nameMic(); v.said.setAttribute("aria-busy", "true");
   const mine = v.stop.signal;
-  if (!sound) return playFile(v, mine);
+  if (!sound) {
+    if (window.AudioContext || window.webkitAudioContext) return heardAll(v, "Tap “Hear again” to hear them."); // opened from a link: no tap yet
+    return playFile(v, mine);
+  }
   v.timer = setInterval(() => {
     if (!v.begun) return;
     if (v.ended && played(v) >= v.queued) return heardAll(v);

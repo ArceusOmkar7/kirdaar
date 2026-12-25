@@ -47,16 +47,35 @@ poverty for *Crime and Punishment*.
 3. **Sarvam 105B** answers in character.
 4. **Prism** checks the reply for spoilers and for knowledge the character
    shouldn't have. A failed reply is regenerated.
-5. **Bulbul** speaks the reply.
+5. **Bulbul** speaks the reply, streamed as one take.
 
 Measured on 25 December, text only: a typical turn takes about 1.3 seconds (105B
 under 1 second, Prism about 0.5), as long as reasoning is off
 (`reasoning_effort: "none"`).
 
-With voice, a Hindi test in a real browser took 4.7 seconds from the end of the
-question to the first spoken word: Saaras 1.7, reply 1.5, first sentence of
-speech 1.1, and the rest overhead. Replies are voiced sentence by sentence, because
-voicing a whole reply first took 3 to 6 seconds.
+With voice, the time from the end of the question to the first spoken word was
+3.1 to 5.1 seconds (nine live runs, English and Hindi). Four changes shorten it:
+
+- **One take.** A reply is voiced by a single streaming request, so it sounds like
+  one person talking, and starts in about 0.45 seconds however long it is.
+- **Early listening.** At each pause the recording so far is transcribed, so the
+  words are often ready when the reader taps.
+- **No round trip.** The server starts the voice before the browser asks for it.
+- **No long waits for Prism.** A check that takes over 1.2 seconds is asked again.
+
+With a stand-in for Sarvam at measured delays this gives 2.4 to 2.7 seconds. It has
+not yet been timed live.
+
+The whole reply is checked before any of it is shown or voiced. 105B writes a full
+reply within 0.2 to 0.8 seconds of its first word, so speaking sentence by sentence
+would save about 0.35 seconds, but bring back the joins between clips and make a
+spoiler in a later sentence impossible to take back.
+
+Speaking over a character stops them. They remember only the words shown by then,
+which is an estimate from the time played, good to a word or two.
+
+Sarvam's WebSockets would allow live transcription, but have not been tried: the
+machine this was built on can't open them.
 
 ## Build order
 
