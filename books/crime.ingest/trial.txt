@@ -1,0 +1,178 @@
+Trial of Prism on Crime and Punishment, 25 December: chapter 1 [1-52], 7 [1-60], 13 [100-160]. See docs/ingest.md.
+Columns: paragraph, P(there) for each person, T whose private knowledge, S who speaks, new scene, first words. This is the original output.
+== ch 1 364 5.4 s spent 6.43
+1 Raskol0.97 Alyona0.03 Lizave0.03 the la0.03 | T nobody:0.45 narrator:0.28 | S nobody:0.95 Raskolnik:0.01 | new 0.60 | On an exceptionally hot evening early in July a young man ca
+2 Raskol0.73 Alyona0.29 Lizave0.06 the la0.54 | T narrator:0.43 Raskolnik:0.29 | S nobody:0.91 other:0.03 | new 0.11 | He had successfully avoided meeting his landlady on the stai
+3 Raskol0.94 Alyona0.09 Lizave0.03 the la0.13 | T Raskolnik:0.57 narrator:0.32 | S nobody:0.85 Alyona Iv:0.05 | new 0.05 | This was not because he was cowardly and abject, quite the c
+4 Raskol0.97 Alyona0.04 Lizave0.04 the la0.03 | T Raskolnik:0.84 narrator:0.06 | S nobody:0.93 Raskolnik:0.03 | new 0.05 | This evening, however, on coming out into the street, he bec
+5 Raskol0.95 Alyona0.03 Lizave0.03 the la0.03 | T Raskolnik:0.92 narrator:0.03 | S nobody:0.79 Raskolnik:0.17 | new 0.06 | “I want to attempt a thing like that and am frightened by th
+6 Raskol0.97 Alyona0.04 Lizave0.05 the la0.04 | T Raskolnik:0.60 nobody:0.19 | S nobody:0.74 Raskolnik:0.17 | new 0.06 | The heat in the street was terrible: and the airlessness, th
+7 Raskol0.97 Alyona0.04 Lizave0.03 the la0.03 | T Raskolnik:0.62 narrator:0.19 | S other:0.74 nobody:0.17 | new 0.06 | He was so badly dressed that even a man accustomed to shabbi
+8 Raskol0.96 Alyona0.04 Lizave0.03 the la0.03 | T Raskolnik:0.85 nobody:0.06 | S Raskolnik:0.87 nobody:0.09 | new 0.04 | “I knew it,” he muttered in confusion, “I thought so! That’s
+9 Raskol0.93 Alyona0.03 Lizave0.04 the la0.03 | T Raskolnik:0.82 narrator:0.10 | S nobody:0.88 Raskolnik:0.06 | new 0.23 | He had not far to go; he knew indeed how many steps it was f
+10 Raskol0.98 Alyona0.05 Lizave0.04 the la0.04 | T nobody:0.41 narrator:0.30 | S nobody:0.91 other:0.03 | new 0.62 | With a sinking heart and a nervous tremor, he went up to a h
+11 Raskol0.97 Alyona0.82 Lizave0.03 the la0.72 | T Raskolnik:0.79 narrator:0.13 | S nobody:0.90 Raskolnik:0.04 | new 0.11 | “If I am so scared now, what would it be if it somehow came 
+12 Raskol0.97 Alyona0.96 Lizave0.06 the la0.97 | T nobody:0.67 Raskolnik:0.18 | S Raskolnik:0.94 nobody:0.02 | new 0.04 | “Raskolnikov, a student, I came here a month ago,” the young
+13 Raskol0.97 Alyona0.98 Lizave0.07 the la0.97 | T the landl:0.37 nobody:0.35 | S Alyona Iv:0.90 other:0.05 | new 0.04 | “I remember, my good sir, I remember quite well your coming 
+14 Raskol0.96 Alyona0.97 Lizave0.03 the la0.96 | T Raskolnik:0.81 narrator:0.08 | S Raskolnik:0.58 nobody:0.37 | new 0.03 | “And here... I am again on the same errand,” Raskolnikov con
+15 Raskol0.97 Alyona0.98 Lizave0.41 the la0.98 | T nobody:0.56 Alyona Iv:0.14 | S Alyona Iv:0.85 other:0.09 | new 0.07 | The old woman paused, as though hesitating; then stepped on 
+16 Raskol0.96 Alyona0.97 Lizave0.23 the la0.97 | T nobody:0.63 Raskolnik:0.15 | S Alyona Iv:0.74 the landl:0.18 | new 0.08 | “Step in, my good sir.”
+17 Raskol0.98 Alyona0.93 Lizave0.06 the la0.85 | T nobody:0.82 narrator:0.10 | S nobody:0.92 Raskolnik:0.03 | new 0.07 | The little room into which the young man walked, with yellow
+18 Raskol0.98 Alyona0.92 Lizave0.07 the la0.66 | T Raskolnik:0.66 nobody:0.22 | S nobody:0.93 Raskolnik:0.02 | new 0.04 | “So the sun will shine like this then too!” flashed as it we
+19 Raskol0.97 Alyona0.66 Lizave0.04 the la0.06 | T Raskolnik:0.91 nobody:0.03 | S nobody:0.93 Raskolnik:0.02 | new 0.03 | “Lizaveta’s work,” thought the young man. There was not a sp
+20 Raskol0.97 Alyona0.87 Lizave0.07 the la0.46 | T Raskolnik:0.87 nobody:0.05 | S nobody:0.94 Raskolnik:0.01 | new 0.03 | “It’s in the houses of spiteful old widows that one finds su
+21 Raskol0.98 Alyona0.98 Lizave0.06 the la0.98 | T nobody:0.83 the landl:0.05 | S Alyona Iv:0.92 other:0.03 | new 0.05 | “What do you want?” the old woman said severely, coming into
+22 Raskol0.98 Alyona0.97 Lizave0.06 the la0.98 | T nobody:0.54 Raskolnik:0.26 | S Raskolnik:0.93 nobody:0.02 | new 0.03 | “I’ve brought something to pawn here,” and he drew out of hi
+23 Raskol0.97 Alyona0.97 Lizave0.04 the la0.97 | T nobody:0.40 narrator:0.29 | S Alyona Iv:0.79 the landl:0.13 | new 0.03 | “But the time is up for your last pledge. The month was up t
+24 Raskol0.98 Alyona0.97 Lizave0.05 the la0.98 | T nobody:0.54 Raskolnik:0.35 | S Raskolnik:0.94 nobody:0.01 | new 0.03 | “I will bring you the interest for another month; wait a lit
+25 Raskol0.97 Alyona0.97 Lizave0.04 the la0.97 | T nobody:0.80 Alyona Iv:0.09 | S Alyona Iv:0.90 the landl:0.03 | new 0.03 | “But that’s for me to do as I please, my good sir, to wait o
+26 Raskol0.97 Alyona0.98 Lizave0.05 the la0.97 | T nobody:0.78 Raskolnik:0.14 | S Raskolnik:0.95 nobody:0.01 | new 0.03 | “How much will you give me for the watch, Alyona Ivanovna?”
+27 Raskol0.97 Alyona0.97 Lizave0.04 the la0.97 | T nobody:0.60 Alyona Iv:0.15 | S Alyona Iv:0.81 the landl:0.14 | new 0.03 | “You come with such trifles, my good sir, it’s scarcely wort
+28 Raskol0.97 Alyona0.97 Lizave0.11 the la0.97 | T nobody:0.47 Raskolnik:0.39 | S Raskolnik:0.94 nobody:0.01 | new 0.03 | “Give me four roubles for it, I shall redeem it, it was my f
+29 Raskol0.96 Alyona0.97 Lizave0.17 the la0.97 | T nobody:0.85 the landl:0.04 | S Alyona Iv:0.77 the landl:0.08 | new 0.03 | “A rouble and a half, and interest in advance, if you like!”
+30 Raskol0.98 Alyona0.97 Lizave0.06 the la0.98 | T nobody:0.84 Raskolnik:0.08 | S Raskolnik:0.91 nobody:0.03 | new 0.03 | “A rouble and a half!” cried the young man.
+31 Raskol0.98 Alyona0.97 Lizave0.03 the la0.97 | T nobody:0.55 Raskolnik:0.18 | S Raskolnik:0.49 Alyona Iv:0.31 | new 0.03 | “Please yourself”—and the old woman handed him back the watc
+32 Raskol0.98 Alyona0.96 Lizave0.07 the la0.97 | T Raskolnik:0.39 nobody:0.37 | S Raskolnik:0.94 nobody:0.02 | new 0.03 | “Hand it over,” he said roughly.
+33 Raskol0.98 Alyona0.95 Lizave0.05 the la0.97 | T Raskolnik:0.55 nobody:0.18 | S nobody:0.92 other:0.03 | new 0.05 | The old woman fumbled in her pocket for her keys, and disapp
+34 Raskol0.97 Alyona0.63 Lizave0.07 the la0.74 | T Raskolnik:0.88 narrator:0.05 | S nobody:0.94 Raskolnik:0.02 | new 0.03 | “It must be the top drawer,” he reflected. “So she carries t
+35 Raskol0.97 Alyona0.98 Lizave0.05 the la0.98 | T nobody:0.83 Alyona Iv:0.05 | S nobody:0.47 Alyona Iv:0.33 | new 0.03 | The old woman came back.
+36 Raskol0.98 Alyona0.98 Lizave0.07 the la0.97 | T nobody:0.67 Alyona Iv:0.09 | S Alyona Iv:0.82 the landl:0.12 | new 0.03 | “Here, sir: as we say ten copecks the rouble a month, so I m
+37 Raskol0.98 Alyona0.97 Lizave0.05 the la0.97 | T nobody:0.78 Raskolnik:0.13 | S Raskolnik:0.93 nobody:0.03 | new 0.03 | “What! only a rouble and fifteen copecks now!”
+38 Raskol0.97 Alyona0.97 Lizave0.05 the la0.98 | T nobody:0.77 Alyona Iv:0.08 | S Alyona Iv:0.77 the landl:0.12 | new 0.03 | “Just so.”
+39 Raskol0.98 Alyona0.97 Lizave0.06 the la0.97 | T nobody:0.47 Raskolnik:0.28 | S nobody:0.93 Raskolnik:0.02 | new 0.03 | The young man did not dispute it and took the money. He look
+40 Raskol0.97 Alyona0.97 Lizave0.11 the la0.97 | T nobody:0.53 Raskolnik:0.28 | S Raskolnik:0.94 nobody:0.02 | new 0.03 | “I may be bringing you something else in a day or two, Alyon
+41 Raskol0.96 Alyona0.97 Lizave0.06 the la0.97 | T nobody:0.79 the landl:0.10 | S Alyona Iv:0.83 other:0.07 | new 0.03 | “Well, we will talk about it then, sir.”
+42 Raskol0.97 Alyona0.97 Lizave0.20 the la0.97 | T nobody:0.63 narrator:0.14 | S Raskolnik:0.95 nobody:0.01 | new 0.03 | “Good-bye—are you always at home alone, your sister is not h
+43 Raskol0.97 Alyona0.97 Lizave0.11 the la0.97 | T nobody:0.77 the landl:0.09 | S Alyona Iv:0.93 other:0.03 | new 0.03 | “What business is she of yours, my good sir?”
+44 Raskol0.97 Alyona0.96 Lizave0.06 the la0.97 | T nobody:0.86 narrator:0.05 | S Raskolnik:0.94 nobody:0.02 | new 0.04 | “Oh, nothing particular, I simply asked. You are too quick..
+45 Raskol0.97 Alyona0.03 Lizave0.04 the la0.02 | T Raskolnik:0.81 narrator:0.12 | S Raskolnik:0.91 nobody:0.05 | new 0.41 | Raskolnikov went out in complete confusion. This confusion b
+46 Raskol0.97 Alyona0.03 Lizave0.03 the la0.04 | T Raskolnik:0.84 nobody:0.08 | S Raskolnik:0.90 nobody:0.06 | new 0.22 | “All that’s nonsense,” he said hopefully, “and there is noth
+47 Raskol0.98 Alyona0.03 Lizave0.04 the la0.03 | T Raskolnik:0.63 narrator:0.27 | S nobody:0.87 Raskolnik:0.07 | new 0.15 | But in spite of this scornful reflection, he was by now look
+48 Raskol0.95 Alyona0.03 Lizave0.04 the la0.03 | T nobody:0.73 narrator:0.19 | S nobody:0.64 other:0.31 | new 0.31 | There were few people at the time in the tavern. Besides the
+49 Raskol0.92 Alyona0.17 Lizave0.05 the la0.03 | T nobody:0.60 narrator:0.23 | S other:0.71 nobody:0.24 | new 0.03 | “His wife a year he fondly loved His wife a—a year he—fondly
+50 Raskol0.91 Alyona0.04 Lizave0.05 the la0.03 | T nobody:0.61 narrator:0.20 | S nobody:0.48 other:0.42 | new 0.04 | Or suddenly waking up again:
+51 Raskol0.68 Alyona0.05 Lizave0.04 the la0.03 | T nobody:0.47 narrator:0.32 | S other:0.67 nobody:0.28 | new 0.03 | “Walking along the crowded row He met the one he used to kno
+52 Raskol0.92 Alyona0.05 Lizave0.05 the la0.03 | T nobody:0.73 narrator:0.19 | S nobody:0.87 other:0.08 | new 0.03 | But no one shared his enjoyment: his silent companion looked
+== ch 7 480 8.7 s spent 6.65
+1 Raskol0.96 Alyona0.96 Lizave0.08 Koch0.03 Porfir0.04 | T narrator:0.35 nobody:0.34 | S nobody:0.87 Alyona Iv:0.05 | new 0.06 | The door was as before opened a tiny crack, and again two sh
+2 Raskol0.98 Alyona0.97 Lizave0.05 Koch0.03 Porfir0.03 | T nobody:0.35 narrator:0.34 | S nobody:0.64 Alyona Iv:0.21 | new 0.06 | Fearing the old woman would be frightened by their being alo
+3 Raskol0.98 Alyona0.97 Lizave0.08 Koch0.03 Porfir0.03 | T nobody:0.34 Raskolnik:0.33 | S Raskolnik:0.95 nobody:0.01 | new 0.06 | “Good evening, Alyona Ivanovna,” he began, trying to speak e
+4 Raskol0.97 Alyona0.97 Lizave0.04 Koch0.04 Porfir0.04 | T nobody:0.52 narrator:0.20 | S Alyona Iv:0.87 nobody:0.05 | new 0.03 | And leaving her, he passed straight into the room uninvited.
+5 Raskol0.96 Alyona0.97 Lizave0.15 Koch0.07 Porfir0.03 | T nobody:0.66 narrator:0.13 | S Alyona Iv:0.91 nobody:0.03 | new 0.04 | “Good heavens! What is it? Who is it? What do you want?”
+6 Raskol0.97 Alyona0.97 Lizave0.13 Koch0.03 Porfir0.03 | T nobody:0.72 narrator:0.13 | S Raskolnik:0.94 nobody:0.01 | new 0.04 | “Why, Alyona Ivanovna, you know me... Raskolnikov... here, I
+7 Raskol0.98 Alyona0.97 Lizave0.07 Koch0.03 Porfir0.03 | T narrator:0.37 Raskolnik:0.31 | S nobody:0.86 Alyona Iv:0.06 | new 0.03 | The old woman glanced for a moment at the pledge, but at onc
+8 Raskol0.97 Alyona0.97 Lizave0.09 Koch0.03 Porfir0.03 | T nobody:0.57 narrator:0.23 | S Raskolnik:0.95 nobody:0.01 | new 0.03 | “Why do you look at me as though you did not know me?” he sa
+9 Raskol0.98 Alyona0.97 Lizave0.10 Koch0.05 Porfir0.03 | T nobody:0.55 narrator:0.24 | S Raskolnik:0.95 nobody:0.02 | new 0.04 | He had not even thought of saying this, but it was suddenly 
+10 Raskol0.97 Alyona0.98 Lizave0.09 Koch0.03 Porfir0.03 | T nobody:0.50 narrator:0.20 | S Alyona Iv:0.94 other:0.01 | new 0.04 | “But why, my good sir, all of a minute.... What is it?” she 
+11 Raskol0.97 Alyona0.97 Lizave0.06 Koch0.03 Porfir0.04 | T nobody:0.51 narrator:0.25 | S Raskolnik:0.93 nobody:0.02 | new 0.03 | “The silver cigarette case; I spoke of it last time, you kno
+12 Raskol0.98 Alyona0.97 Lizave0.10 Koch0.25 Porfir0.03 | T nobody:0.88 narrator:0.04 | S Alyona Iv:0.69 nobody:0.25 | new 0.05 | She held out her hand.
+13 Raskol0.97 Alyona0.97 Lizave0.07 Koch0.14 Porfir0.03 | T narrator:0.34 Raskolnik:0.29 | S Alyona Iv:0.89 other:0.04 | new 0.03 | “But how pale you are, to be sure... and your hands are trem
+14 Raskol0.97 Alyona0.97 Lizave0.07 Koch0.04 Porfir0.03 | T nobody:0.44 narrator:0.25 | S Raskolnik:0.95 nobody:0.01 | new 0.03 | “Fever,” he answered abruptly. “You can’t help getting pale.
+15 Raskol0.97 Alyona0.97 Lizave0.03 Koch0.03 Porfir0.03 | T narrator:0.40 nobody:0.36 | S Raskolnik:0.59 nobody:0.35 | new 0.03 | His strength was failing him again. But his answer sounded l
+16 Raskol0.97 Alyona0.97 Lizave0.13 Koch0.03 Porfir0.03 | T narrator:0.43 Alyona Iv:0.21 | S Alyona Iv:0.93 nobody:0.02 | new 0.04 | “What is it?” she asked once more, scanning Raskolnikov inte
+17 Raskol0.97 Alyona0.96 Lizave0.06 Koch0.03 Porfir0.03 | T nobody:0.30 narrator:0.27 | S Raskolnik:0.91 nobody:0.03 | new 0.04 | “A thing... cigarette case.... Silver.... Look at it.”
+18 Raskol0.96 Alyona0.97 Lizave0.06 Koch0.03 Porfir0.03 | T Raskolnik:0.34 narrator:0.22 | S Alyona Iv:0.90 nobody:0.04 | new 0.03 | “It does not seem somehow like silver.... How he has wrapped
+19 Raskol0.97 Alyona0.97 Lizave0.04 Koch0.03 Porfir0.03 | T Raskolnik:0.65 narrator:0.23 | S Alyona Iv:0.89 nobody:0.06 | new 0.04 | Trying to untie the string and turning to the window, to the
+20 Raskol0.97 Alyona0.97 Lizave0.04 Koch0.03 Porfir0.03 | T nobody:0.42 Alyona Iv:0.31 | S Alyona Iv:0.94 nobody:0.02 | new 0.03 | “But what has he tied it up like this for?” the old woman cr
+21 Raskol0.97 Alyona0.97 Lizave0.10 Koch0.03 Porfir0.03 | T narrator:0.54 Raskolnik:0.24 | S Alyona Iv:0.88 nobody:0.05 | new 0.06 | He had not a minute more to lose. He pulled the axe quite ou
+22 Raskol0.97 Alyona0.89 Lizave0.13 Koch0.03 Porfir0.03 | T narrator:0.54 Raskolnik:0.25 | S Alyona Iv:0.84 nobody:0.08 | new 0.06 | The old woman was as always bareheaded. Her thin, light hair
+23 Raskol0.97 Alyona0.12 Lizave0.61 Koch0.03 Porfir0.03 | T Raskolnik:0.54 narrator:0.27 | S Alyona Iv:0.75 nobody:0.17 | new 0.10 | He laid the axe on the ground near the dead body and felt at
+24 Raskol0.97 Alyona0.03 Lizave0.36 Koch0.03 Porfir0.03 | T Raskolnik:0.72 narrator:0.13 | S nobody:0.89 other:0.03 | new 0.08 | He was in terrible haste, he snatched the keys, and began tr
+25 Raskol0.97 Alyona0.03 Lizave0.41 Koch0.03 Porfir0.03 | T narrator:0.37 Raskolnik:0.32 | S nobody:0.91 other:0.02 | new 0.05 | But no sooner did he touch the clothes than a gold watch sli
+26 Raskol0.94 Alyona0.03 Lizave0.95 Koch0.03 Porfir0.03 | T Raskolnik:0.35 narrator:0.33 | S nobody:0.55 Lizaveta:0.19 | new 0.16 | He suddenly heard steps in the room where the old woman lay.
+27 Raskol0.95 Alyona0.03 Lizave0.97 Koch0.03 Porfir0.03 | T Lizaveta:0.41 narrator:0.38 | S nobody:0.81 other:0.09 | new 0.13 | In the middle of the room stood Lizaveta with a big bundle i
+28 Raskol0.96 Alyona0.03 Lizave0.13 Koch0.03 Porfir0.02 | T Raskolnik:0.52 narrator:0.41 | S nobody:0.61 Raskolnik:0.34 | new 0.06 | Fear gained more and more mastery over him, especially after
+29 Raskol0.96 Alyona0.03 Lizave0.15 Koch0.03 Porfir0.03 | T Raskolnik:0.59 narrator:0.25 | S Raskolnik:0.62 nobody:0.34 | new 0.07 | But a sort of blankness, even dreaminess, had begun by degre
+30 Raskol0.97 Alyona0.02 Lizave0.35 Koch0.03 Porfir0.03 | T Raskolnik:0.65 narrator:0.13 | S Raskolnik:0.58 nobody:0.37 | new 0.07 | He stood and gazed and could not believe his eyes: the door,
+31 Raskol0.97 Alyona0.03 Lizave0.11 Koch0.03 Porfir0.03 | T Raskolnik:0.50 nobody:0.31 | S nobody:0.85 Raskolnik:0.07 | new 0.04 | He dashed to the door and fastened the latch.
+32 Raskol0.96 Alyona0.03 Lizave0.17 Koch0.05 Porfir0.03 | T Raskolnik:0.67 narrator:0.16 | S Raskolnik:0.79 nobody:0.18 | new 0.04 | “But no, the wrong thing again! I must get away, get away...
+33 Raskol0.97 Alyona0.03 Lizave0.18 Koch0.04 Porfir0.03 | T Raskolnik:0.61 nobody:0.19 | S nobody:0.93 Raskolnik:0.02 | new 0.10 | He unfastened the latch, opened the door and began listening
+34 Raskol0.96 Alyona0.03 Lizave0.06 Koch0.05 Porfir0.03 | T nobody:0.39 Raskolnik:0.37 | S nobody:0.50 other:0.44 | new 0.05 | He listened a long time. Somewhere far away, it might be in 
+35 Raskol0.96 Alyona0.03 Lizave0.27 Koch0.11 Porfir0.03 | T Raskolnik:0.65 narrator:0.19 | S nobody:0.90 other:0.04 | new 0.04 | The steps sounded very far off, at the very bottom of the st
+36 Raskol0.97 Alyona0.04 Lizave0.17 Koch0.84 Porfir0.04 | T Raskolnik:0.69 narrator:0.14 | S nobody:0.87 other:0.04 | new 0.07 | At last when the unknown was mounting to the fourth floor, h
+37 Raskol0.97 Alyona0.03 Lizave0.22 Koch0.95 Porfir0.03 | T Raskolnik:0.89 narrator:0.03 | S nobody:0.65 other:0.15 | new 0.04 | The visitor panted several times. “He must be a big, fat man
+38 Raskol0.97 Alyona0.03 Lizave0.43 Koch0.46 Porfir0.04 | T Raskolnik:0.61 narrator:0.20 | S Koch:0.46 nobody:0.29 | new 0.04 | As soon as the tin bell tinkled, Raskolnikov seemed to be aw
+39 Raskol0.97 Alyona0.03 Lizave0.07 Koch0.95 Porfir0.03 | T nobody:0.74 narrator:0.13 | S Koch:0.82 other:0.13 | new 0.04 | “What’s up? Are they asleep or murdered? D-damn them!” he ba
+40 Raskol0.96 Alyona0.03 Lizave0.08 Koch0.97 Porfir0.03 | T narrator:0.49 nobody:0.39 | S Koch:0.87 other:0.06 | new 0.03 | And again, enraged, he tugged with all his might a dozen tim
+41 Raskol0.96 Alyona0.03 Lizave0.22 Koch0.40 Porfir0.04 | T nobody:0.59 Raskolnik:0.20 | S nobody:0.89 other:0.06 | new 0.05 | At this moment light hurried steps were heard not far off, o
+42 Raskol0.96 Alyona0.03 Lizave0.08 Koch0.97 Porfir0.06 | T nobody:0.83 narrator:0.06 | S other:0.90 nobody:0.03 | new 0.05 | “You don’t say there’s no one at home,” the new-comer cried 
+43 Raskol0.95 Alyona0.03 Lizave0.06 Koch0.93 Porfir0.03 | T Raskolnik:0.90 narrator:0.03 | S nobody:0.94 Raskolnik:0.01 | new 0.04 | “From his voice he must be quite young,” thought Raskolnikov
+44 Raskol0.97 Alyona0.03 Lizave0.10 Koch0.98 Porfir0.08 | T nobody:0.78 Koch:0.10 | S Koch:0.94 other:0.02 | new 0.05 | “Who the devil can tell? I’ve almost broken the lock,” answe
+45 Raskol0.96 Alyona0.03 Lizave0.08 Koch0.96 Porfir0.17 | T nobody:0.81 Koch:0.06 | S other:0.82 Koch:0.10 | new 0.04 | “Why! The day before yesterday I beat you three times runnin
+46 Raskol0.96 Alyona0.03 Lizave0.13 Koch0.96 Porfir0.04 | T nobody:0.87 Koch:0.04 | S Koch:0.63 other:0.27 | new 0.03 | “Oh!”
+47 Raskol0.96 Alyona0.03 Lizave0.27 Koch0.98 Porfir0.05 | T nobody:0.42 narrator:0.24 | S Koch:0.91 other:0.03 | new 0.06 | “So they are not at home? That’s queer. It’s awfully stupid 
+48 Raskol0.96 Alyona0.03 Lizave0.15 Koch0.97 Porfir0.05 | T nobody:0.72 Raskolnik:0.16 | S Koch:0.54 other:0.28 | new 0.04 | “Yes; and I have business with her, too.”
+49 Raskol0.96 Alyona0.03 Lizave0.12 Koch0.97 Porfir0.08 | T nobody:0.77 narrator:0.09 | S other:0.53 Koch:0.28 | new 0.04 | “Well, what can we do? Go back, I suppose. Aie—aie! And I wa
+50 Raskol0.96 Alyona0.03 Lizave0.12 Koch0.97 Porfir0.03 | T Koch:0.42 nobody:0.39 | S Koch:0.91 other:0.04 | new 0.04 | “We must give it up, of course, but what did she fix this ti
+51 Raskol0.96 Alyona0.02 Lizave0.07 Koch0.97 Porfir0.04 | T nobody:0.78 narrator:0.07 | S other:0.63 Koch:0.20 | new 0.04 | “Hadn’t we better ask the porter?”
+52 Raskol0.95 Alyona0.03 Lizave0.15 Koch0.97 Porfir0.03 | T nobody:0.84 Koch:0.08 | S Koch:0.49 other:0.36 | new 0.03 | “What?”
+53 Raskol0.97 Alyona0.03 Lizave0.16 Koch0.96 Porfir0.04 | T nobody:0.80 narrator:0.08 | S other:0.49 nobody:0.31 | new 0.03 | “Where she’s gone and when she’ll be back.”
+54 Raskol0.95 Alyona0.03 Lizave0.08 Koch0.97 Porfir0.04 | T nobody:0.57 Koch:0.24 | S Koch:0.85 nobody:0.06 | new 0.03 | “Hm.... Damn it all!... We might ask.... But you know she ne
+55 Raskol0.97 Alyona0.03 Lizave0.06 Koch0.97 Porfir0.03 | T nobody:0.58 Koch:0.31 | S Koch:0.45 other:0.26 | new 0.03 | And he once more tugged at the door-handle.
+56 Raskol0.97 Alyona0.03 Lizave0.07 Koch0.97 Porfir0.05 | T nobody:0.76 Koch:0.08 | S Koch:0.84 other:0.10 | new 0.05 | “Damn it all. There’s nothing to be done, we must go!”
+57 Raskol0.97 Alyona0.03 Lizave0.08 Koch0.97 Porfir0.11 | T nobody:0.80 narrator:0.09 | S other:0.82 Koch:0.08 | new 0.03 | “Stay!” cried the young man suddenly. “Do you see how the do
+58 Raskol0.97 Alyona0.03 Lizave0.05 Koch0.97 Porfir0.05 | T nobody:0.89 narrator:0.03 | S other:0.59 Koch:0.22 | new 0.03 | “Well?”
+59 Raskol0.96 Alyona0.03 Lizave0.05 Koch0.97 Porfir0.04 | T nobody:0.81 Raskolnik:0.07 | S other:0.53 Koch:0.29 | new 0.03 | “That shows it’s not locked, but fastened with the hook! Do 
+60 Raskol0.97 Alyona0.03 Lizave0.05 Koch0.97 Porfir0.07 | T nobody:0.89 Raskolnik:0.03 | S Koch:0.58 other:0.27 | new 0.03 | “Well?”
+== ch 13 488 7.6 s spent 6.89
+100 Raskol0.93 Zameto0.96 Razumi0.11 Porfir0.47 Nastas0.03 | T nobody:0.61 Zametov:0.12 | S Zametov:0.59 other:0.25 | new 0.04 | “Well, they will catch him.”
+101 Raskol0.96 Zameto0.96 Razumi0.21 Porfir0.08 Nastas0.03 | T nobody:0.51 Raskolnik:0.32 | S Raskolnik:0.94 nobody:0.01 | new 0.03 | “Who? You? Do you suppose you could catch him? You’ve a toug
+102 Raskol0.97 Zameto0.97 Razumi0.55 Porfir0.05 Nastas0.03 | T nobody:0.36 Zametov:0.34 | S Zametov:0.94 other:0.02 | new 0.03 | “The fact is they always do that, though,” answered Zametov.
+103 Raskol0.97 Zameto0.97 Razumi0.06 Porfir0.08 Nastas0.03 | T nobody:0.57 Raskolnik:0.31 | S nobody:0.91 Raskolnik:0.03 | new 0.03 | Raskolnikov frowned and looked steadily at Zametov.
+104 Raskol0.97 Zameto0.97 Razumi0.61 Porfir0.10 Nastas0.03 | T nobody:0.63 Raskolnik:0.21 | S Raskolnik:0.94 nobody:0.01 | new 0.03 | “You seem to enjoy the subject and would like to know how I 
+105 Raskol0.97 Zameto0.97 Razumi0.11 Porfir0.34 Nastas0.03 | T nobody:0.64 Zametov:0.19 | S Zametov:0.93 other:0.03 | new 0.03 | “I should like to,” Zametov answered firmly and seriously. S
+106 Raskol0.97 Zameto0.97 Razumi0.10 Porfir0.43 Nastas0.03 | T nobody:0.66 Raskolnik:0.14 | S Raskolnik:0.94 nobody:0.01 | new 0.03 | “Very much?”
+107 Raskol0.95 Zameto0.97 Razumi0.65 Porfir0.07 Nastas0.03 | T nobody:0.66 Zametov:0.12 | S Zametov:0.94 other:0.02 | new 0.03 | “Very much!”
+108 Raskol0.94 Zameto0.97 Razumi0.26 Porfir0.67 Nastas0.03 | T Raskolnik:0.79 narrator:0.14 | S Raskolnik:0.92 nobody:0.04 | new 0.06 | “All right then. This is how I should behave,” Raskolnikov b
+109 Raskol0.97 Zameto0.97 Razumi0.81 Porfir0.82 Nastas0.03 | T narrator:0.45 Raskolnik:0.29 | S Zametov:0.48 Raskolnik:0.43 | new 0.03 | “You are a madman,” said Zametov, and for some reason he too
+110 Raskol0.95 Zameto0.96 Razumi0.04 Porfir0.10 Nastas0.03 | T nobody:0.42 Raskolnik:0.39 | S Raskolnik:0.95 nobody:0.02 | new 0.04 | “And what if it was I who murdered the old woman and Lizavet
+111 Raskol0.97 Zameto0.97 Razumi0.06 Porfir0.37 Nastas0.03 | T Zametov:0.49 nobody:0.37 | S Zametov:0.67 nobody:0.21 | new 0.03 | Zametov looked wildly at him and turned white as the tablecl
+112 Raskol0.97 Zameto0.96 Razumi0.04 Porfir0.13 Nastas0.03 | T Zametov:0.43 nobody:0.33 | S Zametov:0.89 other:0.07 | new 0.04 | “But is it possible?” he brought out faintly. Raskolnikov lo
+113 Raskol0.97 Zameto0.97 Razumi0.06 Porfir0.09 Nastas0.03 | T nobody:0.56 Zametov:0.23 | S Raskolnik:0.93 nobody:0.02 | new 0.05 | “Own up that you believed it, yes, you did?”
+114 Raskol0.97 Zameto0.97 Razumi0.04 Porfir0.08 Nastas0.03 | T nobody:0.61 Zametov:0.26 | S Zametov:0.94 other:0.02 | new 0.04 | “Not a bit of it, I believe it less than ever now,” Zametov 
+115 Raskol0.97 Zameto0.97 Razumi0.05 Porfir0.10 Nastas0.03 | T nobody:0.43 Raskolnik:0.26 | S Raskolnik:0.92 nobody:0.02 | new 0.06 | “I’ve caught my cock-sparrow! So you did believe it before, 
+116 Raskol0.97 Zameto0.97 Razumi0.04 Porfir0.05 Nastas0.04 | T nobody:0.58 Zametov:0.20 | S Zametov:0.95 other:0.02 | new 0.04 | “Not at all,” cried Zametov, obviously embarrassed. “Have yo
+117 Raskol0.96 Zameto0.95 Razumi0.05 Porfir0.23 Nastas0.03 | T Zametov:0.32 nobody:0.22 | S Raskolnik:0.94 other:0.02 | new 0.15 | “You don’t believe it then? What were you talking about behi
+118 Raskol0.95 Zameto0.91 Razumi0.04 Porfir0.07 Nastas0.03 | T nobody:0.59 Raskolnik:0.21 | S other:0.90 Raskolnik:0.03 | new 0.05 | “Thirty copecks,” the latter replied, running up.
+119 Raskol0.97 Zameto0.96 Razumi0.05 Porfir0.26 Nastas0.03 | T nobody:0.54 narrator:0.20 | S Raskolnik:0.91 other:0.03 | new 0.06 | “And here is twenty copecks for vodka. See what a lot of mon
+120 Raskol0.96 Zameto0.64 Razumi0.11 Porfir0.04 Nastas0.03 | T Raskolnik:0.60 narrator:0.22 | S nobody:0.87 Raskolnik:0.04 | new 0.12 | He went out, trembling all over from a sort of wild hysteric
+121 Raskol0.07 Zameto0.94 Razumi0.05 Porfir0.45 Nastas0.03 | T Zametov:0.84 narrator:0.07 | S nobody:0.75 Zametov:0.19 | new 0.08 | Zametov, left alone, sat for a long time in the same place, 
+122 Raskol0.60 Zameto0.74 Razumi0.14 Porfir0.08 Nastas0.06 | T Zametov:0.91 Porfiry:0.02 | S nobody:0.87 Zametov:0.07 | new 0.05 | “Ilya Petrovitch is a blockhead,” he decided.
+123 Raskol0.97 Zameto0.07 Razumi0.97 Porfir0.04 Nastas0.11 | T nobody:0.66 narrator:0.14 | S nobody:0.45 Razumihin:0.39 | new 0.96 | Raskolnikov had hardly opened the door of the restaurant whe
+124 Raskol0.97 Zameto0.11 Razumi0.97 Porfir0.04 Nastas0.75 | T Razumihin:0.51 nobody:0.34 | S Razumihin:0.94 other:0.03 | new 0.15 | “So here you are!” he shouted at the top of his voice—“you r
+125 Raskol0.98 Zameto0.06 Razumi0.97 Porfir0.04 Nastas0.19 | T nobody:0.71 Raskolnik:0.18 | S Raskolnik:0.95 nobody:0.01 | new 0.11 | “It means that I’m sick to death of you all and I want to be
+126 Raskol0.97 Zameto0.05 Razumi0.97 Porfir0.05 Nastas0.19 | T nobody:0.66 narrator:0.13 | S Razumihin:0.94 other:0.03 | new 0.09 | “Alone? When you are not able to walk, when your face is as 
+127 Raskol0.97 Zameto0.03 Razumi0.97 Porfir0.03 Nastas0.05 | T nobody:0.82 Raskolnik:0.07 | S Raskolnik:0.95 nobody:0.01 | new 0.18 | “Let me go!” said Raskolnikov and tried to pass him. This wa
+128 Raskol0.96 Zameto0.04 Razumi0.97 Porfir0.04 Nastas0.12 | T nobody:0.72 narrator:0.11 | S Razumihin:0.93 other:0.02 | new 0.06 | “Let you go? You dare tell me to let you go? Do you know wha
+129 Raskol0.97 Zameto0.04 Razumi0.97 Porfir0.04 Nastas0.06 | T nobody:0.62 Raskolnik:0.24 | S Raskolnik:0.94 nobody:0.01 | new 0.19 | “Listen, Razumihin,” Raskolnikov began quietly, apparently c
+130 Raskol0.97 Zameto0.04 Razumi0.95 Porfir0.03 Nastas0.05 | T Raskolnik:0.43 narrator:0.37 | S Raskolnik:0.70 nobody:0.14 | new 0.03 | He began calmly, gloating beforehand over the venomous phras
+131 Raskol0.85 Zameto0.04 Razumi0.97 Porfir0.03 Nastas0.03 | T nobody:0.62 Razumihin:0.26 | S nobody:0.76 Razumihin:0.15 | new 0.06 | Razumihin stood a moment, thought and let his hand drop.
+132 Raskol0.94 Zameto0.07 Razumi0.97 Porfir0.04 Nastas0.16 | T nobody:0.79 Razumihin:0.10 | S Razumihin:0.93 other:0.03 | new 0.07 | “Well, go to hell then,” he said gently and thoughtfully. “S
+133 Raskol0.97 Zameto0.34 Razumi0.97 Porfir0.03 Nastas0.09 | T nobody:0.74 Raskolnik:0.19 | S Raskolnik:0.94 nobody:0.02 | new 0.04 | “No.”
+134 Raskol0.96 Zameto0.26 Razumi0.97 Porfir0.03 Nastas0.06 | T nobody:0.80 Razumihin:0.07 | S Razumihin:0.94 other:0.02 | new 0.05 | “R-rubbish!” Razumihin shouted, out of patience. “How do you
+135 Raskol0.97 Zameto0.04 Razumi0.96 Porfir0.04 Nastas0.07 | T nobody:0.70 Raskolnik:0.17 | S Raskolnik:0.93 nobody:0.02 | new 0.05 | “Why, Mr. Razumihin, I do believe you’d let anybody beat you
+136 Raskol0.81 Zameto0.13 Razumi0.96 Porfir0.04 Nastas0.09 | T nobody:0.70 Razumihin:0.17 | S Razumihin:0.93 Raskolnik:0.02 | new 0.04 | “Beat? Whom? Me? I’d twist his nose off at the mere idea! Po
+137 Raskol0.97 Zameto0.12 Razumi0.97 Porfir0.04 Nastas0.04 | T nobody:0.63 Raskolnik:0.18 | S Raskolnik:0.94 nobody:0.02 | new 0.05 | “I shall not come, Razumihin.” Raskolnikov turned and walked
+138 Raskol0.80 Zameto0.73 Razumi0.96 Porfir0.04 Nastas0.19 | T nobody:0.79 Razumihin:0.08 | S Razumihin:0.95 other:0.01 | new 0.04 | “I bet you will,” Razumihin shouted after him. “I refuse to 
+139 Raskol0.94 Zameto0.81 Razumi0.87 Porfir0.05 Nastas0.06 | T nobody:0.73 Raskolnik:0.12 | S Raskolnik:0.92 nobody:0.03 | new 0.04 | “Yes.”
+140 Raskol0.91 Zameto0.84 Razumi0.91 Porfir0.06 Nastas0.17 | T nobody:0.74 Razumihin:0.07 | S Razumihin:0.88 Zametov:0.04 | new 0.04 | “Did you see him?”
+141 Raskol0.92 Zameto0.81 Razumi0.93 Porfir0.05 Nastas0.08 | T nobody:0.64 Raskolnik:0.18 | S Raskolnik:0.91 Razumihin:0.03 | new 0.03 | “Yes.”
+142 Raskol0.88 Zameto0.85 Razumi0.93 Porfir0.05 Nastas0.17 | T nobody:0.72 Razumihin:0.12 | S Razumihin:0.92 other:0.03 | new 0.06 | “Talked to him?”
+143 Raskol0.95 Zameto0.84 Razumi0.95 Porfir0.04 Nastas0.11 | T nobody:0.79 narrator:0.07 | S Raskolnik:0.87 Razumihin:0.05 | new 0.03 | “Yes.”
+144 Raskol0.91 Zameto0.88 Razumi0.93 Porfir0.08 Nastas0.05 | T nobody:0.68 narrator:0.10 | S Razumihin:0.88 Zametov:0.04 | new 0.07 | “What about? Confound you, don’t tell me then. Potchinkov’s 
+145 Raskol0.96 Zameto0.03 Razumi0.93 Porfir0.03 Nastas0.03 | T Razumihin:0.41 nobody:0.37 | S nobody:0.83 Razumihin:0.11 | new 0.90 | Raskolnikov walked on and turned the corner into Sadovy Stre
+146 Raskol0.07 Zameto0.13 Razumi0.71 Porfir0.04 Nastas0.04 | T Razumihin:0.74 nobody:0.15 | S Razumihin:0.92 nobody:0.03 | new 0.17 | “Confound it,” he went on almost aloud. “He talked sensibly 
+147 Raskol0.98 Zameto0.05 Razumi0.04 Porfir0.04 Nastas0.44 | T nobody:0.47 Raskolnik:0.30 | S nobody:0.63 other:0.27 | new 0.81 | Raskolnikov walked straight to X—— Bridge, stood in the midd
+148 Raskol0.97 Zameto0.05 Razumi0.07 Porfir0.04 Nastas0.11 | T nobody:0.90 narrator:0.04 | S other:0.80 nobody:0.13 | new 0.06 | “A woman drowning! A woman drowning!” shouted dozens of voic
+149 Raskol0.97 Zameto0.06 Razumi0.09 Porfir0.04 Nastas0.26 | T nobody:0.79 narrator:0.11 | S other:0.87 nobody:0.05 | new 0.03 | “Mercy on us! it’s our Afrosinya!” a woman cried tearfully c
+150 Raskol0.96 Zameto0.05 Razumi0.07 Porfir0.05 Nastas0.86 | T nobody:0.85 narrator:0.08 | S other:0.69 nobody:0.25 | new 0.03 | “A boat, a boat!” was shouted in the crowd. But there was no
+151 Raskol0.96 Zameto0.05 Razumi0.07 Porfir0.04 Nastas0.93 | T nobody:0.86 Nastasya:0.05 | S other:0.85 nobody:0.07 | new 0.05 | “She’s drunk herself out of her senses,” the same woman’s vo
+152 Raskol0.97 Zameto0.03 Razumi0.05 Porfir0.03 Nastas0.76 | T Raskolnik:0.83 narrator:0.08 | S Raskolnik:0.76 nobody:0.20 | new 0.10 | The crowd broke up. The police still remained round the woma
+153 Raskol0.97 Zameto0.04 Razumi0.04 Porfir0.03 Nastas0.05 | T Raskolnik:0.69 narrator:0.23 | S Raskolnik:0.93 nobody:0.02 | new 0.67 | “Very well then!” he said resolutely; he moved from the brid
+154 Raskol0.96 Zameto0.04 Razumi0.04 Porfir0.03 Nastas0.03 | T Raskolnik:0.91 narrator:0.03 | S nobody:0.91 Raskolnik:0.03 | new 0.08 | “Well, it’s a way out of it,” he thought, walking slowly and
+155 Raskol0.98 Zameto0.03 Razumi0.03 Porfir0.03 Nastas0.03 | T Raskolnik:0.51 narrator:0.34 | S nobody:0.90 Raskolnik:0.03 | new 0.88 | To reach the police office he had to go straight forward and
+156 Raskol0.97 Zameto0.09 Razumi0.03 Porfir0.03 Nastas0.09 | T nobody:0.80 narrator:0.08 | S other:0.86 nobody:0.08 | new 0.04 | “She comes to me in the morning,” said the elder to the youn
+157 Raskol0.97 Zameto0.03 Razumi0.05 Porfir0.04 Nastas0.09 | T nobody:0.76 narrator:0.16 | S other:0.92 nobody:0.04 | new 0.03 | “And what is a fashion book?” the younger one asked. He obvi
+158 Raskol0.97 Zameto0.03 Razumi0.04 Porfir0.04 Nastas0.04 | T nobody:0.81 narrator:0.09 | S other:0.91 nobody:0.04 | new 0.03 | “A fashion book is a lot of pictures, coloured, and they com
+159 Raskol0.97 Zameto0.04 Razumi0.04 Porfir0.03 Nastas0.04 | T nobody:0.83 narrator:0.06 | S other:0.92 nobody:0.03 | new 0.03 | “There’s nothing you can’t find in Petersburg,” the younger 
+160 Raskol0.98 Zameto0.06 Razumi0.04 Porfir0.04 Nastas0.04 | T nobody:0.87 narrator:0.05 | S other:0.91 nobody:0.04 | new 0.03 | “Except them, there’s everything to be found, my boy,” the e
