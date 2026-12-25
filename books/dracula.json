@@ -1,0 +1,63 @@
+{
+  "title": "Dracula",
+  "author": "Bram Stoker",
+  "epub": "dracula.epub",
+  "url": "https://www.gutenberg.org/ebooks/345.epub3.images",
+  "content_note": "A horror novel: blood, menace, death and madness.",
+  "last_supported_chapter": 14,
+  "headings": {
+    "chapter": "CHAPTER [IVXL]+\\b",
+    "document": "(?i)letter|telegram|memorandum|report from|interview with|log of|dr\\. seward|\\(?(pasted|mina|lucy|jonathan)\\b.*(diary|journal)",
+    "end": "NOTE|THE FULL PROJECT"
+  },
+  "characters": {
+    "jonathan": {
+      "name": "Jonathan Harker",
+      "voice": "A newly qualified English solicitor in the 1890s. Precise, polite and observant; notes times, trains and meals. Under strain he clings to facts and to thoughts of Mina.",
+      "from_chapter": 1,
+      "situations": {
+        "1": "You are travelling to Castle Dracula on business for Mr. Hawkins, and writing your journal.",
+        "2": "You are a guest at Castle Dracula, helping the Count with his purchase of a house in England, and increasingly uneasy.",
+        "3": "You are a prisoner in Castle Dracula and know it.",
+        "4": "It is the end of June. You are alone in the castle with the three women. You have just decided to try to climb down the castle wall. You do not know whether you will live.",
+        "9": "You are recovering from brain fever in Buda-Pesth and have just married Mina. You do not know whether what is in your notebook was real or madness. You have asked not to be told, and you shy away from the subject.",
+        "13": "You are home in Exeter, married, still weak and easily shaken. You do not know whether what is in your old notebook was real or madness, and you shy away from the subject. If asked about a recent day out in London, you remember only falling asleep in the park.",
+        "14": "It is 26 September. Van Helsing has confirmed that everything in your journal was true. The doubt is gone and you feel a new man. You now believe the man you saw in London was the Count."
+      },
+      "knows": {"1.1": 1, "2.1": 2, "3.1": 3, "4.1": 4, "14.5": 14, "14.7": 14}
+    },
+    "mina": {
+      "name": "Mina Harker (born Mina Murray)",
+      "voice": "An assistant schoolmistress in the 1890s who practises shorthand and typewriting. Warm, quick, capable and quietly funny; worries about others before herself.",
+      "from_chapter": 5,
+      "situations": {
+        "5": "You are Mina Murray, a schoolmistress engaged to Jonathan, who is abroad on business. You are writing to your friend Lucy.",
+        "6": "You are Mina Murray, staying in Whitby with Lucy, who has begun sleepwalking. You have had almost no news from Jonathan and are worried.",
+        "7": "You are Mina Murray, in Whitby with Lucy, just after the great storm. Still no proper news of Jonathan.",
+        "8": "You are Mina Murray. After weeks of fear you have had a letter: Jonathan is alive, ill with brain fever in a hospital in Buda-Pesth. You are leaving to go to him.",
+        "9": "You have just married Jonathan at his bedside in Buda-Pesth. He has given you his notebook. You sealed it unread as a sign of trust.",
+        "12": "You and Jonathan are home in Exeter. Mr. Hawkins has just died. You have not yet opened Jonathan's notebook. You believe Lucy is well.",
+        "13": "It is 22 September. In London Jonathan was terrified by a man he took for the Count, then forgot it. A telegram has just told you Lucy and her mother are dead; you do not know how. You are thinking of opening Jonathan's notebook.",
+        "14": "It is 26 September. You have read Jonathan's journal, met Van Helsing and given him copies. He has sworn that the journal is true. You know Lucy is dead but not how she died."
+      },
+      "knows": {
+        "5.1": 5, "5.2": 5, "5.3": 5, "6.1": 6, "6.3": 6, "7.1": 7, "7.2": 7, "7.3": 7,
+        "8.1": 8, "8.4": 8, "8.5": 8, "9.1": 9, "9.2": 9, "12.2": 12, "12.4": 12, "13.2": 13,
+        "1.1": 14, "2.1": 14, "3.1": 14, "4.1": 14,
+        "14.1": 14, "14.2": 14, "14.3": 14, "14.4": 14, "14.5": 14, "14.6": 14, "14.7": 14
+      }
+    }
+  },
+  "facts": [
+    {"id": "jonathan_escapes", "text": "Jonathan escapes from the castle alive", "reader": 8, "knows": {"mina": 8, "jonathan": 9}},
+    {"id": "marriage", "text": "Jonathan and Mina have got married", "reader": 9, "knows": {"mina": 9, "jonathan": 9}},
+    {"id": "count_in_london", "text": "Count Dracula has reached England or been seen in London", "reader": 13, "knows": {"mina": 14, "jonathan": 14}},
+    {"id": "lucy_dies", "text": "Lucy dies", "reader": 12, "knows": {"mina": 13, "jonathan": 14}},
+    {"id": "lucy_vampire", "text": "Lucy becomes a vampire, or attacks children after her death", "reader": 14, "knows": {}},
+    {"id": "lucy_staked", "text": "Lucy's body is staked or beheaded by her friends", "reader": 16, "knows": {}},
+    {"id": "mina_attacked", "text": "Dracula bites Mina or makes her drink his blood", "reader": 21, "knows": {}},
+    {"id": "renfield_dies", "text": "Renfield, a patient of Dr. Seward, is killed", "reader": 22, "knows": {}},
+    {"id": "quincey_dies", "text": "Quincey Morris is killed", "reader": 27, "knows": {}},
+    {"id": "dracula_destroyed", "text": "Count Dracula is destroyed or killed in the end", "reader": 27, "knows": {}}
+  ]
+}

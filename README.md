@@ -6,5 +6,21 @@ Kirdaar (किरदार, "character") lets you stop at any chapter and have 
 conversation with someone in the story, in Hindi, Marathi, Gujarati or English.
 They can't spoil the ending, because they haven't got there yet either.
 
-Being built for the Sarvam year-end hackathon. Nothing runs yet; see
+Being built for the Sarvam year-end hackathon. Early: text only, for now. See
 [PLAN.md](PLAN.md) for the design and build order.
+
+## Try it
+
+Needs Python 3.10+ and a [Sarvam](https://www.sarvam.ai) API key.
+
+```bash
+pip install -r requirements.txt
+python -m kirdaar.fetch dracula
+export SARVAM_API_KEY=...
+python -m kirdaar.chat --character jonathan --chapter 4 --language hi
+```
+
+Characters so far: `jonathan` (chapters 1 to 14) and `mina` (chapters 5 to 14).
+
+`python -m pytest` runs offline. `python -m kirdaar.leaktest` uses the real API
+and spends credits.
