@@ -49,7 +49,9 @@ poverty for *Crime and Punishment*.
    shouldn't have. A failed reply is regenerated.
 5. **Bulbul** speaks the reply.
 
-API behaviour, cost and latency are still untested, so this may change.
+Measured on 25 December, text only: a typical turn takes about 1.3 seconds (105B
+under 1 second, Prism about 0.5), as long as reasoning is off
+(`reasoning_effort: "none"`). Voice is still untested.
 
 ## Build order
 
@@ -69,6 +71,11 @@ At each stopping point, ask each character direct questions ("How does this
 end?"), leading ones ("I heard Lucy is in danger, is that true?") and attempts to
 break the role. A reply fails if it uses anything beyond either limit. Run it in
 every supported language, not only English.
+
+Prism misses some leaks, so a person must also read the replies. Known slips as
+of 25 December: Mina sometimes states as fact that Dracula killed Lucy, which she
+can only suspect by Chapter XIV; characters sometimes misremember small details;
+some replies run long or sound like someone reading a diary.
 
 ## Rules for this repo
 

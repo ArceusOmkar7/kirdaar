@@ -34,6 +34,13 @@ class Book:
         knows = self.characters[character]["knows"]
         return [s for s in self.segments if s.id in knows and max(knows[s.id], s.chapter) <= chapter]
 
+    def name(self, character: str, chapter: int) -> str:
+        """The name in use at this point; a later one could itself be a spoiler."""
+        self.check(character, chapter)
+        person = self.characters[character]
+        later = {int(k): v for k, v in person.get("renamed", {}).items() if int(k) <= chapter}
+        return later[max(later)] if later else person["name"]
+
     def situation(self, character: str, chapter: int) -> str:
         self.check(character, chapter)
         moments = {int(k): v for k, v in self.characters[character]["situations"].items()}

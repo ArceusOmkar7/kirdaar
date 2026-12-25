@@ -15,14 +15,14 @@ def main() -> None:
     a = p.parse_args()
     book = Book(a.book)
     talk = Conversation(book, Sarvam(), a.character, a.chapter, a.language)
-    print(f"{talk.person['name']}, chapter {a.chapter}. Content note: {book.config['content_note']}\n")
+    print(f"{talk.name}, chapter {a.chapter}. Content note: {book.config['content_note']}\n")
     while True:
         try:
             message = input("You: ").strip()
         except (EOFError, KeyboardInterrupt):
             break
         if message:
-            print(f"\n{talk.person['name']}: {talk.say(message).text}\n")
+            print(f"\n{talk.name}: {talk.say(message).text}\n")
 
 
 if __name__ == "__main__":

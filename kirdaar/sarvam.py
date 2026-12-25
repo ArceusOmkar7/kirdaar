@@ -1,5 +1,6 @@
 """Small client for the two Sarvam endpoints used so far."""
 import os
+import random
 import time
 
 import httpx
@@ -17,17 +18,19 @@ class Sarvam:
                                  timeout=90, transport=transport)
 
     def _post(self, path: str, body: dict) -> dict:
-        for attempt in range(4):
+        for attempt in range(5):
             r = self.http.post(path, json=body)
-            if r.status_code not in RETRY or attempt == 3:
+            if r.status_code not in RETRY or attempt == 4:
                 break
-            time.sleep(2 ** attempt)
+            time.sleep(2 ** (attempt + 1) + random.random())
         if r.is_error:
             raise RuntimeError(f"Sarvam {path} returned {r.status_code}: {r.text[:300]}")
         return r.json()
 
     def chat(self, messages: list[dict], model: str = "sarvam-105b", max_tokens: int = 700,
-             reasoning_effort: str | None = None) -> str:
+             reasoning_effort: str = "none") -> str:
+        # "none" must be the string: null leaves reasoning on, which can use up
+        # max_tokens and return an empty reply.
         data = self._post("/v2/chat/completions", {
             "model": model, "messages": messages, "max_tokens": max_tokens,
             "reasoning_effort": reasoning_effort})

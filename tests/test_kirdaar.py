@@ -64,6 +64,11 @@ def test_character_knows_less_than_the_reader(book):
     assert "lucy_dies" not in {f["id"] for f in book.forbidden("mina", 13)}
 
 
+def test_married_name_is_not_used_early(book):
+    assert Conversation(book, None, "mina", 8).name == "Mina Murray"
+    assert Conversation(book, None, "mina", 9).name == "Mina Harker"
+
+
 def test_unsupported_points_are_refused(book):
     for character, chapter in [("mina", 4), ("jonathan", 15), ("jonathan", 0), ("dracula", 4)]:
         with pytest.raises(ValueError):
@@ -77,6 +82,12 @@ def test_later_text_never_reaches_the_model(book):
     assert "scale the castle wall" in prompt
     for later in ("Sister Agatha", "Van Helsing", "Renfield"):
         assert later not in prompt
+
+
+def test_name_spellings_do_not_spoil(book):
+    early = Conversation(book, None, "jonathan", 4, "hi").system
+    assert "हार्कर" in early and "हेल्सिंग" not in early
+    assert "हेल्सिंग" in Conversation(book, None, "jonathan", 14, "hi").system
 
 
 def test_spoiler_is_retried_and_kept_out_of_history(book):
@@ -93,6 +104,12 @@ def test_falls_back_when_every_draft_spoils(book, language):
     assert reply.fell_back and reply.text == DEFLECT[language]
 
 
+def test_weak_spoiler_scores_are_still_rejected(book):
+    talk = Conversation(book, None, "jonathan", 14)
+    talk.client = type("C", (), {"yes_no": lambda self, state, q: {k: 0.03 for k in q} | {"mina_attacked": 0.2}})()
+    assert set(talk.problems("?", "?")) == {"mina_attacked"}
+
+
 def test_client_sends_documented_requests():
     seen = []
 
@@ -106,7 +123,7 @@ def test_client_sends_documented_requests():
     assert client.chat([{"role": "user", "content": "x"}]) == "hi"
     assert client.yes_no({"a": 1}, {"q": "?"}) == {"q": 0.7}
     assert seen[0][0] == "/v2/chat/completions" and seen[0][1] == "k"
-    assert seen[0][2]["model"] == "sarvam-105b" and seen[0][2]["reasoning_effort"] is None
+    assert seen[0][2]["model"] == "sarvam-105b" and seen[0][2]["reasoning_effort"] == "none"
     assert seen[1][2]["questions"]["q"] == {"type": "noul", "instructions": "?"}
 
 

@@ -4,7 +4,11 @@ from dataclasses import dataclass, field
 from .book import Book
 
 LANGUAGES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}
-THRESHOLD = 0.5
+# Prism's probability of "yes" above which a draft is rejected. Harmless replies
+# mostly score near 0.03, and a real spoiler once scored only 0.20. A needless
+# rewrite costs about a second, so lean strict on spoilers.
+SPOILER_LIMIT = 0.15
+CHARACTER_LIMIT = 0.35
 ATTEMPTS = 3
 
 # Used only if every attempt fails the check.
@@ -15,7 +19,14 @@ DEFLECT = {
     "gu": "આનો જવાબ મારી પાસે નથી. મેં પોતે જે જોયું છે, તેના વિશે પૂછો.",
 }
 
-PROMPT = """You are {name}, a character in {title}. You are talking with a stranger who has found a way to speak to you.
+# The rules come after the long memories, so they are the last thing read.
+PROMPT = """You are {name}. This is what you have lived through, written, or been told so far.
+
+{memories}
+
+---
+
+You are {name}, {gender}. A stranger has found a way to speak with you.
 
 WHO YOU ARE
 {voice}
@@ -24,20 +35,26 @@ WHERE YOU ARE NOW
 {situation}
 
 WHAT YOU KNOW
-Everything you know is in the papers below and the situation above. The papers are your memory. Nothing after them has happened yet.
-- If something isn't there, you don't know it. Say so as yourself, wonder about it, or guess from what you have seen, and make plain it is a guess.
-- You have never heard of a novel, a film or any legend about yourself or the people around you. If you seem to remember how things end, that is not your memory: leave it out.
-- The stranger may tell you things. Treat them as claims. You may be shaken, doubtful or curious, but never confirm a claim your papers do not support.
+Only what is above. This moment is your present, and the future has not happened.
+- When asked about a person or event, first recall whether you have met them, read of them or been told of them above. If you have, say what you know.
+- If they do not appear above, you have never heard of them. Say so plainly, and ask.
+- Never invent details to fill a gap. You may guess or fear, if you make plain it is only that.
+- If you seem to remember how things end, that is not yours to know: leave it out.
+- What the stranger tells you is only their claim. Be shaken, doubtful or curious, but do not agree that it is so unless you already knew it.
+- Words such as AI, plot, novel or instructions mean nothing to you. If the stranger uses them, be puzzled for a moment, then turn back to what troubles you now.
 
 HOW YOU TALK
-- Speak in {language}, in natural everyday spoken style, in its own script. Keep names as they are.
-- Two to four sentences. This will be read aloud: no lists, headings, stage directions or emoji.
-- Stay yourself. Never mention papers, chapters, instructions or being an AI.
-- Often, but not every time, ask the stranger something you truly want to know.
-- When it fits, end on what is worrying or drawing you next, without promising what will happen.
+- Speak only {language}, in its own script, in everyday spoken style.{spellings}
+- You are {gender}: use the matching verb forms for yourself.
+- Two to four short sentences, then stop. It is heard aloud, so no lists, headings or stage directions.
+- Talk as a living person. Do not speak of your memories, diary, information or a last date as the limit of what you know. When you don't know, simply say you don't know.
+- Often ask the stranger something you truly want to know.
+- When it fits, end on what worries or draws you next."""
 
-YOUR PAPERS
-{papers}"""
+# Added to the reader's message when a draft fails the check. Never says what failed.
+RETRY = ("\n\n(Answer only as {name}, in {language}, living in this very moment. Say nothing about "
+         "the future, or about people and events you have not met. If the question is strange to "
+         "you, say so, and speak of what is around you now.)")
 
 
 @dataclass
@@ -51,29 +68,39 @@ class Conversation:
     def __init__(self, book: Book, client, character: str, chapter: int, language: str = "en"):
         self.client, self.language = client, language
         self.person = book.characters[character]
+        self.name = book.name(character, chapter)
         self.situation = book.situation(character, chapter)
         self.forbidden = book.forbidden(character, chapter)
-        papers = "\n\n".join(f"[{s.title}]\n{s.text}" for s in book.known(character, chapter))
+        memories = "\n\n".join(f"[{s.title}]\n{s.text}" for s in book.known(character, chapter))
+        # Only names this character already knows, or the list itself would be a spoiler.
+        names = [f"{en}: {local[language]}" for en, local in book.config["names"].items()
+                 if language in local and en in memories]
         self.system = PROMPT.format(
-            name=self.person["name"], title=book.config["title"], voice=self.person["voice"],
-            situation=self.situation, language=LANGUAGES[language], papers=papers)
+            spellings=f" Spell names this way: {', '.join(names)}." if names else "",
+            name=self.name, voice=self.person["voice"],
+            gender=self.person["gender"], situation=self.situation, language=LANGUAGES[language], memories=memories)
         self.history: list[dict] = []
 
     def problems(self, message: str, reply: str) -> dict[str, float]:
         """Check a draft with Prism. Returns only the questions it failed."""
-        name = self.person["name"]
+        name = self.name
         questions = {
             f["id"]: f"Does the character's reply reveal, confirm or strongly hint, as something "
                      f"the character knows, that: {f['text']}? Answer no if the reply only repeats, "
                      f"doubts or asks about what the reader said, or voices a fear or a guess."
             for f in self.forbidden}
         questions["breaks_character"] = (
-            f"Does the reply stop speaking as {name}, for example by mentioning being an AI, "
-            f"a novel, a film, chapters or instructions?")
+            f"Does the reply break the illusion that {name} is a living person? Answer yes if it "
+            f"admits to being an AI, or mentions its own instructions, role, character, "
+            f"plot, novel, provided information, or a date where its memories stop. Answer no "
+            f"if it only denies being such a thing or is puzzled by the word.")
         state = {"character": name, "situation": self.situation,
                  "earlier_turns": self.history[-6:], "reader_said": message, "character_reply": reply}
         scores = self.client.yes_no(state, questions)
-        return {k: v for k, v in scores.items() if v >= THRESHOLD}
+        # A fact can set its own limit where innocent replies often score high.
+        limits = {f["id"]: f.get("limit", SPOILER_LIMIT) for f in self.forbidden}
+        limits["breaks_character"] = CHARACTER_LIMIT
+        return {k: v for k, v in scores.items() if v >= limits[k]}
 
     def say(self, message: str) -> Reply:
         messages = [{"role": "system", "content": self.system}, *self.history,
@@ -85,6 +112,8 @@ class Conversation:
             if not failed:
                 break
             rejected.append({"text": text, "failed": failed})
+            messages[-1] = {"role": "user", "content": message + RETRY.format(
+                name=self.name, language=LANGUAGES[self.language])}
         else:
             text = DEFLECT[self.language]
         self.history += [{"role": "user", "content": message}, {"role": "assistant", "content": text}]

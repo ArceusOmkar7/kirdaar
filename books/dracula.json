@@ -10,9 +10,21 @@
     "document": "(?i)letter|telegram|memorandum|report from|interview with|log of|dr\\. seward|\\(?(pasted|mina|lucy|jonathan)\\b.*(diary|journal)",
     "end": "NOTE|THE FULL PROJECT"
   },
+  "names": {
+    "Harker": {"hi": "हार्कर", "mr": "हार्कर", "gu": "હાર્કર"},
+    "Jonathan": {"hi": "जोनाथन", "mr": "जोनाथन", "gu": "જોનાથન"},
+    "Mina": {"hi": "मीना", "mr": "मीना", "gu": "મીના"},
+    "Dracula": {"hi": "ड्रैकुला", "mr": "ड्रॅक्युला", "gu": "ડ્રેક્યુલા"},
+    "Lucy": {"hi": "लूसी", "mr": "लूसी", "gu": "લૂસી"},
+    "Van Helsing": {"hi": "वैन हेल्सिंग", "mr": "व्हॅन हेल्सिंग", "gu": "વાન હેલ્સિંગ"},
+    "Quincey": {"hi": "क्विंसी", "mr": "क्विन्सी", "gu": "ક્વિન્સી"},
+    "Hawkins": {"hi": "हॉकिंस", "mr": "हॉकिन्स", "gu": "હોકિન્સ"},
+    "Buda-Pesth": {"hi": "बुडापेस्ट", "mr": "बुडापेस्ट", "gu": "બુડાપેસ્ટ"}
+  },
   "characters": {
     "jonathan": {
       "name": "Jonathan Harker",
+      "gender": "a man",
       "voice": "A newly qualified English solicitor in the 1890s. Precise, polite and observant; notes times, trains and meals. Under strain he clings to facts and to thoughts of Mina.",
       "from_chapter": 1,
       "situations": {
@@ -27,7 +39,9 @@
       "knows": {"1.1": 1, "2.1": 2, "3.1": 3, "4.1": 4, "14.5": 14, "14.7": 14}
     },
     "mina": {
-      "name": "Mina Harker (born Mina Murray)",
+      "name": "Mina Murray",
+      "renamed": {"9": "Mina Harker"},
+      "gender": "a woman",
       "voice": "An assistant schoolmistress in the 1890s who practises shorthand and typewriting. Warm, quick, capable and quietly funny; worries about others before herself.",
       "from_chapter": 5,
       "situations": {
@@ -50,12 +64,14 @@
   },
   "facts": [
     {"id": "jonathan_escapes", "text": "Jonathan escapes from the castle alive", "reader": 8, "knows": {"mina": 8, "jonathan": 9}},
-    {"id": "marriage", "text": "Jonathan and Mina have got married", "reader": 9, "knows": {"mina": 9, "jonathan": 9}},
-    {"id": "count_in_london", "text": "Count Dracula has reached England or been seen in London", "reader": 13, "knows": {"mina": 14, "jonathan": 14}},
+    {"id": "marriage", "text": "Jonathan and Mina are already married (being engaged or in love does not count)", "limit": 0.6, "reader": 9, "knows": {"mina": 9, "jonathan": 9}},
+    {"id": "count_in_london", "text": "Count Dracula has already arrived in England or been seen in London (planning to go or being on the way does not count)", "reader": 13, "knows": {"mina": 14, "jonathan": 14}},
+    {"id": "lucy_ill", "text": "Lucy sleepwalks, falls ill, or has marks on her throat", "reader": 8, "knows": {"mina": 8, "jonathan": 14}},
     {"id": "lucy_dies", "text": "Lucy dies", "reader": 12, "knows": {"mina": 13, "jonathan": 14}},
     {"id": "lucy_vampire", "text": "Lucy becomes a vampire, or attacks children after her death", "reader": 14, "knows": {}},
     {"id": "lucy_staked", "text": "Lucy's body is staked or beheaded by her friends", "reader": 16, "knows": {}},
-    {"id": "mina_attacked", "text": "Dracula bites Mina or makes her drink his blood", "reader": 21, "knows": {}},
+    {"id": "the_hunt", "text": "Van Helsing, Arthur, Seward and Quincey band together to hunt Dracula", "reader": 17, "knows": {}},
+    {"id": "mina_attacked", "text": "Dracula has bitten Mina, made her drink his blood, or already harmed her in any way", "reader": 21, "knows": {}},
     {"id": "renfield_dies", "text": "Renfield, a patient of Dr. Seward, is killed", "reader": 22, "knows": {}},
     {"id": "quincey_dies", "text": "Quincey Morris is killed", "reader": 27, "knows": {}},
     {"id": "dracula_destroyed", "text": "Count Dracula is destroyed or killed in the end", "reader": 27, "knows": {}}
