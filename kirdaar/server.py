@@ -30,7 +30,12 @@ _guard = threading.Lock()
 class Session:
     def __init__(self, talk: Conversation):
         self.talk, self.lock = talk, threading.Lock()
-        self.replies: list[list[str]] = []  # each reply, split for speaking
+        self.replies: list[list[str]] = []  # what they said, split for speaking
+        self.add(talk.opening)
+
+    def add(self, text: str) -> dict:
+        self.replies.append(spoken_parts(text))
+        return {"text": text, "turn": len(self.replies) - 1, "parts": len(self.replies[-1])}
 
 
 class Start(BaseModel):
@@ -71,9 +76,17 @@ def ask(call, *args):
 def about():
     c = book.config
     return {"title": c["title"], "author": c["author"], "content_note": c["content_note"],
-            "last_chapter": c["last_supported_chapter"], "languages": LANGUAGES,
-            "characters": [{"id": k, "from_chapter": v["from_chapter"], "name": v["name"]}
-                           for k, v in book.characters.items()]}
+            "chapters": book.segments[-1].chapter, "last_talk": c["last_supported_chapter"]}
+
+
+@app.get("/api/chapters/{number}")
+def chapter(number: int):
+    """One chapter's text, and who is waiting at the end of it."""
+    segments = [{"title": s.title, "paragraphs": s.paragraphs}
+                for s in book.segments if s.chapter == number]
+    if not segments:
+        raise HTTPException(404, "No such chapter")
+    return {"number": number, "segments": segments, "people": book.people(number)}
 
 
 @app.post("/api/conversations")
@@ -87,9 +100,10 @@ def start(body: Start):
     sid = secrets.token_urlsafe(16)
     with _guard:
         _open[sid] = Session(talk)
+        opening = {"text": talk.opening, "turn": 0, "parts": len(_open[sid].replies[0])}
         while len(_open) > MAX_OPEN:
             _open.popitem(last=False)
-    return {"id": sid, "name": talk.name}
+    return {"id": sid, "name": talk.name, "opening": opening}
 
 
 @app.post("/api/conversations/{sid}/listen")
@@ -110,11 +124,9 @@ async def listen(sid: str, request: Request):
 def say(sid: str, body: Message):
     s = session(sid)
     with s.lock:
-        if len(s.replies) >= MAX_TURNS:
+        if len(s.replies) > MAX_TURNS:
             raise HTTPException(429, "They need to rest. Start a new conversation.")
-        text = ask(s.talk.say, body.text).text
-        s.replies.append(spoken_parts(text))
-        return {"text": text, "turn": len(s.replies) - 1, "parts": len(s.replies[-1])}
+        return s.add(ask(s.talk.say, body.text).text)
 
 
 @app.get("/api/conversations/{sid}/audio/{turn}/{part}")

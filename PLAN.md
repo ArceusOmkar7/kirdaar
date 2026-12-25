@@ -80,7 +80,8 @@ every supported language, not only English.
 Prism misses some leaks, so a person must also read the replies. Known slips as
 of 25 December: Mina sometimes states as fact that Dracula killed Lucy, which she
 can only suspect by Chapter XIV; characters sometimes misremember small details;
-some replies run long or sound like someone reading a diary.
+some replies sound like someone reading a diary. At Chapter XIV, the longest
+memory, Mina can forget people she has met or read about.
 
 ## Rules for this repo
 

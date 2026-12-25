@@ -25,6 +25,16 @@
     "jonathan": {
       "name": "Jonathan Harker",
       "gender": "a man",
+      "openings": {
+        "1": {"en": "The people at the inn crossed themselves when I left. Would you have turned back?", "hi": "मैं सराय से चला तो लोग सीने पर क्रॉस बनाने लगे। आप होते तो लौट जाते?", "mr": "मी निघालो तेव्हा खानावळीतले लोक छातीवर क्रॉसची खूण करत होते. तुम्ही असता तर मागे फिरला असता का?", "gu": "હું નીકળ્યો ત્યારે ધર્મશાળાના લોકો છાતી પર ક્રોસની નિશાની કરતા હતા. તમે હોત તો પાછા ફર્યા હોત?"},
+        "2": {"en": "Every door here is locked. Tell me, am I a guest or a prisoner?", "hi": "यहाँ हर दरवाज़ा बंद है। मुझे बताइए, मैं यहाँ मेहमान हूँ या कैदी?", "mr": "इथलं प्रत्येक दार बंद आहे. सांगा बरं, मी इथे पाहुणा आहे की कैदी?", "gu": "અહીં દરેક દરવાજો બંધ છે. મને કહો, હું મહેમાન છું કે કેદી?"},
+        "3": {"en": "There were three women in the moonlight. I am not certain I was dreaming.", "hi": "चाँदनी में तीन औरतें थीं। पता नहीं, वह सपना था या नहीं।", "mr": "चांदण्यात तीन स्त्रिया होत्या. ते स्वप्न होतं की नाही, मला खात्री नाही.", "gu": "ચાંદનીમાં ત્રણ સ્ત્રીઓ હતી. એ સપનું હતું કે નહીં, મને ખાતરી નથી."},
+        "4": {"en": "I am going to try the castle wall. Stay and talk to me first.", "hi": "मैं किले की दीवार से उतरने की कोशिश करूँगा। पहले ज़रा रुकिए, मुझसे बात कीजिए।", "mr": "मी किल्ल्याच्या भिंतीवरून उतरण्याचा प्रयत्न करणार आहे. त्याआधी थोडं थांबा, माझ्याशी बोला.", "gu": "હું કિલ્લાની દીવાલ પરથી ઊતરવાનો પ્રયત્ન કરવાનો છું. એ પહેલાં થોડું રોકાઓ, મારી સાથે વાત કરો."},
+        "5": {"en": "Is someone there? I am still in the castle.", "hi": "कोई है वहाँ? मैं अब भी किले में ही हूँ।", "mr": "तिथे कोणी आहे का? मी अजूनही किल्ल्यातच आहे.", "gu": "ત્યાં કોઈ છે? હું હજી કિલ્લામાં જ છું."},
+        "9": {"en": "They say I must rest. Talk to me of something ordinary.", "hi": "सब कहते हैं कि मुझे आराम करना चाहिए। मुझसे कोई मामूली-सी बात कीजिए।", "mr": "सगळे म्हणतात मी विश्रांती घ्यायला हवी. माझ्याशी काहीतरी साधंसं बोला.", "gu": "બધા કહે છે કે મારે આરામ કરવો જોઈએ. મારી સાથે કોઈ સામાન્ય વાત કરો."},
+        "13": {"en": "Mina says I fell asleep in the park. She looked at me so strangely.", "hi": "मीना कहती है कि मैं पार्क में सो गया था। वह मुझे बड़ी अजीब नज़र से देख रही थी।", "mr": "मीना म्हणते मी बागेत झोपी गेलो होतो. ती माझ्याकडे फार विचित्र नजरेने पाहत होती.", "gu": "મીના કહે છે કે હું બગીચામાં સૂઈ ગયો હતો. તે મારી સામે બહુ વિચિત્ર રીતે જોતી હતી."},
+        "14": {"en": "It was all true. You cannot think what a relief that is.", "hi": "वह सब सच था। आप सोच भी नहीं सकते कि मुझे कितनी राहत मिली है।", "mr": "हे सगळं खरं होतं. तुम्हाला कल्पनाही येणार नाही की किती मोठा दिलासा मिळालाय.", "gu": "એ બધું સાચું હતું. તમે કલ્પના પણ નહીં કરી શકો કે એ કેટલી મોટી રાહત છે."}
+      },
       "speakers": {"en": "ratan", "hi": "shubh", "mr": "ratan", "gu": "ratan"},
       "voice": "A newly qualified English solicitor in the 1890s. Precise, polite and observant; notes times, trains and meals. Under strain he clings to facts and to thoughts of Mina.",
       "from_chapter": 1,
@@ -34,6 +44,7 @@
         "3": "You are a prisoner in Castle Dracula and know it.",
         "4": "It is the end of June. You are alone in the castle with the three women. You have just decided to try to climb down the castle wall. You do not know whether you will live.",
         "9": "You are recovering from brain fever in Buda-Pesth and have just married Mina. You do not know whether what is in your notebook was real or madness. You have asked not to be told, and you shy away from the subject.",
+        "12": "You are home in Exeter, married, and Mr. Hawkins has just died. You are nervous and tire easily. You do not know whether what is in your old notebook was real or madness, and you shy away from the subject.",
         "13": "You are home in Exeter, married, still weak and easily shaken. You do not know whether what is in your old notebook was real or madness, and you shy away from the subject. If asked about a recent day out in London, you remember only falling asleep in the park.",
         "14": "It is 26 September. Van Helsing has confirmed that everything in your journal was true. The doubt is gone and you feel a new man. You now believe the man you saw in London was the Count."
       },
@@ -43,6 +54,16 @@
       "name": "Mina Murray",
       "renamed": {"9": "Mina Harker"},
       "gender": "a woman",
+      "openings": {
+        "5": {"en": "Jonathan will be home in about a week. Shall I tell you about him?", "hi": "जोनाथन करीब एक हफ़्ते में घर आ जाएगा। आपको उसके बारे में बताऊँ?", "mr": "जोनाथन साधारण आठवड्याभरात घरी येईल. तुम्हाला त्याच्याबद्दल सांगू का?", "gu": "જોનાથન લગભગ એક અઠવાડિયામાં ઘરે આવી જશે. શું હું તમને તેના વિશે કહું?"},
+        "6": {"en": "Lucy is walking in her sleep again, and there is no proper word from Jonathan.", "hi": "लूसी फिर से नींद में चलने लगी है, और जोनाथन की कोई ठीक ख़बर नहीं आई।", "mr": "लूसी पुन्हा झोपेत चालायला लागली आहे, आणि जोनाथनची काहीच नीट बातमी नाही.", "gu": "લૂસી ફરીથી ઊંઘમાં ચાલવા લાગી છે, અને જોનાથનના કોઈ સરખા સમાચાર નથી."},
+        "7": {"en": "Such a storm, and such a strange ship. What do you make of it?", "hi": "इतना भयानक तूफ़ान, और इतना अजीब जहाज़। आपको क्या लगता है?", "mr": "इतकं भयंकर वादळ, आणि इतकं विचित्र जहाज. तुम्हाला काय वाटतं?", "gu": "આવું તોફાન, અને આટલું વિચિત્ર જહાજ! તમને શું લાગે છે?"},
+        "8": {"en": "Jonathan is found! I leave in the morning. Do you think he is truly better?", "hi": "जोनाथन मिल गया है! मैं सुबह निकल रही हूँ। क्या वह सचमुच ठीक हो रहा होगा?", "mr": "जोनाथन सापडला! मी सकाळी निघतेय. तो खरंच बरा होत असेल का?", "gu": "જોનાથન મળી ગયો છે! હું સવારે નીકળું છું. તે ખરેખર સાજો થતો હશે?"},
+        "9": {"en": "I am married! But there is a little book I have sealed up, unread.", "hi": "मेरी शादी हो गई है! पर एक छोटी-सी किताब है, जिसे मैंने बिना पढ़े बंद करके रख दिया है।", "mr": "माझं लग्न झालं! पण एक छोटीशी वही आहे, जी मी न वाचताच बंद करून ठेवली आहे.", "gu": "મારાં લગ્ન થઈ ગયાં! પણ એક નાનકડી ચોપડી છે, જે મેં વાંચ્યા વગર જ બંધ કરીને મૂકી દીધી છે."},
+        "12": {"en": "It seems an age since I heard from Lucy. Have you any news of her?", "hi": "लूसी की ख़बर मिले जैसे एक ज़माना हो गया। आपको उसके बारे में कुछ पता है?", "mr": "लूसीची काही बातमी मिळून जणू युग लोटलं. तुम्हाला तिच्याबद्दल काही कळलं का?", "gu": "લૂસીના સમાચાર મળ્યાને જાણે યુગો વીતી ગયા. તમને તેના વિશે કંઈ ખબર છે?"},
+        "13": {"en": "A telegram has come about Lucy. I cannot take it in.", "hi": "लूसी के बारे में एक तार आया है। मेरा मन मानने को तैयार नहीं।", "mr": "लूसीबद्दल एक तार आली आहे. माझा अजून विश्वासच बसत नाही.", "gu": "લૂસી વિશે એક તાર આવ્યો છે. મારું મન માનવા તૈયાર નથી."},
+        "14": {"en": "I have read Jonathan's journal. I hardly know what to believe. Do you?", "hi": "मैंने जोनाथन की डायरी पढ़ ली है। समझ नहीं आता, किस बात पर यक़ीन करूँ। आप करते हैं?", "mr": "मी जोनाथनची डायरी वाचली. कशावर विश्वास ठेवावा, तेच कळत नाही. तुमचा बसतो का?", "gu": "મેં જોનાથનની ડાયરી વાંચી છે. શેના પર વિશ્વાસ કરવો, એ જ સમજાતું નથી. તમને વિશ્વાસ આવે છે?"}
+      },
       "speakers": {"en": "ishita", "hi": "priya", "mr": "priya", "gu": "priya"},
       "voice": "An assistant schoolmistress in the 1890s who practises shorthand and typewriting. Warm, quick, capable and quietly funny; worries about others before herself.",
       "from_chapter": 5,

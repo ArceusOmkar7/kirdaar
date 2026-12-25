@@ -42,9 +42,23 @@ class Book:
         return later[max(later)] if later else person["name"]
 
     def situation(self, character: str, chapter: int) -> str:
+        return self._latest(character, "situations", chapter)
+
+    def opening(self, character: str, chapter: int) -> dict[str, str]:
+        """The character's first line at this point, in every language."""
+        return self._latest(character, "openings", chapter)
+
+    def _latest(self, character: str, field: str, chapter: int):
         self.check(character, chapter)
-        moments = {int(k): v for k, v in self.characters[character]["situations"].items()}
+        moments = {int(k): v for k, v in self.characters[character][field].items()}
         return moments[max(k for k in moments if k <= chapter)]
+
+    def people(self, chapter: int) -> list[dict]:
+        """Who can be talked to at the end of this chapter."""
+        if chapter > self.config["last_supported_chapter"]:
+            return []
+        return [{"id": c, "name": self.name(c, chapter), "opening": self.opening(c, chapter)}
+                for c, person in self.characters.items() if person["from_chapter"] <= chapter]
 
     def forbidden(self, character: str, chapter: int) -> list[dict]:
         """Plot facts this character must not reveal at this point."""

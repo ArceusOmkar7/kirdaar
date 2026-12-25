@@ -69,6 +69,16 @@ def test_married_name_is_not_used_early(book):
     assert Conversation(book, None, "mina", 9).name == "Mina Harker"
 
 
+def test_openings_exist_in_every_language_and_do_not_spoil(book):
+    for chapter in range(1, 15):
+        for person in book.people(chapter):
+            assert set(person["opening"]) == set(LANGUAGES)
+            text = " ".join(s.text for s in book.segments if s.chapter <= chapter)
+            for name in book.config["names"]:
+                if name in person["opening"]["en"]:
+                    assert name in text
+
+
 def test_unsupported_points_are_refused(book):
     for character, chapter in [("mina", 4), ("jonathan", 15), ("jonathan", 0), ("dracula", 4)]:
         with pytest.raises(ValueError):

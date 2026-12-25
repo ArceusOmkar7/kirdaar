@@ -36,13 +36,14 @@ def begin(web, **kw):
 def test_a_spoken_turn(web):
     started = begin(web).json()
     assert started["name"] == "Mina Murray"
+    assert started["opening"]["turn"] == 0 and "जोनाथन" in started["opening"]["text"]
     base = f"/api/conversations/{started['id']}"
     assert web.post(f"{base}/listen", content=b"sound").json() == {"text": "नमस्ते"}
-    assert web.post(f"{base}/say", json={"text": "hello"}).json() == {"text": "I am here.", "turn": 0, "parts": 1}
-    r = web.get(f"{base}/audio/0/0")
+    assert web.post(f"{base}/say", json={"text": "hello"}).json() == {"text": "I am here.", "turn": 1, "parts": 1}
+    r = web.get(f"{base}/audio/1/0")
     assert r.content == b"mp3" and r.headers["content-type"] == "audio/mpeg"
     assert Fake.spoken[-1] == ("I am here.", "hi", "priya")
-    assert web.get(f"{base}/audio/0/1").status_code == 404
+    assert web.get(f"{base}/audio/1/1").status_code == 404
 
 
 def test_bad_requests(web):
@@ -65,9 +66,14 @@ def test_failures_hide_details(web, monkeypatch):
     assert r.status_code == 502 and "secret" not in r.text
 
 
-def test_book_info_has_no_spoilers(web):
-    text = web.get("/api/book").text
-    assert "Mina Murray" in text and "Mina Harker" not in text and "Lucy" not in text
+def test_reading_has_no_spoilers(web):
+    assert "Mina" not in web.get("/api/book").text
+    assert [p["id"] for p in web.get("/api/chapters/4").json()["people"]] == ["jonathan"]
+    eight = web.get("/api/chapters/8").json()
+    assert [p["name"] for p in eight["people"]] == ["Jonathan Harker", "Mina Murray"]
+    assert len(eight["segments"]) == 6
+    assert web.get("/api/chapters/27").json()["people"] == []
+    assert web.get("/api/chapters/28").status_code == 404
 
 
 def test_long_replies_end_on_a_sentence():

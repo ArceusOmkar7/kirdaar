@@ -105,7 +105,10 @@ class Conversation:
             spellings=f" Spell names this way: {', '.join(names)}." if names else "",
             name=self.name, voice=self.person["voice"],
             gender=self.person["gender"], situation=self.situation, language=LANGUAGES[language], memories=memories)
-        self.history: list[dict] = []
+        # The character speaks first. The model expects the user to start, hence "…".
+        self.opening = book.opening(character, chapter)[language]
+        self.history: list[dict] = [{"role": "user", "content": "…"},
+                                    {"role": "assistant", "content": self.opening}]
 
     def problems(self, message: str, reply: str) -> dict[str, float]:
         """Check a draft with Prism. Returns only the questions it failed."""
