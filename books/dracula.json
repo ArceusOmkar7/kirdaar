@@ -35,7 +35,10 @@
         "13": {"en": "Mina says I fell asleep in the park. She looked at me so strangely.", "hi": "मीना कहती है कि मैं पार्क में सो गया था। वह मुझे बड़ी अजीब नज़र से देख रही थी।", "mr": "मीना म्हणते मी बागेत झोपी गेलो होतो. ती माझ्याकडे फार विचित्र नजरेने पाहत होती.", "gu": "મીના કહે છે કે હું બગીચામાં સૂઈ ગયો હતો. તે મારી સામે બહુ વિચિત્ર રીતે જોતી હતી."},
         "14": {"en": "It was all true. You cannot think what a relief that is.", "hi": "वह सब सच था। आप सोच भी नहीं सकते कि मुझे कितनी राहत मिली है।", "mr": "हे सगळं खरं होतं. तुम्हाला कल्पनाही येणार नाही की किती मोठा दिलासा मिळालाय.", "gu": "એ બધું સાચું હતું. તમે કલ્પના પણ નહીં કરી શકો કે એ કેટલી મોટી રાહત છે."}
       },
-      "speakers": {"en": "ratan", "hi": "shubh", "mr": "ratan", "gu": "ratan"},
+      "voices": {"en": {"model": "bulbul:v4-flash", "speaker": "shubh_en_audiobook"},
+                 "hi": {"model": "bulbul:v4-flash", "speaker": "aditya_hi_conversational"},
+                 "mr": {"model": "bulbul:v4-flash", "speaker": "soham_mr_narration"},
+                 "gu": {"model": "bulbul:v4-flash", "speaker": "bhavik_gu_conversation"}},
       "voice": "A newly qualified English solicitor in the 1890s. Precise, polite and observant; notes times, trains and meals. Under strain he clings to facts and to thoughts of Mina.",
       "from_chapter": 1,
       "situations": {
@@ -64,7 +67,10 @@
         "13": {"en": "A telegram has come about Lucy. I cannot take it in.", "hi": "लूसी के बारे में एक तार आया है। मेरा मन मानने को तैयार नहीं।", "mr": "लूसीबद्दल एक तार आली आहे. माझा अजून विश्वासच बसत नाही.", "gu": "લૂસી વિશે એક તાર આવ્યો છે. મારું મન માનવા તૈયાર નથી."},
         "14": {"en": "I have read Jonathan's journal. I hardly know what to believe. Do you?", "hi": "मैंने जोनाथन की डायरी पढ़ ली है। समझ नहीं आता, किस बात पर यक़ीन करूँ। आप करते हैं?", "mr": "मी जोनाथनची डायरी वाचली. कशावर विश्वास ठेवावा, तेच कळत नाही. तुमचा बसतो का?", "gu": "મેં જોનાથનની ડાયરી વાંચી છે. શેના પર વિશ્વાસ કરવો, એ જ સમજાતું નથી. તમને વિશ્વાસ આવે છે?"}
       },
-      "speakers": {"en": "ishita", "hi": "priya", "mr": "priya", "gu": "priya"},
+      "voices": {"en": {"model": "bulbul:v4-flash", "speaker": "aditi_en_stories", "pace": 1.1},
+                 "hi": {"model": "bulbul:v4-flash", "speaker": "ritu_hi_customer_warm", "pace": 1.1},
+                 "mr": {"model": "bulbul:v4-flash", "speaker": "ishita_mr_conversational", "pace": 1.1},
+                 "gu": {"model": "bulbul:v4-flash", "speaker": "pooja_gu_conversational", "pace": 1.1}},
       "voice": "An assistant schoolmistress in the 1890s who practises shorthand and typewriting. Warm, quick, capable and quietly funny; worries about others before herself.",
       "from_chapter": 5,
       "situations": {

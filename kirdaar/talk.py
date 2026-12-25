@@ -1,5 +1,6 @@
 """A conversation with one character at one point in a book."""
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from .book import Book
@@ -68,17 +69,6 @@ def shorten(text: str) -> str:
     return text[:ends[-1]] if ends else text[:LONGEST].rsplit(" ", 1)[0] + "…"
 
 
-def spoken_parts(text: str, least: int = 40) -> list[str]:
-    """Split into sentences, so the first can play while the rest are being voiced."""
-    parts: list[str] = []
-    for sentence in re.split(r"(?<=[.!?।…])\s+", text):
-        if parts and len(parts[-1]) < least:
-            parts[-1] += " " + sentence
-        else:
-            parts.append(sentence)
-    return parts
-
-
 @dataclass
 class Reply:
     text: str
@@ -99,7 +89,7 @@ class Conversation:
         known = {en: local.get(language, en) for en, local in book.config["names"].items()
                  if en in memories}
         self.names = list(known.values())
-        self.speaker = self.person["speakers"][language]
+        self.voice = self.person["voices"][language]
         names = [f"{en}: {local}" for en, local in known.items()] if language != "en" else []
         self.system = PROMPT.format(
             spellings=f" Spell names this way: {', '.join(names)}." if names else "",
@@ -147,3 +137,21 @@ class Conversation:
             text = DEFLECT[self.language]
         self.history += [{"role": "user", "content": message}, {"role": "assistant", "content": text}]
         return Reply(text, rejected, len(rejected) == ATTEMPTS)
+
+    def stream(self, message: str) -> Iterator[Reply | bytes]:
+        """Like say(), then the same reply as sound: first the Reply, then raw samples.
+
+        The whole reply is checked before any of it is voiced. Checking sentence by sentence
+        would start about 0.35s sooner, but the voice would again be separate clips, and a
+        spoiler found in a later sentence could not be taken back."""
+        reply = self.say(message)
+        yield reply
+        yield from self.voiced(reply.text)
+
+    def voiced(self, text: str) -> Iterator[bytes]:
+        return self.client.speak_stream(text, self.language, self.voice)
+
+    def interrupted(self, heard: int) -> None:
+        """The reader cut in: they, and so the character, know only what was spoken by then."""
+        last = self.history[-1]
+        last["content"] = last["content"][:heard].rstrip() or "…"
