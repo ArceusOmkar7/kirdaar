@@ -34,7 +34,8 @@ was often our own checker rejecting true answers, and a retry note that then tol
 talk about something else.
 
 **The book does not fit.** By the last chapter each character knows about 150,000 words,
-more than the model's 128K tokens. We tried three designs:
+more than the model's 128K tokens. We built three designs side by side, in separate copies of the code,
+and compared them on one shared set of questions:
 
 | Design | What we found |
 |---|---|
@@ -91,14 +92,18 @@ faceless portraits, titles step across the page, and small things move. See [DES
 director it did well, choosing setting, clothes and colours for three books it was only told the names of.
 
 **The microphone failed on a real Android phone.** We could not reproduce it on a computer, and our message blamed permissions
-whatever had happened. The app now tries again with plainer settings, and says which problem it met.
+whatever had happened. The app now tries again with plainer settings, and says which problem it met. It then worked on that phone.
 
-**Too elegant.** The first chat screen was handsome and stiff. It is now a sticker book: bright, outlined, with faces that wake up and
-talk. Reading stays calm, so opening a chat feels like the characters coming alive.
+**Too elegant, then too childish.** The first chat screen was handsome and stiff. The second was a sticker book with thick outlines and a
+smiling garlic, which went too far. The third keeps the best of it: the book's own colours, soft bubbles, and faces that stay blank on the page
+and wake up when you talk to them.
+
+**One long message broke it.** Every short test looked fine. The first long reply spilled out of its bubble, and the page slid sideways.
+We only saw it by looking at a screenshot of a real conversation.
 
 **Which book is this?** For books readers add, we read the title and author from the file and otherwise search. Google Books refuses
 keyless searches once a shared daily limit is used up, so we use Open Library. It knows Hindi and Marathi titles, but a messy file name
-("the guide rk narayan") did not find the novel, so readers must be able to correct the words. (Not in the app yet.)
+("the guide rk narayan") did not find the novel, so readers can correct the words and search again.
 
 ## Any book
 
@@ -111,6 +116,9 @@ about ₹0.70: who is in it, who was there for each paragraph, and what each per
 - It invented a narrator for Austen. Counting "I" outside quotation marks settles that, and Prism picks who the "I" is.
 - Lizzy and Elizabeth were two people, while Mr. and Mrs. Heathcliff were one. Prism now compares names in pairs, and code never joins a Mr. to a Mrs.
 - "Mrs." ended sentences, which cut the notes in half.
+- One answer in many still broke off, and it sank the whole chapter. Each request now gets three tries, and one person's failure leaves the rest alone.
+- Asked to choose a portrait, the model gave everyone spectacles and a hat, and once gave a man the red hair of the woman he was describing.
+  Hats and spectacles now need a word for them in the text, and hair must belong to that person.
 
 **No list of spoilers for an unknown book?** For a famous one, what the model already knows is exactly what it could let slip. So it lists the
 book's biggest spoilers once, and Prism guards each of them until a chapter tells it.
@@ -125,13 +133,22 @@ so the book was cut into equal slabs, and the first slab held one character's di
 diaries are now found (71 chapters instead of 22 slabs), a diary belongs to the person in its heading, and a nameless narrator is redrawn once
 the book names them. Asking Prism whether two passages had the same narrator did not work: it took one man for three.
 
+**"What is your wife's name?"** Three chapters in, the book has not mentioned a wife. The same hero first said he had been married once and it
+didn't last, which is made up, and then fell back to "I cannot answer that". Neither is what a person would say. Someone asked about a thing the
+book hasn't told yet should dodge the way they would in life: change the subject, or ask why you want to know. (Being worked on.)
+
 ## Mistakes in how we worked
 
-- **Testing cost far too much.** Sending the whole book with every test reply used up our
-  credits. Tests now have a hard shared limit, and the public site has a daily one.
+- **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be
+  the wrong account, with only a little credit, but nobody had checked. Tests now have a hard shared limit, and the public site a daily one.
+- **The limit had a hole.** A later browser test ran the site without its daily limit, so its cost was never counted.
+- **A half-applied change.** A script that edited the code stopped at an error, and the paid test after it ran the old version.
+  Commands now stop at the first failure.
 - **Changing rules in a hurry.** A spoiler rule added minutes before a test blocked true
   answers and spoiled the result. New rules now get tried on saved replies first.
 - **Questions stop being fair once read.** After looking at the misses, we needed new ones.
+- **Our tests were kinder than a reader.** Two novels had gone well. The first book a person actually brought, on a phone, broke the
+  chapters, the narrator, the portrait and the answers within minutes. Most of the fixes above came from that.
 
 ## Still open
 
@@ -139,6 +156,7 @@ the book names them. Asking Prism whether two passages had the same narrator did
 - At chapter 14 Jonathan can sound frightened when he should be relieved.
 - *Crime and Punishment* has people to talk to only up to the end of Part II, and its spoiler
   test has been run only in English and Hindi.
-- Books readers add are not checked by anyone, so their people slip up more than ours. They have been tried on the first
-  chapters of two novels only, and work only in English.
-- The microphone fix has not been confirmed on the phone that failed, nor tried with background noise.
+- Books readers add are not checked by anyone, so their people slip up more than ours. They have been tried on the
+  opening chapters of three novels only, and work only in English.
+- The microphone has not been tried with background noise, or on an iPhone.
+- Next: screens that fill the phone or the browser window with no scrolling, with books to swipe through and pages to turn.
