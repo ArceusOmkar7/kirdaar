@@ -58,7 +58,7 @@ scenes and paragraph numbers start at 1 in each scene, so the text must come fro
 
 ## The trial
 
-Prism, *Crime and Punishment*, 172 paragraphs: chapter 1, the murder (chapter 7), and Raskolnikov with Zametov and then Razumihin (chapter 13).
+Prism, *Crime and Punishment*, 173 paragraphs: chapter 1, the murder (chapter 7), and Raskolnikov with Zametov and then Razumihin (chapter 13).
 Raw output: `books/crime.ingest/trial.txt`. Checked by Claude against the text, after seeing the output, so not blind.
 
 | Is this named person there? (761 questions) | Right yes | Wrong yes | Missed |
@@ -81,3 +81,7 @@ Raw output: `books/crime.ingest/trial.txt`. Checked by Claude against the text, 
 - Someone who saw an event and then forgot it (Jonathan in London, chapter 13) will still be granted it. This needs an override.
 - A diary paragraph about a shared event is granted to the others who were there only if Prism finds no private thought in it.
 - Main characters who die before the last chapter get `to_chapter`; this too is unmeasured.
+- Going further into a book changes the cast list, and so many of the questions. Ingesting to chapter 27 after chapter 14 pays again for
+  much of the first part. Ingest as far as you need in one go.
+
+Estimated price (rehearsal, 4 characters a token, so rough): *Crime* to 14 about ₹21, whole about ₹63; *Dracula* to 14 about ₹24, to 27 about ₹63.
