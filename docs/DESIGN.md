@@ -36,3 +36,8 @@ Sarvam 105B was tried on 25 December. Asked to draw, it did not finish a scene i
 Asked to *choose* parts for a picture (time of day, landmark, hair, clothes, one object, colours), it gave sensible answers for
 three books in seconds, for about ₹0.1 or less each. So pictures for books that readers add are put together from a drawn
 kit, `kirdaar/art.py`, with 105B choosing the parts: six colour worlds, eight kinds of land, eleven landmarks, and people by age, skin, hair, hat, clothes and one object.
+
+## One window, no scrolling
+
+Every screen is exactly the size of the window. Books are swiped, chapters are turned a page at a time (two columns when there is room), and
+chapters and people open as panels over the book. Only a long talk, or a long form on a small screen, moves inside its own space.

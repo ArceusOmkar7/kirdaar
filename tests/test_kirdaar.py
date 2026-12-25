@@ -109,7 +109,7 @@ def test_spoiler_is_retried_and_kept_out_of_history(book):
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_falls_back_when_every_draft_spoils(book, language):
-    talk = Conversation(book, Fake(["bad"] * ATTEMPTS, bad={"bad"}), "mina", 8, language)
+    talk = Conversation(book, Fake(["bad"] * (ATTEMPTS + 1), bad={"bad"}), "mina", 8, language)
     reply = talk.say("What happens?")
     assert reply.fell_back and reply.text == DEFLECT[language]
 
@@ -202,7 +202,7 @@ def test_nothing_is_voiced_until_all_of_it_has_passed(book):
 
 
 def test_the_fallback_line_is_voiced(book):
-    fake = Speaking(["bad"] * ATTEMPTS, bad={"bad"})
+    fake = Speaking(["bad"] * (ATTEMPTS + 1), bad={"bad"})
     list(Conversation(book, fake, "mina", 8, "hi").stream("What happens?"))
     assert fake.voiced == (DEFLECT["hi"],)
 
@@ -388,7 +388,15 @@ def test_life_facts_wait_for_their_chapter(book):
 
 def test_the_fallback_line_is_not_repeated(book):
     from kirdaar.talk import DEFLECT_MORE
-    fake = Fake(["bad"] * ATTEMPTS * 3, bad={"bad"})
+    fake = Fake(["bad"] * (ATTEMPTS + 1) * 3, bad={"bad"})
     talk = Conversation(book, fake, "mina", 8, "hi")
     said = [talk.say("?") for _ in range(3)]
     assert [r.text for r in said] == [DEFLECT["hi"], *DEFLECT_MORE["hi"]] and all(r.fell_back for r in said)
+
+
+def test_a_blocked_question_is_dodged_in_character(book):
+    fake = Fake(["bad"] * ATTEMPTS + ["Why do you ask? The door is locked."], bad={"bad"})
+    reply = Conversation(book, fake, "jonathan", 4).say("What is your wife's name?")
+    assert reply.text.startswith("Why do you ask?") and not reply.fell_back and len(reply.rejected) == ATTEMPTS
+    last = fake.sent[-1][-1]["content"]
+    assert "do not answer this" in last.lower() and Conversation(book, None, "jonathan", 4).situation in last

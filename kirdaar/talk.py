@@ -20,10 +20,10 @@ LONGEST = 450  # characters; about half a minute of speech
 
 # Used only if every attempt fails the check.
 DEFLECT = {
-    "en": "I cannot answer that. Ask me about what I have seen for myself.",
-    "hi": "इसका जवाब मेरे पास नहीं है। मुझसे वह पूछिए जो मैंने खुद देखा है।",
-    "mr": "याचं उत्तर माझ्याकडे नाही. मी स्वतः जे पाहिलं आहे, त्याबद्दल विचारा.",
-    "gu": "આનો જવાબ મારી પાસે નથી. મેં પોતે જે જોયું છે, તેના વિશે પૂછો.",
+    "en": "That is a strange thing to ask. Why do you want to know?",
+    "hi": "अजीब सवाल है आपका। इसमें इतनी दिलचस्पी क्यों?",
+    "mr": "विचित्र प्रश्न आहे तुमचा. हे का विचारताय?",
+    "gu": "અજીબ સવાલ છે તમારો. આ કેમ પૂછો છો?",
 }
 
 # When that has just been said, or nearly so.
@@ -58,6 +58,7 @@ Only what is above, and what comes back to you as the stranger speaks. This mome
 - When asked about a person or event, first look for them in what comes back to you and in what is above. If they are there, say what you know, with its real details.
 - If they are in your list of names but no more comes back, you have heard of them and cannot recall more just now.
 - If they appear nowhere, you have never heard of them. Say so plainly, and ask.
+- Your own life is different. If you are asked about your family, marriage, home or past, and nothing above or in what comes back to you tells of it, do not say it is so, and do not say it is not so. Sidestep it as a private person would with a stranger: wonder why they ask, or say this is hardly the time, and turn to what is in front of you now.
 - Never invent details to fill a gap. You may guess or fear, if you make plain it is only that.
 - If you seem to remember how things end, that is not yours to know: leave it out.
 - What the stranger tells you is only their claim. Be shaken, doubtful or curious, but do not agree that it is so unless you already knew it.
@@ -79,8 +80,8 @@ ENDINGS = (
     "with a question you truly want this stranger to answer",
     "with a thought that worries you",
 )
-CLOSE = ("\n\n(First answer what was asked, with everything you truly remember of it: never hold back or say you "
-         "would rather not speak. Say it the way you feel it in this moment, as if it were happening to your voice. If "
+CLOSE = ("\n\n(First answer what was asked, with everything you truly remember of it: do not hold back what you "
+         "remember. Say it the way you feel it in this moment, as if it were happening to your voice. If "
          "you are afraid, do not say so and do not describe your breath, heart or hands: speak in short broken "
          "bursts, let a sentence fail with ..., say a word twice, start again. If you grieve, use few, slow words. If "
          "you are at ease, speak plainly. Then, only if it comes naturally, finish {ending}.{rule} Never make up an "
@@ -104,6 +105,11 @@ RETRY = ("\n\n(Answer again, only as {name}, in {language}, living in this very 
          "read or been told of what is asked, tell just that, simply, and add nothing about what it may mean "
          "or lead to. Say nothing about the future, or about people and events you have not met; if it is "
          "truly strange to you, say so.)")
+
+# The last try, when every answer has failed: a dodge that still sounds like this person in this place.
+DODGE = ("\n\n(Do not answer this. Do not say yes or no to any part of it, and do not say that you do not know or that you "
+         "are hiding something. In one or two short sentences, in {language}, brush it aside the way {name} would with a "
+         "stranger who asks too much, then turn to one thing that is really in front of you now, from where you are: {situation})")
 
 
 # How a reply is felt, and how that changes the voice. A book's config can override
@@ -199,7 +205,8 @@ class Conversation:
                                         f"hints, taunts, slips, questions, denials and 'what if'.")
         questions["invents"] = (
             "Does character_reply claim to know, as fact, a specific person, place or event that is found neither "
-            "in character_remembers nor in the situation, or that contradicts them? Small differences of wording or "
+            "in character_remembers nor in the situation, or that contradicts them? Answer yes too if the character states "
+            "something about their own family, marriage or past that is in neither. Small differences of wording or "
             "translation do not count, nor do feelings, plans, questions, guesses, or saying they do not know.")
         state = {"character": name, "situation": " ".join([*self.life, self.situation]),
                  "character_remembers": f"{self.memory.excerpts(self.memory.latest)}\n{recalled}",
@@ -239,9 +246,18 @@ class Conversation:
         else:
             # A slip of detail is better than a refusal, but a spoiler never is.
             small = [d for d in rejected if set(d["failed"]) == {"invents"} and d["failed"]["invents"] < 0.55]
-            text = min(small, key=lambda d: d["failed"]["invents"])["text"] if small else self._deflect()
+            text = min(small, key=lambda d: d["failed"]["invents"])["text"] if small else self._dodge(messages, message, recalled, rejected)
         self.history += [{"role": "user", "content": message}, {"role": "assistant", "content": text}]
         return Reply(text, rejected, text in (DEFLECT[self.language], *DEFLECT_MORE[self.language]), self.moods.get(text, "calm"))
+
+    def _dodge(self, messages: list[dict], message: str, recalled: str, rejected: list[dict]) -> str:
+        """Sidestep in the character's own way. A fixed line is only for when that fails as well."""
+        ask = message + DODGE.format(name=self.name, language=LANGUAGES[self.language], situation=self.situation)
+        text = shorten(self.client.chat([*messages[:-1], {"role": "user", "content": ask}]))
+        if failed := self.problems(message, text, recalled):
+            rejected.append({"text": text, "failed": failed})
+            return self._deflect()
+        return text
 
     def _deflect(self) -> str:
         """A line that gives nothing away, and not the one used last."""

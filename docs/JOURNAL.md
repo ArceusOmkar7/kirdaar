@@ -105,6 +105,16 @@ We only saw it by looking at a screenshot of a real conversation.
 keyless searches once a shared daily limit is used up, so we use Open Library. It knows Hindi and Marathi titles, but a messy file name
 ("the guide rk narayan") did not find the novel, so readers can correct the words and search again.
 
+**Too much scrolling.** The app was a set of long pages. Now each screen fills the window: books are swiped through, chapters are turned a page at
+a time, and chapters and people open as panels. Only a long talk, or a long form on a small screen, moves inside its own space. Three things went
+wrong, all found by measuring rather than looking:
+
+- Pages were counted before the book's font had arrived, so the last 6 of 40 pages of Dracula's first chapter could not be reached.
+- With the keyboard open, pressing Send moved the layout, and the tap landed on nothing.
+- The talk screen was slightly wider than the phone. It had been in the reader's screenshots all along.
+
+**Say it, check it, send it.** Speech used to go straight to the character, misheard words and all. It now lands in the text box first.
+
 ## Any book
 
 **Uploads.** A reader can add an English EPUB. It stays in their browser. Each chapter they finish is worked out in 5 to 20 seconds for
@@ -135,7 +145,9 @@ the book names them. Asking Prism whether two passages had the same narrator did
 
 **"What is your wife's name?"** Three chapters in, the book has not mentioned a wife. The same hero first said he had been married once and it
 didn't last, which is made up, and then fell back to "I cannot answer that". Neither is what a person would say. Someone asked about a thing the
-book hasn't told yet should dodge the way they would in life: change the subject, or ask why you want to know. (Being worked on.)
+book hasn't told yet should dodge the way they would in life: change the subject, or ask why you want to know. Characters are now told not to confirm or deny such things, the check
+for inventions covers their own family and past, and when every answer fails they get one more try at a dodge in their own words. The fixed line is
+only for when that fails too. Not yet tried against the live model.
 
 ## Mistakes in how we worked
 
@@ -159,4 +171,4 @@ book hasn't told yet should dodge the way they would in life: change the subject
 - Books readers add are not checked by anyone, so their people slip up more than ours. They have been tried on the
   opening chapters of three novels only, and work only in English.
 - The microphone has not been tried with background noise, or on an iPhone.
-- Next: screens that fill the phone or the browser window with no scrolling, with books to swipe through and pages to turn.
+- The full-window screens have been tried in Chromium at phone, sideways and desktop sizes, not yet on an iPhone.

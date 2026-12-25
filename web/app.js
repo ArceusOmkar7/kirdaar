@@ -14,7 +14,6 @@ const save = () => { try { localStorage.kirdaar = JSON.stringify(saved); } catch
 
 let books, book, mine, talk, recorder, clock, busy = false;
 let visit = 0; // goes up on every screen change, so late replies are ignored
-let watcher;
 
 async function ask(path, options) {
   let r;
@@ -33,15 +32,20 @@ const post = (path, body) => api(path, { method: "POST", headers: { "Content-Typ
 
 /* Screens */
 
+// Put an element in a book's own colours.
+function dress(e, b) {
+  if (b) e.dataset.book = b.mine ? "own" : b.id; else delete e.dataset.book;
+  if (b?.mine) e.dataset.look = b.look; else delete e.dataset.look;
+}
+
 function show(id) {
   document.body.dataset.screen = id;
   const inside = book && id !== "shelf" && id !== "add";
-  if (inside) document.body.dataset.book = book.mine ? "own" : book.id; else delete document.body.dataset.book;
-  if (inside && book.mine) document.body.dataset.look = book.look; else delete document.body.dataset.look;
+  dress(document.body, inside ? book : null);
   for (const m of document.querySelectorAll("main")) m.hidden = m.id !== id;
   document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue(id === "talk" ? "--sky" : "--paper").trim();
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
   for (const e of document.querySelectorAll(`#${id} [data-in]:not(.in)`)) arrivals.observe(e);
-  slide();
 }
 
 document.addEventListener("click", e => {
@@ -60,7 +64,7 @@ theme();
 
 const arrivals = new IntersectionObserver(seen => seen.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add("in"); arrivals.unobserve(e.target); }
-}), { rootMargin: "0px 0px -8% 0px" });
+}));
 
 const STROKES = {
   ring: ["0 0 300 110", "M168 9 C84 2 10 24 9 58 C8 92 88 106 164 102 C240 98 293 78 291 48 C288 18 206 4 122 14", "M150 14 C80 12 20 32 20 58 C20 86 96 98 160 95"],
@@ -90,23 +94,19 @@ const steps = title => title.split(" ").reduce((lines, w) => { // a short word s
   return lines;
 }, []).map(l => make("span", { textContent: `${l} ` }));
 
-let sliding;
-function slide() {
-  if (sliding) return;
-  sliding = requestAnimationFrame(() => {
-    sliding = 0;
-    if (!$("read").hidden) $("read").style.setProperty("--p", Math.min(1, scrollY / Math.max(1, $("page").offsetHeight - innerHeight * .6)));
-    else for (const a of document.querySelectorAll("#home .art, #shelf .art")) {
-      const r = a.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < innerHeight) a.style.setProperty("--p", a.id === "scene" ? Math.min(1, scrollY / r.height) : (Math.max(-1, Math.min(1, 1 - (r.top + r.height / 2) / (innerHeight / 2))) * .5).toFixed(3));
-    }
-  });
+/* Every screen fills the window. On a phone, the browser's own bar can be hidden too. */
+
+const root = document.documentElement, alone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)");
+if (root.requestFullscreen && !alone.matches) for (const t of document.querySelectorAll(".tools")) {
+  const b = make("button", { className: "whole", ariaLabel: "Fill the whole screen" });
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/></svg>';
+  b.onclick = () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  t.append(b);
 }
-addEventListener("scroll", slide, { passive: true });
 
 async function route() {
   const here = ++visit;
-  recorder?.stop(); hush(); watcher?.disconnect();
+  recorder?.stop(); hush();
   let [, slug, screen, number, who] = location.hash.split("/");
   if (slug === "read" || slug === "talk") return location.replace(`#/dracula/${[slug, screen, number].filter(Boolean).join("/")}`);
   const n = Number(number);
@@ -120,7 +120,7 @@ async function route() {
     mine = saved.books[slug] ??= { at: 1, finished: 0, places: {} };
     if (screen === "read" && n >= 1 && n <= book.labels.length) await read(n, here);
     else if (screen === "talk" && who) await meet(n, who, here);
-    else await home(here);
+    else shelf(book);
   } catch (e) {
     if (here !== visit) return;
     $("problemText").textContent = e.message; show("problem");
@@ -131,27 +131,73 @@ const link = (...parts) => `#/${[book.id, ...parts].join("/")}`;
 const label = n => book.labels[n - 1];
 const mid = n => label(n).replace(/^Chapter/, "chapter");
 
-function shelf() {
-  $("books").replaceChildren(...books.map(b => {
-    const at = saved.books[b.id], started = at?.finished || at?.places[at.at];
-    const a = make("a", { className: "book", href: `#/${b.id}` },
-      draw(b.scene || b.id, make("div", { className: "art" })), make("strong", {}, ...steps(b.title)),
-      make("small", { textContent: b.author.split(",")[0] || "Your book" }),
-      ...(started ? [make("small", { className: "at", textContent: `You're at ${b.labels[at.at - 1].replace(/^Chapter/, "chapter")}` })] : []));
-    a.dataset.book = b.mine ? "own" : b.id; if (b.mine) a.dataset.look = b.look;
-    a.dataset.in = "";
-    return a;
-  }));
-  const ring = document.querySelector("#shelf .ringed");
-  if (!ring.querySelector("svg")) ring.append(stroke("ring", 5));
-  document.querySelector("#shelf .steps").dataset.in = "";
+/* The books, one to a screen. Swipe, use the arrows, or the arrow keys. */
+
+const slides = $("slides");
+function shelf(at = null) {
+  const about = (cls, ...kids) => { const e = make("section", { className: `slide ${cls}` }, ...kids); return e; };
+  const go = make("button", { className: "pill", textContent: "Choose a book" }); go.onclick = () => flip(1);
+  const talk = make("em", { className: "ringed", textContent: "talk" }); talk.append(stroke("ring", 5));
+  const intro = about("words-only", make("h1", { className: "steps" }, make("span", { textContent: "Read a chapter. " }), make("span", {}, "Then ", talk, " "), make("span", { textContent: "to the people " }), make("span", { textContent: "in it." })),
+    make("p", { className: "pencil aside", textContent: "They only know what you've read." }), go,
+    make("div", { className: "cast", ariaHidden: "true" }, ...["mina", "raskolnikov", "jonathan"].map(id => draw(id, make("div", { className: "who" })))));
+  const add = about("words-only", make("h2", { className: "steps" }, make("span", { textContent: "Add " }), make("span", { textContent: "your own " }), make("span", { textContent: "book." })),
+    make("p", { className: "lead", textContent: "Any English EPUB you're allowed to use. It stays in this browser." }), make("a", { className: "pill", href: "#/add", textContent: "Add a book" }));
+  slides.replaceChildren(intro, ...books.map(b => {
+    const mark = saved.books[b.id], started = mark?.finished || mark?.places[mark.at], n = mark?.at || 1;
+    const title = make("h2", { className: "title" }, ...steps(b.title));
+    title.style.setProperty("--long", Math.max(...[...title.children].map((l, i) => l.textContent.trim().length + (i ? 1.6 : 0))));
+    const chapters = make("button", { className: "line", textContent: "Chapters" }), folk = make("button", { className: "line", textContent: "People" });
+    chapters.onclick = () => { open_(b); road(); $("chapters").showModal(); };
+    folk.onclick = () => { open_(b); $("folk").showModal(); people(b); };
+    const s = about("one", draw(b.scene || b.id, make("div", { className: "art" })),
+      make("div", { className: "words" }, title, make("p", { className: "by", textContent: b.author ? `by ${b.author.split(",")[0]}` : "" }), make("p", { className: "lead", textContent: b.about }),
+        make("div", { className: "acts" }, make("a", { className: "pill", href: `#/${b.id}/read/${n}`, textContent: started ? `Continue ${b.labels[n - 1].replace(/^[A-Z]/, c => /^Chapter/.test(b.labels[n - 1]) ? c.toLowerCase() : c)}` : "Start reading" }), chapters, folk)));
+    dress(s, b); s.dataset.id = b.id; s.dataset.tone = ["dracula", "moonlit", "storm"].includes(b.mine ? b.look : b.id) ? "dark" : "light";
+    return s;
+  }), add);
   document.title = "Kirdaar: talk to the people in your book";
-  show("shelf"); scrollTo(0, 0);
+  show("shelf");
+  const start = at || books.find(b => b.id === saved.last && saved.books[b.id]);
+  const k = start ? 1 + books.indexOf(start) : 0;
+  slides.scrollTo({ left: k * slides.clientWidth, behavior: "instant" });
+  settle(true);
+}
+
+function open_(b) {
+  book = b; mine = saved.books[b.id] ??= { at: 1, finished: 0, places: {} };
+  dress($("chapters"), b); dress($("folk"), b);
+}
+
+let shown = -1;
+const nowAt = () => Math.round(slides.scrollLeft / Math.max(1, slides.clientWidth));
+function flip(by) { slides.scrollTo({ left: (nowAt() + by) * slides.clientWidth, behavior: calm.matches ? "instant" : "smooth" }); }
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function settle(again) {
+  const k = nowAt(), s = slides.children[k];
+  for (const [i, e] of [...slides.children].entries()) e.style.setProperty("--p", ((slides.scrollLeft / slides.clientWidth - i) * .6).toFixed(3));
+  if (k === shown && !again || !s) return;
+  shown = k;
+  $("shelf").dataset.tone = s.dataset.tone || ""; $("shelf").dataset.kind = s.dataset.id ? "book" : "words";
+  $("count").textContent = `${k + 1} / ${slides.children.length}`;
+  $("left").disabled = k === 0; $("right").disabled = k === slides.children.length - 1;
+  s.classList.add("in");
+  const b = books.find(x => x.id === s.dataset.id);
+  if (b) { saved.last = b.id; save(); }
+  history.replaceState(null, "", b ? `#/${b.id}` : "#/");
+}
+slides.addEventListener("scroll", () => settle(), { passive: true });
+document.querySelector("#shelf .mast").onclick = e => { e.preventDefault(); flip(-nowAt()); };
+$("left").onclick = () => flip(-1); $("right").onclick = () => flip(1);
+for (const d of document.querySelectorAll("dialog")) {
+  d.querySelector(".shut").onclick = () => d.close();
+  d.onclick = e => { if (e.target === d) d.close(); };
 }
 
 // The chapters, as beads on a winding road.
 function road() {
-  const width = 360, across = 8, gap = width / across, high = 58, ns = "http://www.w3.org/2000/svg";
+  const many = book.labels.length, tall = innerWidth < 620;
+  const across = tall ? (many > 56 ? 9 : 8) : many > 40 ? 18 : 12, gap = 45, width = gap * across, high = 58, ns = "http://www.w3.org/2000/svg";
   const at = i => {
     const row = Math.floor(i / across), k = i % across, x = gap * (k + .5);
     return [row % 2 ? width - x : x, 30 + row * high + Math.sin(i * 1.15) * 8];
@@ -174,31 +220,23 @@ function road() {
       el("circle", { cx: x, cy: y, r: 13 }), el("text", { x, y: y + 4 }, String(own))));
   });
   $("road").replaceChildren(svg);
-}
-
-async function home(here) {
-  document.title = `${book.title}, Kirdaar`;
-  $("title").replaceChildren(...steps(book.title));
-  $("title").style.setProperty("--long", Math.max(...[...$("title").children].map((l, i) => l.textContent.trim().length + (i ? 1.6 : 0))));
-  $("author").textContent = book.author ? `by ${book.author}` : "";
-  $("about").textContent = book.about;
   $("note").hidden = !!book.mine; $("mineNote").hidden = !book.mine;
   if (!book.mine) $("note").textContent = `Before you start: ${book.content_note.replace(/^A (.*?): /, "").replace(/^./, c => c.toLowerCase())}`;
-  $("resume").textContent = mine.finished || mine.places[mine.at] ? `Continue ${mid(mine.at)}` : "Start reading";
-  $("resume").href = link("read", mine.at);
-  $("finished").replaceChildren(...["nothing yet", ...book.labels].map((l, i) =>
-    make("option", { value: i, textContent: l.replace(/^Chapter/, "chapter") })));
+  $("finished").replaceChildren(...["nothing yet", ...book.labels].map((l, i) => make("option", { value: i, textContent: l.replace(/^Chapter/, "chapter") })));
   $("finished").value = mine.finished;
+}
+
+// Who can be talked to, in the panel over a book.
+async function people(b) {
+  const say = (title, text) => $("homePeople").replaceChildren(panel(title, text));
+  if (!mine.finished) return say("Nobody yet", "Finish a chapter, and the people in it will be waiting here.");
+  if (b.mine) return $("homePeople").replaceChildren(...found(mine.finished));
+  const at = Math.min(mine.finished, b.last_talk);
   $("homePeople").replaceChildren();
-  if ($("scene").dataset.of !== book.id) { $("scene").dataset.of = book.id; $("scene").innerHTML = ""; draw(book.scene || book.id, $("scene")); }
-  road();
-  show("home"); scrollTo(0, 0);
-  if (!mine.finished) return;
-  if (book.mine) { $("homePeople").replaceChildren(...found(mine.finished)); return show("home"); }
-  const at = Math.min(mine.finished, book.last_talk);
-  const { people } = await api(`/api/books/${book.id}/chapters/${at}`);
-  if (here !== visit) return;
-  $("homePeople").replaceChildren(...waiting(at, people)); show("home");
+  try {
+    const c = await api(`/api/books/${b.id}/chapters/${at}`);
+    if (book === b) $("homePeople").replaceChildren(...waiting(at, c.people));
+  } catch (e) { say("They can't be reached", e.message); }
 }
 
 /* Books readers add. They live in this browser only (IndexedDB): the text in one place,
@@ -301,15 +339,15 @@ async function find(n) {
 
 function redraw(b) {
   if (book !== b) return;
-  if (!$("read").hidden) { $("end").replaceChildren(...found(mine.at)); show("read"); }
-  else if (!$("home").hidden && mine.finished) { $("homePeople").replaceChildren(...found(mine.finished)); show("home"); }
+  if (!$("read").hidden) $("end").replaceChildren(...found(mine.at));
+  else if ($("folk").open && mine.finished) $("homePeople").replaceChildren(...found(mine.finished));
 }
 
 /* Adding a book: choose the file, say which book it is, and that's all. */
 
 function add() {
   document.title = "Add your own book";
-  document.querySelector("#add .steps").dataset.in = "";
+  document.querySelector("#add .steps").hidden = false;
   const file = make("input", { type: "file", accept: ".epub,application/epub+zip", id: "file", className: "sr" });
   const pick = make("label", { className: "pill", htmlFor: "file", textContent: "Choose an EPUB" });
   const tell = make("p", { className: "pencil tell", role: "status" });
@@ -340,7 +378,7 @@ function which(got) {
     try {
       const books = await api(`/api/own/search?${new URLSearchParams({ title: title.value.trim(), author: author.value.trim(), isbn: got.isbn })}`);
       tell.textContent = books.length ? "Is it one of these? Tap it to fill in the details." : "Not in the list. Check the words, or just add it as it is.";
-      list.replaceChildren(...books.map(b => {
+      list.replaceChildren(...books.slice(0, 3).map(b => {
         const m = make("button", { type: "button", className: "match" }, b.cover ? make("img", { src: b.cover, alt: "", loading: "lazy", onerror: e => e.target.replaceWith(make("span", { className: "nocover" })) }) : make("span", { className: "nocover" }),
           make("span", {}, make("strong", { textContent: b.title }), make("small", { textContent: [b.author, b.year].filter(Boolean).join(", ") })));
         m.onclick = () => { title.value = b.title; author.value = b.author; got.isbn = ""; for (const x of list.children) x.classList.toggle("chosen", x === m); };
@@ -364,6 +402,7 @@ function which(got) {
       if (here === visit) location.hash = `#/${b.id}`;
     } catch (e) { if (here === visit) { use.disabled = false; tell.textContent = e.message; } }
   };
+  document.querySelector("#add .steps").hidden = true;
   $("addBody").replaceChildren(make("p", { className: "lead", textContent: got.sure ? "Is this the book?" : "Which book is this? The file doesn't say clearly." }),
     make("p", { className: "soft small", textContent: `${got.chapters.length} chapters found.` }), form, tell, list, use);
   look();
@@ -372,8 +411,9 @@ function which(got) {
 $("finished").onchange = e => {
   mine.finished = +e.target.value;
   mine.at = Math.min(mine.finished + 1, book.labels.length);
-  save(); route();
+  save(); road();
 };
+$("chapters").addEventListener("close", () => { if (!$("shelf").hidden && book) shelf(book); }); // the button may say another chapter now
 
 /* Reading */
 
@@ -382,7 +422,6 @@ const sentence = t => /[a-z]/.test(t) ? t : t.toLowerCase().replace(/(^|[\s.“(
 async function read(n, here) {
   const c = book.mine ? await owned.chapter(book, n) : await api(`/api/books/${book.id}/chapters/${n}`);
   if (here !== visit) return;
-  $("readWhere").textContent = label(n);
   $("toBook").textContent = book.title; $("toBook").href = link();
   document.title = `${label(n)}, ${book.title}`;
   const open = make("div", { className: "open" }, make("h1", {}, ...label(n).split(/,? (?=chapter|\d)/).map(l => make("span", { textContent: `${l.replace(/^c/, "C")} ` }))), stroke("under", 5));
@@ -391,38 +430,79 @@ async function read(n, here) {
     [...(s.title ? [make("h2", { textContent: sentence(s.title) })] : []), ...s.paragraphs.map(p => make("p", { textContent: p }))]));
   $("page").lang = "en";
   [...$("page").querySelectorAll("p")].find(p => p.textContent.length > 120)?.classList.add("first");
-  $("read").classList.toggle("nobody-here", !book.mine && !c.people.length);
   $("end").replaceChildren(...(book.mine ? found(n) : waiting(n, c.people)));
   $("prev").hidden = n === 1; $("prev").href = link("read", n - 1);
   $("next").hidden = n === book.labels.length; $("next").href = link("read", n + 1);
   mine.at = n; save();
   show("read");
-  const place = mine.places[n] || 0;
-  scrollTo(0, place * $("page").offsetHeight);
-  // Reaching the end of the text is what finishes a chapter.
-  watcher = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting || here !== visit) return;
-    if (n > mine.finished) { mine.finished = n; save(); }
-  });
-  watcher.observe($("end").firstChild || $("next"));
+  paginate(mine.places[n] || 0);
 }
 
-let resting;
-addEventListener("scroll", () => {
-  if ($("read").hidden) return;
-  clearTimeout(resting);
-  const here = visit;
-  resting = setTimeout(() => {
-    if (here !== visit) return;
-    mine.places[mine.at] = Math.min(scrollY / $("page").offsetHeight, 1); save();
-  }, 200);
+/* A chapter is laid out in columns as wide as the window, and turned a page at a time.
+   After the last page come the people. */
+
+let page = 0, pages = 1, step = 0;
+function paginate(place) {
+  const view = $("view"), text = $("page");
+  if (!view.clientWidth) return;
+  const two = view.clientWidth > 840, gap = two ? 88 : 48, width = view.clientWidth - 2 * parseFloat(getComputedStyle(text).paddingLeft);
+  text.style.columnGap = `${gap}px`;
+  text.style.columnWidth = `${Math.floor(two ? (width - gap) / 2 : width)}px`;
+  step = width + gap;
+  count();
+  turn(place >= 1 ? pages : Math.min(pages - 1, Math.round(place * pages)), true);
+}
+
+// Where the last words are. Counted again on every turn: a font that arrives late makes a chapter longer.
+function count() {
+  const last = document.createRange();
+  last.selectNodeContents($("page").lastElementChild);
+  const ends = Math.max(...[...last.getClientRects()].map(r => r.right)), start = $("page").getBoundingClientRect().left;
+  pages = Math.max(1, Math.ceil((ends - start) / step - .01));
+}
+
+function turn(to, at_once = false) {
+  if (!at_once && page < pages) count();
+  page = Math.max(0, Math.min(pages, to));
+  $("view").classList.toggle("still", at_once);
+  $("page").style.transform = `translate3d(${-Math.min(page, pages) * step}px,0,0)`;
+  $("read").classList.toggle("over", page === pages);
+  $("last").inert = page !== pages; $("page").inert = page === pages;
+  $("where").textContent = page === pages ? "End of the chapter" : `${label(mine.at)} · ${page + 1} of ${pages}`;
+  $("back1").disabled = page === 0; $("on1").disabled = page === pages;
+  $("read").style.setProperty("--p", page / pages);
+  mine.places[mine.at] = page / pages;
+  if (page === pages && mine.at > mine.finished) mine.finished = mine.at; // turning past the last page finishes a chapter
+  save();
+}
+$("back1").onclick = () => turn(page - 1); $("on1").onclick = () => turn(page + 1);
+addEventListener("resize", () => { if (!$("read").hidden) paginate(page / pages); else if (!$("shelf").hidden) slides.scrollTo({ left: shown * slides.clientWidth, behavior: "instant" }); });
+document.fonts?.addEventListener("loadingdone", () => { if (!$("read").hidden) paginate(page / pages); });
+addEventListener("keydown", e => {
+  if (e.target.closest("input,select,textarea") || document.querySelector("dialog[open]")) return;
+  const by = { ArrowRight: 1, PageDown: 1, " ": 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+  if (!by || e.key === " " && e.target.closest("button,a")) return;
+  if (!$("read").hidden) { e.preventDefault(); turn(page + by); } else if (!$("shelf").hidden) { e.preventDefault(); flip(by); }
+});
+let from = null;
+$("view").addEventListener("touchstart", e => { from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+$("view").addEventListener("touchend", e => {
+  if (!from) return;
+  const x = e.changedTouches[0].clientX - from[0], y = e.changedTouches[0].clientY - from[1];
+  from = null;
+  if (Math.abs(x) > 42 && Math.abs(x) > 1.4 * Math.abs(y)) turn(page + (x < 0 ? 1 : -1));
 }, { passive: true });
+// A tap near the edge of the text turns the page too.
+$("page").addEventListener("click", e => {
+  if (String(getSelection())) return;
+  const x = e.clientX / innerWidth;
+  if (x > .7) turn(page + 1); else if (x < .3) turn(page - 1);
+});
 
 function resize(by) {
-  const place = scrollY / $("page").offsetHeight;
   saved.size = Math.min(1.75, Math.max(.95, saved.size + by)); save();
-  document.documentElement.style.setProperty("--size", `${saved.size}rem`);
-  if (by) scrollTo(0, place * $("page").offsetHeight);
+  root.style.setProperty("--size", `${saved.size}rem`);
+  if (by) paginate(page / pages);
 }
 $("smaller").onclick = () => resize(-.1);
 $("bigger").onclick = () => resize(.1);
@@ -437,19 +517,18 @@ function waiting(n, people) {
     input.onchange = () => { saved.language = code; save(); speakIn(); };
     return make("label", { className: "pick" }, input, make("span", { textContent: label, lang: code }));
   });
-  const cards = people.map((p, i) => {
+  const cards = people.map(p => {
     const line = make("q");
     lines.push([line, p.opening]);
     const a = make("a", { className: "person", href: link("talk", n, p.id) }, draw(portrait(p.id), make("div", { className: "who" })),
       make("div", {}, line, make("span", { className: "go", textContent: `Talk to ${short(p.name)}` })));
-    a.dataset.in = ""; a.style.setProperty("--wait", `${i * .12}s`);
     return a;
   });
   const speakIn = () => lines.forEach(([line, opening]) => { line.textContent = opening[saved.language]; line.lang = saved.language; });
   speakIn();
   const heading = people.length > 1 ? "They're here, if you'd like to talk" : `${short(people[0].name)} is here, if you'd like to talk`;
   return [make("div", { className: "people" }, make("h2", { textContent: heading }),
-    make("fieldset", { className: "langs" }, make("legend", { className: "sr", textContent: "Language to talk in" }), ...choose), ...cards)];
+    make("fieldset", { className: "langs" }, make("legend", { className: "sr", textContent: "Language to talk in" }), ...choose), make("div", { className: "folk" }, ...cards))];
 }
 
 /* Talking */
@@ -476,7 +555,7 @@ async function meet(n, who, here) {
   }));
   $("talkWhere").textContent = `${book.title}, end of ${mid(n)}`;
   $("back").href = link("read", n); $("onward").href = link("read", n + 1);
-  $("log").replaceChildren(); $("text").value = "";
+  $("log").replaceChildren(); $("text").value = ""; grow();
   setBusy(false, `Ask ${short(talk.name)} anything, or tell them something they don't know.`);
   show("talk"); scrollTo(0, 0); $("who").focus();
   answer(talk.opening);
@@ -688,7 +767,9 @@ async function heard(blob, early) {
     if (!r?.text) r = await listenTo(blob);
     if (here !== visit) return;
     if (!r.text) return setBusy(false, "I didn't catch that. Try again.");
-    await say(r.text);
+    // Into the box, not straight to them: a misheard word can be put right first.
+    $("text").value = `${$("text").value.trim()} ${r.text}`.trim().slice(0, 600);
+    grow(); setBusy(false, "Is that right? Change it if not, then send."); $("send").focus();
   } catch (e) { if (here === visit) setBusy(false, e.message); }
 }
 
@@ -786,11 +867,20 @@ $("mic").onclick = async () => {
   }, 1000);
 };
 
+const grow = () => {
+  const t = $("text");
+  $("form").classList.toggle("ready", !!t.value.trim()); // first, as it makes the box narrower
+  t.style.height = "auto"; t.style.height = `${Math.min(t.scrollHeight, 132)}px`;
+};
+$("text").oninput = grow;
+$("send").onpointerdown = e => e.preventDefault(); // keep the keyboard, and the layout, still until the tap lands
+$("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } };
 $("form").onsubmit = e => {
   e.preventDefault();
   const text = $("text").value.trim();
   if (!text || busy || recorder) return;
-  $("text").value = ""; say(text);
+  $("text").value = ""; grow(); say(text);
+  if (matchMedia("(pointer: coarse)").matches) document.activeElement.blur(); // put the phone's keyboard away, so they can be seen
 };
 
 resize(0);
