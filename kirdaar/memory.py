@@ -1,0 +1,381 @@
+"""What a character recalls when asked something: python -m kirdaar.memory [slug]
+
+A Memory is built only from Book.known(), so the two limits are applied before
+anything is searched or ranked. Documents are cut into short passages. Each turn,
+the passages nearest the question are found by meaning (embeddings, which work
+across languages) with a small bonus for matching words and names, then returned
+with their neighbours, so the character reads scenes and not fragments.
+
+Vectors are cached on disk by a hash of the exact text embedded, so changed text
+is simply embedded again and nothing can go stale. Running this file fills the
+cache; otherwise the first question does it.
+"""
+import hashlib
+import math
+import operator
+import re
+import sys
+import threading
+import unicodedata
+from array import array
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+from .book import BOOKS, Book
+from .epub import Segment
+
+MODEL = "embeddinggemma-2"
+DIMENSIONS = 768
+WORDS = 50          # aim for passages of about this many words
+RECENT = 450        # words of the latest events that are always in the prompt
+RECALLED = 2000     # words brought back for each question
+BATCH = 64
+WORD_BONUS = 0.06   # what a full match on words and names adds to a cosine
+EARLIER = 0.35      # weight of the question read together with the previous turn
+NEIGHBOUR = 0.3     # weight of the better neighbour: answers sit near what names them
+
+DATE = re.compile(r"[“\"(]*((?:\d{1,2} [A-Z][a-z]+|[A-Z][a-z]+ \d{1,2})(?=[\s,.—]))")
+MONTH = re.compile(r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec")
+STOP = set("""a about after again all am an and any are as at be became because been before being but by came can
+could did do does done down for from get go had has have he her here him his how i if in into is it its just know
+like made make me more my no not now of off on once one or our out over own said saw say see she so some such tell
+than that the their them then there these they thing think this those to told too up us very was we went were what
+when where which who whom why will with would you your mr mrs miss dr happen happened anything something""".split())
+
+
+@dataclass(frozen=True)
+class Passage:
+    document: str            # segment id, without any paragraph range
+    paragraphs: tuple[int, int]  # first and last paragraph, from 1
+    title: str
+    date: str
+    text: str
+    follows: bool            # continues the passage before it, with nothing left out
+
+    @property
+    def words(self) -> int:
+        return len(self.text.split())
+
+
+def clean_title(title: str) -> str:
+    """Drop editor's notes such as "(Unopened by her.)": the writer could not know that."""
+    return " ".join(re.sub(r"\([^)]*\)", " ", title).split()).rstrip(". ")
+
+
+def _pieces(text: str) -> list[str]:
+    """Cut a long paragraph at sentence ends."""
+    pieces, size = [[]], 0
+    for sentence in re.split(r"(?<=[.!?][”\"’])\s+|(?<=[.!?])\s+", text):
+        n = len(sentence.split())
+        if size and size + n > WORDS:
+            pieces.append([])
+            size = 0
+        pieces[-1].append(sentence)
+        size += n
+    if len(pieces) > 1 and len(" ".join(pieces[-1]).split()) < WORDS // 4:
+        pieces[-2:] = [pieces[-2] + pieces[-1]]
+    return [" ".join(p) for p in pieces]
+
+
+def numbered(s: Segment) -> tuple[str, list[int]]:
+    """A document's own id, and the number of each paragraph held.
+
+    A partly known document has an id like "21.1:43-54,56-64" and holds only
+    those paragraphs."""
+    document, _, ranges = s.id.partition(":")
+    if not ranges:
+        return document, list(range(1, len(s.paragraphs) + 1))
+    numbers = [n for r in ranges.split(",") for a, b in [r.split("-")] for n in range(int(a), int(b) + 1)]
+    if len(numbers) != len(s.paragraphs):
+        raise ValueError(f"{s.id} holds {len(s.paragraphs)} paragraphs")
+    return document, numbers
+
+
+def split(segments: list[Segment]) -> list[Passage]:
+    """Cut documents into passages, never joining text across a missing paragraph."""
+    passages: list[Passage] = []
+    for s in segments:
+        document, numbers = numbered(s)
+        title = clean_title(s.title) + (" (the part you know)" if ":" in s.id else "")
+        date, opened, held, span, follows = "", "", [], [0, 0], False
+
+        def close():
+            nonlocal follows
+            if held:
+                passages.append(Passage(document, tuple(span), title, opened, "\n".join(held), follows))
+                held.clear()
+                follows = True
+
+        for number, paragraph in zip(numbers, s.paragraphs):
+            if span[1] and number > span[1] + 1:
+                close()
+                date, follows = "", False
+            m = DATE.match(paragraph)
+            dated = bool(m and MONTH.search(m[1]))
+            for piece in _pieces(paragraph):
+                size = sum(len(h.split()) for h in held)
+                if size and (size + len(piece.split()) > WORDS * 1.25 or dated and size > WORDS // 3):
+                    close()
+                if dated:
+                    date, dated = m[1], False
+                if not held:
+                    opened, span = date, [number, number]
+                held.append(piece)
+                span[1] = number
+        close()
+    return passages
+
+
+# --- Names across scripts -------------------------------------------------
+
+_INDIC = dict(zip("कखगघचछजझटठडढणतथदधनपफबभमयरलळवशषसहंङञ",
+                  "kkggccjjttddnttddnpfbbmyrllvssshnnn"))
+_VOWEL_SIGNS = {chr(c) for c in range(0x0904, 0x0915)}
+
+
+def _indic(word: str) -> str:
+    """Consonants of a Devanagari or Gujarati word. The two blocks run parallel."""
+    out = ""
+    for i, ch in enumerate(unicodedata.normalize("NFD", word)):
+        if "\u0a80" <= ch <= "\u0aff":
+            ch = chr(ord(ch) - 0x180)
+        if ch in _INDIC:
+            out += _INDIC[ch]
+        elif not i and ch in _VOWEL_SIGNS:
+            out += "a"
+    out = re.sub(r"(?<=[vkgtdpb])h", "", out)
+    return re.sub(r"(.)\1+", r"\1", out)
+
+
+def _latin(word: str) -> str:
+    """The same rough consonants for an English word."""
+    w = re.sub(r"[^a-z]", "", word.lower())
+    for a, b in (("sch", "s"), ("tch", "c"), ("ph", "f"), ("ck", "k"), ("sh", "s"), ("th", "t"), ("wh", "v"),
+                 ("gh", "g"), ("kh", "k"), ("zh", "j"), ("qu", "kv"), ("x", "ks"), ("ch", "C"), ("w", "v"), ("z", "j")):
+        w = w.replace(a, b)
+    w = re.sub(r"c(?=[eiy])", "s", w).replace("c", "k").replace("C", "c").replace("q", "k")
+    first = "a" if w[:1] in tuple("aeiou") else ""
+    w = first + re.sub(r"[aeiou]|(?<!^)y", "", w)
+    return re.sub(r"(.)\1+", r"\1", w)
+
+
+def _stem(word: str) -> str:
+    word = word.lower().replace("’", "'").removesuffix("'s").strip("'")
+    for end in ("ing", "ed", "es", "s"):
+        if len(word) > len(end) + 3 and word.endswith(end):
+            return word[:-len(end)]
+    return word
+
+
+def _terms(text: str) -> list[str]:
+    return [_stem(w) for w in re.findall(r"[A-Za-z][A-Za-z’']*", text) if w.lower() not in STOP]
+
+
+def names_in(text: str) -> Counter:
+    """Capitalised words that are not merely starting a sentence."""
+    found = Counter(re.findall(r"(?<=[a-z,;] )((?:(?:Mr|Mrs|Miss|Dr)\.? )?[A-Z][a-z]{2,}(?:[ -](?:[A-Z][a-z]+))*)", text))
+    return Counter({n: c for n, c in found.items() if not MONTH.fullmatch(n[:3])})
+
+
+# --- Vectors ----------------------------------------------------------------
+
+class Vectors:
+    """Unit vectors on disk, one byte per dimension, keyed by a hash of the text."""
+    SIZE = 16 + DIMENSIONS
+
+    def __init__(self, path: Path):
+        self.path, self.lock, self.by_key = path, threading.Lock(), {}
+        if path.exists():
+            data = path.read_bytes()
+            for i in range(0, len(data) - self.SIZE + 1, self.SIZE):
+                self.by_key[data[i:i + 16]] = self._unit(array("b", data[i + 16:i + self.SIZE]))
+
+    @staticmethod
+    def key(text: str) -> bytes:
+        return hashlib.sha256(f"{MODEL}\n{text}".encode()).digest()[:16]
+
+    @staticmethod
+    def _unit(v: array) -> tuple[array, float]:
+        """The bytes, and what to divide by to give them length 1."""
+        return v, math.sqrt(sum(x * x for x in v)) or 1.0
+
+    def get(self, client, texts: list[str]) -> list[tuple[array, float]]:
+        with self.lock:
+            keys = [self.key(t) for t in texts]
+            missing = list({k: t for k, t in zip(keys, texts) if k not in self.by_key}.items())
+            for i in range(0, len(missing), BATCH):
+                batch = missing[i:i + BATCH]
+                rows = b""
+                for (key, _), v in zip(batch, client.embed([t for _, t in batch]), strict=True):
+                    top = max(map(abs, v))
+                    small = array("b", (round(x / top * 127) for x in v))
+                    self.by_key[key] = self._unit(small)
+                    rows += key + small.tobytes()
+                self.path.parent.mkdir(exist_ok=True)
+                with open(self.path, "ab") as f:  # one write, as other processes may be adding too
+                    if torn := f.tell() % self.SIZE:  # a write was cut short: drop that record
+                        f.truncate(f.tell() - torn)
+                    f.write(rows)
+            return [self.by_key[k] for k in keys]
+
+
+try:
+    from math import sumprod as dot  # Python 3.12
+except ImportError:
+    def dot(a, b):
+        return sum(map(operator.mul, a, b))
+
+_caches: dict[Path, Vectors] = {}
+
+
+def vectors(book: Book) -> Vectors:
+    path = BOOKS / ".cache" / f"{Path(book.config['epub']).stem}.{MODEL}.bin"
+    return _caches.setdefault(path, Vectors(path))
+
+
+# --- Recall -----------------------------------------------------------------
+
+class Memory:
+    def __init__(self, book: Book, character: str, chapter: int):
+        self.documents = book.known(character, chapter)
+        self.passages = split(self.documents)
+        self.store = vectors(book)
+        text = "\n".join(p.text for p in self.passages)
+        self.names = {local: en for en, spellings in book.config["names"].items() if en in text
+                      for local in spellings.values()}
+        self.terms = [Counter(_terms(f"{p.title} {p.text}")) for p in self.passages]
+        seen = Counter(t for terms in self.terms for t in terms)
+        n = len(self.passages)
+        self.weight = {t: math.log(1 + (n - c + 0.5) / (c + 0.5)) for t, c in seen.items()}
+        self.average = sum(t.total() for t in self.terms) / max(n, 1)
+        self.sounds: dict[str, set[str]] = {}
+        for word in {w for name in names_in(text) for w in re.findall(r"[A-Z][a-z]{2,}", name)}:
+            if len(_latin(word)) >= 3 and _stem(word) in self.weight:
+                self.sounds.setdefault(_latin(word), set()).add(_stem(word))
+
+        self.latest = self._recent()
+
+    def _recent(self) -> set[int]:
+        """The latest events, always in mind."""
+        chosen, size = set(), 0
+        for i in range(len(self.passages) - 1, -1, -1):
+            size += self.passages[i].words
+            if chosen and size > RECENT:
+                break
+            chosen.add(i)
+        return chosen
+
+    def _together(self, i: int, j: int) -> bool:
+        """Whether two passages next to each other in the list are one run of text."""
+        return 0 <= i < j < len(self.passages) and self.passages[j].follows
+
+    def excerpts(self, chosen: set[int]) -> str:
+        """Passages in story order, under the title and date of their document."""
+        out, last = [], None
+        for i in sorted(chosen):
+            p = self.passages[i]
+            heading = f"[{p.title}{', ' + p.date if p.date else ''}]"
+            if last is not None and last == i - 1 and self._together(last, i) and (
+                    not p.date or p.date == self.passages[last].date):
+                out.append(p.text)
+            else:
+                out.append(f"\n{heading}\n{p.text}")
+            last = i
+        return "\n".join(out).strip()
+
+    def recall(self, client, question: str, before: str = "", words: int = RECALLED) -> str:
+        """What comes to mind on hearing this, apart from the latest events."""
+        try:
+            scores = self.scores(client, question, before)
+        except Exception as e:  # better to search by words alone than not to answer
+            print(f"Embedding failed, searching by words only: {e}", flush=True)
+            scores = self.word_scores(question, before)
+        return self.excerpts(self.choose(scores, words))
+
+    def choose(self, scores: list[float], words: int) -> set[int]:
+        chosen, size = set(), 0
+        for i in sorted(range(len(scores)), key=scores.__getitem__, reverse=True):
+            if size >= words or scores[i] <= 0:
+                break
+            for j in (i - 1, i, i + 1):
+                near = j == i or (self._together(j, i) if j < i else self._together(i, j))
+                if near and j not in chosen and j not in self.latest:
+                    chosen.add(j)
+                    size += self.passages[j].words
+        return chosen
+
+    def people(self, most: int = 50) -> list[str]:
+        """Names of people and places in these documents, commonest first."""
+        found = names_in("\n".join(p.text for p in self.passages))
+        names = [n for n, c in found.most_common(most) if c > 1]
+        return names + [n for n in dict.fromkeys(self.names.values()) if n not in names]
+
+    def query_terms(self, question: str) -> set[str]:
+        """Words to look for: English words, and names written in an Indian script."""
+        terms = set(_terms(question))
+        for local, en in self.names.items():
+            if local in question:
+                terms |= set(_terms(en))
+        for word in re.findall(r"[\u0900-\u0963\u0970-\u097f\u0a80-\u0ae3]+", question):
+            sound = _indic(word)
+            for i in range(len(sound), 2, -1):  # endings are joined on: मॉरिसबद्दल
+                if sound[:i] in self.sounds:
+                    if i == len(sound) or i >= 3 and len(sound) - i <= 5:
+                        terms |= self.sounds[sound[:i]]
+                    break
+        return {t for t in terms if t in self.weight}
+
+    def _words(self, question: str) -> list[float]:
+        """BM25 as a share of the best possible, 0 to 1."""
+        terms = self.query_terms(question)
+        best = sum(self.weight[t] for t in terms) * 2.2
+        if not best:
+            return [0.0] * len(self.passages)
+        out = []
+        for counts in self.terms:
+            norm = 1.2 * (0.25 + 0.75 * counts.total() / self.average)
+            out.append(sum(self.weight[t] * counts[t] * 2.2 / (counts[t] + norm) for t in terms if t in counts) / best)
+        return out
+
+    def prepare(self, client) -> list[tuple[array, float]]:
+        """Vectors for every passage, each read with the end of the one before it."""
+        texts = []
+        for i, p in enumerate(self.passages):
+            lead = self.passages[i - 1].text[-200:] + " " if self._together(i - 1, i) else ""
+            texts.append(f"title: none | text: {lead}{p.text}")
+        return self.store.get(client, texts)
+
+    def _blend(self, alone: list[float], together: list[float]) -> list[float]:
+        """Mix the question alone with the question in context, then let neighbours help."""
+        s = [(1 - EARLIER) * a + EARLIER * b for a, b in zip(alone, together)]
+        out = []
+        for i, x in enumerate(s):
+            near = [s[j] for j, joined in ((i - 1, self._together(i - 1, i)), (i + 1, self._together(i, i + 1))) if joined]
+            out.append((1 - NEIGHBOUR) * x + NEIGHBOUR * max(near) if near else x)
+        return out
+
+    def word_scores(self, question: str, before: str = "") -> list[float]:
+        return self._blend(self._words(question), self._words(f"{before} {question}"))
+
+    def scores(self, client, question: str, before: str = "") -> list[float]:
+        """How closely each passage bears on the question. `before` is the previous turn."""
+        asked = [question, f"{before}\n{question}"] if before else [question]
+        mine = self.prepare(client)
+        queries = client.embed([f"task: search result | query: {q}" for q in asked])
+        each = [[dot(q, v) / length + WORD_BONUS * w for (v, length), w in zip(mine, self._words(text))]
+                for q, text in zip(queries, asked)]
+        return self._blend(each[0], each[-1])
+
+
+def main(slug: str) -> None:
+    from .sarvam import Sarvam
+    book, client = Book(slug), Sarvam()
+    for character in book.characters:
+        memory = Memory(book, character, book.config["last_supported_chapter"])
+        memory.prepare(client)
+        print(f"{character}: {len(memory.passages)} passages")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "dracula")

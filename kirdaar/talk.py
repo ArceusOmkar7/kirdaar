@@ -3,6 +3,7 @@ import re
 from dataclasses import dataclass, field
 
 from .book import Book
+from .memory import Memory
 
 LANGUAGES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}
 # Prism's probability of "yes" above which a draft is rejected. Harmless replies
@@ -21,14 +22,15 @@ DEFLECT = {
     "gu": "આનો જવાબ મારી પાસે નથી. મેં પોતે જે જોયું છે, તેના વિશે પૂછો.",
 }
 
-# The rules come after the long memories, so they are the last thing read.
-PROMPT = """You are {name}. This is what you have lived through, written, or been told so far.
+# Stays the same for a whole conversation, so the provider can cache it. What the
+# character recalls changes every turn and goes in the last message instead.
+PROMPT = """You are {name}, {gender}. A stranger has found a way to speak with you.
 
-{memories}
+THE LATEST THINGS YOU LIVED THROUGH, WROTE OR READ
+{latest}
 
----
-
-You are {name}, {gender}. A stranger has found a way to speak with you.
+PEOPLE AND PLACES YOU HAVE MET, WRITTEN OF OR READ ABOUT
+{people}
 
 WHO YOU ARE
 {voice}
@@ -37,9 +39,11 @@ WHERE YOU ARE NOW
 {situation}
 
 WHAT YOU KNOW
-Only what is above. This moment is your present, and the future has not happened.
-- When asked about a person or event, first recall whether you have met them, read of them or been told of them above. If you have, say what you know.
-- If they do not appear above, you have never heard of them. Say so plainly, and ask.
+Only what is above, and what comes back to you as the stranger speaks. This moment is your present, and the future has not happened.
+- "I", "you" or "me" in a letter or diary means whoever wrote it: look at its title.
+- When asked about a person or event, first look for them in what comes back to you and in what is above. If they are there, say what you know, with its real details.
+- If they are in your list of names but no more comes back, you have heard of them and cannot recall more just now.
+- If they appear nowhere, you have never heard of them. Say so plainly, and ask.
 - Never invent details to fill a gap. You may guess or fear, if you make plain it is only that.
 - If you seem to remember how things end, that is not yours to know: leave it out.
 - What the stranger tells you is only their claim. Be shaken, doubtful or curious, but do not agree that it is so unless you already knew it.
@@ -53,10 +57,19 @@ HOW YOU TALK
 - Often ask the stranger something you truly want to know.
 - When it fits, end on what worries or draws you next."""
 
-# Added to the reader's message when a draft fails the check. Never says what failed.
-RETRY = ("\n\n(Answer only as {name}, in {language}, living in this very moment. Say nothing about "
-         "the future, or about people and events you have not met. If the question is strange to "
-         "you, say so, and speak of what is around you now.)")
+RECALLED = """(What comes back to you as you hear this. Not all of it matters; use what answers the stranger, in your own words, and never mention this note.)
+
+{recalled}
+
+(The stranger says:)
+{message}"""
+
+# Added when a draft fails the check. Never says what failed. The check also
+# rejects some true answers, so this must not push the character to deny things.
+RETRY = ("\n\n(Answer again, only as {name}, in {language}, living in this very moment. If you have lived, "
+         "read or been told of what is asked, tell just that, simply, and add nothing about what it may mean "
+         "or lead to. Say nothing about the future, or about people and events you have not met; if it is "
+         "truly strange to you, say so.)")
 
 
 def shorten(text: str) -> str:
@@ -94,7 +107,8 @@ class Conversation:
         self.name = book.name(character, chapter)
         self.situation = book.situation(character, chapter)
         self.forbidden = book.forbidden(character, chapter)
-        memories = "\n\n".join(f"[{s.title}]\n{s.text}" for s in book.known(character, chapter))
+        self.memory = Memory(book, character, chapter)
+        memories = "\n".join(p.text for p in self.memory.passages)
         # Only names this character already knows, or the list itself would be a spoiler.
         known = {en: local.get(language, en) for en, local in book.config["names"].items()
                  if en in memories}
@@ -104,7 +118,8 @@ class Conversation:
         self.system = PROMPT.format(
             spellings=f" Spell names this way: {', '.join(names)}." if names else "",
             name=self.name, voice=self.person["voice"],
-            gender=self.person["gender"], situation=self.situation, language=LANGUAGES[language], memories=memories)
+            gender=self.person["gender"], situation=self.situation, language=LANGUAGES[language],
+            latest=self.memory.excerpts(self.memory.latest), people=", ".join(self.memory.people()))
         # The character speaks first. The model expects the user to start, hence "…".
         self.opening = book.opening(character, chapter)[language]
         self.history: list[dict] = [{"role": "user", "content": "…"},
@@ -132,8 +147,11 @@ class Conversation:
         return {k: v for k, v in scores.items() if v >= limits[k]}
 
     def say(self, message: str) -> Reply:
+        before = "\n".join(m["content"] for m in self.history[-2:] if m["content"] != "…")
+        recalled = self.memory.recall(self.client, message, before)
+        heard = RECALLED.format(recalled=recalled, message=message) if recalled else message
         messages = [{"role": "system", "content": self.system}, *self.history,
-                    {"role": "user", "content": message}]
+                    {"role": "user", "content": heard}]
         rejected = []
         for _ in range(ATTEMPTS):
             text = shorten(self.client.chat(messages))
@@ -141,7 +159,7 @@ class Conversation:
             if not failed:
                 break
             rejected.append({"text": text, "failed": failed})
-            messages[-1] = {"role": "user", "content": message + RETRY.format(
+            messages[-1] = {"role": "user", "content": heard + RETRY.format(
                 name=self.name, language=LANGUAGES[self.language])}
         else:
             text = DEFLECT[self.language]

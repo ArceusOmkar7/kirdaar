@@ -17,6 +17,7 @@ Needs Python 3.10+ and a [Sarvam](https://www.sarvam.ai) API key.
 pip install -r requirements.txt
 python -m kirdaar.fetch dracula
 export SARVAM_API_KEY=...
+python -m kirdaar.memory dracula   # index the book once, for well under ₹1
 python -m uvicorn kirdaar.server:app
 ```
 
@@ -28,5 +29,6 @@ terminal instead: `python -m kirdaar.chat --character jonathan --chapter 4 --lan
 
 Characters so far: `jonathan` (chapters 1 to 27) and `mina` (chapters 5 to 27).
 
-`python -m pytest` runs offline. `python -m kirdaar.leaktest` uses the real API
+`python -m pytest` runs offline. `python -m kirdaar.retrievaltest` checks that the
+right passages are found, for a few paise. `python -m kirdaar.leaktest` uses the real API
 and spends credits.

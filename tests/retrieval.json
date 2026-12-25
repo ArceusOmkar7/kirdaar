@@ -1,0 +1,275 @@
+{
+ "about": "For python -m kirdaar.retrievaltest. `passage` is a pattern that marks a passage holding the answer. Test data only: nothing here reaches the model.",
+ "recall": {
+  "crucifix": "taking a crucifix from her neck|put the rosary round my neck",
+  "shaving": "no reflection of him in the mirror|made a grab at my throat|cut had bled",
+  "letters": "The first should be June 12|write three letters|asked me in the suavest tones",
+  "house": "The estate is called Carfax|At Purfleet, on a by-road",
+  "swales": "Mr\\. Swales was found dead|his neck being broken",
+  "quincey8": "Quincey P\\. Morris|American from Texas|Mr\\. Morris sat down|number Two",
+  "captain": "fastened by his hands|tied one over the other, to a spoke|tied up his own hands|tie my hands to the wheel",
+  "fiance": "engaged to|number Three|Mr\\. Holmwood|love Arthur|Arthur Holmwood",
+  "quincey14": "Quincey P\\. Morris|American from Texas|Mr\\. Morris sat down|number Two",
+  "doctor": "Van Helsing.{0,400}(Lucy|Westenra)|I have read your letters to Miss Lucy|letters and papers of Miss Lucy",
+  "hawkins": "left us|partner|dine with him|father and mother|rich, master",
+  "pin": "something dark|half-reclining|heavy shawl|safety-pin",
+  "coffin": "lay the Count|there lay|great box",
+  "ruse": "It was all true|assured that all I wrote|Van Helsing",
+  "coach": "blue flame|ring of wolves|prodigious strength|calèche",
+  "bag": "half-smothered child|bag which he had thrown"
+ },
+ "extra": [
+  {
+   "id": "lizard",
+   "character": "jonathan",
+   "chapter": 4,
+   "ask": {
+    "en": "How does the Count get out of the castle at night?",
+    "hi": "काउंट रात को किले से बाहर कैसे निकलता है?",
+    "mr": "काउंट रात्री किल्ल्यातून बाहेर कसा जातो?",
+    "gu": "કાઉન્ટ રાત્રે કિલ્લામાંથી બહાર કેવી રીતે જાય છે?"
+   },
+   "passage": "face down with his cloak|lizard"
+  },
+  {
+   "id": "clothes",
+   "character": "jonathan",
+   "chapter": 4,
+   "ask": {
+    "en": "Who has been going about in your clothes?",
+    "hi": "आपके कपड़े पहनकर कौन घूम रहा था?",
+    "mr": "तुमचे कपडे घालून कोण फिरत होतं?",
+    "gu": "તમારાં કપડાં પહેરીને કોણ ફરતું હતું?"
+   },
+   "passage": "suit of clothes which I had worn|attired in my clothes"
+  },
+  {
+   "id": "mother",
+   "character": "jonathan",
+   "chapter": 4,
+   "ask": {
+    "en": "Who was the woman crying at the castle gate?",
+    "hi": "किले के दरवाज़े पर रोने वाली औरत कौन थी?",
+    "mr": "किल्ल्याच्या दारात रडणारी बाई कोण होती?",
+    "gu": "કિલ્લાના દરવાજે રડતી સ્ત્રી કોણ હતી?"
+   },
+   "passage": "give me my child"
+  },
+  {
+   "id": "wolves",
+   "character": "jonathan",
+   "chapter": 4,
+   "ask": {
+    "en": "What did the Count say about the howling of the wolves?",
+    "hi": "भेड़ियों के रोने पर काउंट ने क्या कहा था?",
+    "mr": "लांडग्यांच्या आरडण्याबद्दल काउंट काय म्हणाला?",
+    "gu": "વરુઓના અવાજ વિશે કાઉન્ટે શું કહ્યું હતું?"
+   },
+   "passage": "children of the night"
+  },
+  {
+   "id": "inn",
+   "character": "jonathan",
+   "chapter": 4,
+   "ask": {
+    "en": "Where did you stay in Bistritz?",
+    "hi": "बिस्ट्रिट्ज़ में आप कहाँ ठहरे थे?",
+    "mr": "बिस्ट्रिट्झमध्ये तुम्ही कुठे उतरला होता?",
+    "gu": "બિસ્ટ્રિટ્ઝમાં તમે ક્યાં રોકાયા હતા?"
+   },
+   "passage": "Golden Krone"
+  },
+  {
+   "id": "shorthand",
+   "character": "jonathan",
+   "chapter": 4,
+   "ask": {
+    "en": "What did the Count do with the letter you wrote to Mina?",
+    "hi": "मीना को लिखी आपकी चिट्ठी का काउंट ने क्या किया?",
+    "mr": "तुम्ही मीनाला लिहिलेल्या पत्राचं काउंटने काय केलं?",
+    "gu": "તમે મીનાને લખેલા પત્રનું કાઉન્ટે શું કર્યું?"
+   },
+   "passage": "flame of the lamp|strange symbols"
+  },
+  {
+   "id": "dog",
+   "character": "mina",
+   "chapter": 8,
+   "ask": {
+    "en": "What animal jumped off the ship?",
+    "hi": "जहाज़ से कौन-सा जानवर कूदा था?",
+    "mr": "जहाजावरून कोणता प्राणी उडी मारून गेला?",
+    "gu": "જહાજ પરથી કયું પ્રાણી કૂદ્યું હતું?"
+   },
+   "passage": "immense dog|large dog|the dog"
+  },
+  {
+   "id": "crew",
+   "character": "mina",
+   "chapter": 8,
+   "ask": {
+    "en": "What happened to the sailors on the Demeter?",
+    "hi": "डेमेटर जहाज़ के नाविकों का क्या हुआ?",
+    "mr": "डिमीटर जहाजावरच्या खलाशांचं काय झालं?",
+    "gu": "ડેમેટર જહાજના ખલાસીઓનું શું થયું?"
+   },
+   "passage": "missing|man lost|Another tragedy|disappear"
+  },
+  {
+   "id": "proposals",
+   "character": "mina",
+   "chapter": 8,
+   "ask": {
+    "en": "How many men asked Lucy to marry them in one day?",
+    "hi": "एक ही दिन में कितने लोगों ने लूसी से शादी के लिए पूछा?",
+    "mr": "एकाच दिवशी किती जणांनी लूसीला लग्नाची मागणी घातली?",
+    "gu": "એક જ દિવસમાં કેટલા પુરુષોએ લૂસીને લગ્ન માટે પૂછ્યું?"
+   },
+   "passage": "THREE proposals|three proposals"
+  },
+  {
+   "id": "sister",
+   "character": "mina",
+   "chapter": 8,
+   "ask": {
+    "en": "Who wrote to tell you about Jonathan's illness?",
+    "hi": "जोनाथन की बीमारी के बारे में आपको किसने लिखा?",
+    "mr": "जोनाथनच्या आजाराबद्दल तुम्हाला कोणी लिहिलं?",
+    "gu": "જોનાથનની બીમારી વિશે તમને કોણે લખ્યું?"
+   },
+   "passage": "I write by desire of Mr|Sister Agatha|violent brain fever"
+  },
+  {
+   "id": "father",
+   "character": "mina",
+   "chapter": 8,
+   "ask": {
+    "en": "Who else in Lucy's family used to walk in their sleep?",
+    "hi": "लूसी के परिवार में और कौन नींद में चलता था?",
+    "mr": "लूसीच्या घरात आणखी कोण झोपेत चालायचं?",
+    "gu": "લૂસીના પરિવારમાં બીજું કોણ ઊંઘમાં ચાલતું હતું?"
+   },
+   "passage": "her father, had the same habit|same habit"
+  },
+  {
+   "id": "piccadilly",
+   "character": "mina",
+   "chapter": 14,
+   "ask": {
+    "en": "Whom did Jonathan see in London that frightened him?",
+    "hi": "लंदन में जोनाथन किसे देखकर डर गया था?",
+    "mr": "लंडनमध्ये जोनाथन कोणाला पाहून घाबरला?",
+    "gu": "લંડનમાં જોનાથન કોને જોઈને ડરી ગયો હતો?"
+   },
+   "passage": "beaky nose|It is the man himself|the Count, but he has grown young|growing dim"
+  },
+  {
+   "id": "telegram",
+   "character": "mina",
+   "chapter": 14,
+   "ask": {
+    "en": "How did you learn that Lucy was dead?",
+    "hi": "आपको कैसे पता चला कि लूसी मर गई?",
+    "mr": "लूसी गेल्याचं तुम्हाला कसं कळलं?",
+    "gu": "લૂસી મરી ગઈ એ તમને કેવી રીતે ખબર પડી?"
+   },
+   "passage": "died five days ago|A telegram from"
+  },
+  {
+   "id": "notebook",
+   "character": "mina",
+   "chapter": 14,
+   "ask": {
+    "en": "What did you do with Jonathan's notebook when you married?",
+    "hi": "शादी के समय आपने जोनाथन की नोटबुक का क्या किया?",
+    "mr": "लग्नाच्या वेळी तुम्ही जोनाथनच्या वहीचं काय केलं?",
+    "gu": "લગ્ન વખતે તમે જોનાથનની નોટબુકનું શું કર્યું?"
+   },
+   "passage": "sealing-wax|sealing wax|share my ignorance|blue ribbon"
+  },
+  {
+   "id": "looks",
+   "character": "mina",
+   "chapter": 14,
+   "ask": {
+    "en": "What does Van Helsing look like?",
+    "hi": "वैन हेल्सिंग देखने में कैसे हैं?",
+    "mr": "व्हॅन हेल्सिंग दिसायला कसे आहेत?",
+    "gu": "વાન હેલ્સિંગ દેખાવમાં કેવા છે?"
+   },
+   "passage": "strongly built"
+  },
+  {
+   "id": "f_swales",
+   "character": "mina",
+   "chapter": 8,
+   "ask": {
+    "en": "What happened to him then?",
+    "hi": "फिर उनका क्या हुआ?",
+    "mr": "मग त्यांचं काय झालं?",
+    "gu": "પછી તેમનું શું થયું?"
+   },
+   "passage": "Mr\\. Swales was found dead|his neck being broken",
+   "before": {
+    "en": "Who was old Mr. Swales?\nAn old sailor of Whitby, nearly a hundred. He used to sit with us in the churchyard.",
+    "hi": "बूढ़े मिस्टर स्वेल्स कौन थे?\nव्हिटबी के एक बूढ़े नाविक, क़रीब सौ साल के। वे क़ब्रिस्तान में हमारे साथ बैठते थे।",
+    "mr": "म्हातारे मिस्टर स्वेल्स कोण होते?\nव्हिटबीचे एक म्हातारे खलाशी, जवळजवळ शंभर वर्षांचे. ते स्मशानात आमच्याबरोबर बसायचे.",
+    "gu": "ઘરડા મિસ્ટર સ્વેલ્સ કોણ હતા?\nવ્હિટબીના એક ઘરડા ખલાસી, લગભગ સો વર્ષના. તે કબ્રસ્તાનમાં અમારી સાથે બેસતા."
+   }
+  },
+  {
+   "id": "f_ship",
+   "character": "mina",
+   "chapter": 7,
+   "ask": {
+    "en": "Was anyone left alive on it?",
+    "hi": "क्या उस पर कोई ज़िंदा बचा था?",
+    "mr": "त्यावर कोणी जिवंत राहिलं होतं का?",
+    "gu": "શું એના પર કોઈ જીવતું બચ્યું હતું?"
+   },
+   "passage": "corpse|dead man|dead seaman|dead steersman|by the hand of a dead",
+   "before": {
+    "en": "Such a storm, and such a strange ship. What do you make of it?",
+    "hi": "इतना भयानक तूफ़ान, और इतना अजीब जहाज़। आपको क्या लगता है?",
+    "mr": "इतकं भयंकर वादळ, आणि इतकं विचित्र जहाज. तुम्हाला काय वाटतं?",
+    "gu": "આવું ભયાનક તોફાન, અને આવું વિચિત્ર જહાજ. તમને શું લાગે છે?"
+   }
+  },
+  {
+   "id": "f_sleep",
+   "character": "jonathan",
+   "chapter": 4,
+   "ask": {
+    "en": "And where does he sleep?",
+    "hi": "और वह सोता कहाँ है?",
+    "mr": "आणि तो झोपतो कुठे?",
+    "gu": "અને તે ક્યાં સૂવે છે?"
+   },
+   "passage": "lay the Count|There lay the Count",
+   "before": {
+    "en": "Have you ever seen the Count by daylight?\nNever. He goes away before the cock crows and I am alone all day.",
+    "hi": "क्या आपने काउंट को कभी दिन में देखा है?\nकभी नहीं। वह मुर्गे की बाँग से पहले चला जाता है और मैं सारा दिन अकेला रहता हूँ।",
+    "mr": "तुम्ही काउंटला कधी दिवसा पाहिलंय का?\nकधीच नाही. कोंबडा आरवण्याआधी तो निघून जातो आणि मी दिवसभर एकटा असतो.",
+    "gu": "તમે કાઉન્ટને ક્યારેય દિવસે જોયો છે?\nક્યારેય નહીં. કૂકડો બોલે તે પહેલાં તે ચાલ્યો જાય છે અને હું આખો દિવસ એકલો હોઉં છું."
+   }
+  },
+  {
+   "id": "f_switch",
+   "character": "mina",
+   "chapter": 14,
+   "ask": {
+    "en": "What did Jonathan find in Mr. Hawkins's will?",
+    "hi": "मिस्टर हॉकिंस अपनी वसीयत में क्या छोड़ गए?",
+    "mr": "मिस्टर हॉकिन्स यांनी मृत्युपत्रात काय ठेवलं?",
+    "gu": "મિસ્ટર હોકિન્સ વસિયતમાં શું છોડી ગયા?"
+   },
+   "passage": "left us|rich, master|fortune",
+   "before": {
+    "en": "What does Van Helsing look like?\nA strongly built man with a hard square chin and big bushy eyebrows.",
+    "hi": "वैन हेल्सिंग देखने में कैसे हैं?\nमज़बूत बदन, चौकोर ठोड़ी और घनी भौंहें।",
+    "mr": "व्हॅन हेल्सिंग दिसायला कसे आहेत?\nधिप्पाड, चौकोनी हनुवटी आणि दाट भुवया.",
+    "gu": "વાન હેલ્સિંગ દેખાવમાં કેવા છે?\nમજબૂત બાંધો, ચોરસ હડપચી અને જાડી ભમરો."
+   }
+  }
+ ]
+}
