@@ -120,6 +120,11 @@ fallback line. Asked for a book's spoilers, the model listed its premise, along 
 Now whatever the story has already told stops being a spoiler, a guessed spoiler needs a clear hit to block a reply, and the check for
 invented memories does most of the work. On a stand-in story, blocked true answers fell from 10 of 30 to none, and 18 of 18 leaks were caught.
 
+**Two people called "I".** In the same thriller the first portrait was of the wrong person. The file set its chapter headings as ordinary lines,
+so the book was cut into equal slabs, and the first slab held one character's diary and another's first chapter. Written-out headings and
+diaries are now found (71 chapters instead of 22 slabs), a diary belongs to the person in its heading, and a nameless narrator is redrawn once
+the book names them. Asking Prism whether two passages had the same narrator did not work: it took one man for three.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply used up our

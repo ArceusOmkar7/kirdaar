@@ -168,7 +168,7 @@ function road() {
   const svg = el("svg", { viewBox: `0 0 ${width} ${rows * high + 14}` }, el("path", { class: "way", d: curve(points) }));
   if (mine.finished > 0) svg.append(el("path", { class: "gone", d: curve(points.slice(0, Math.min(mine.finished + 1, points.length))) }));
   points.forEach(([x, y], i) => {
-    const [part, own] = label(i + 1).includes(",") ? label(i + 1).split(", chapter ") : ["", i + 1];
+    const [part, own] = label(i + 1).includes(",") ? label(i + 1).split(", chapter ") : ["", /^chapter \d+$/i.test(label(i + 1)) ? label(i + 1).slice(8) : "•"];
     if (part && own === "1") svg.append(el("text", { class: "part", x, y: y - 19 }, part.replace("Part ", "")));
     svg.append(el("a", { href: link("read", i + 1), "aria-label": `${label(i + 1)}${i < mine.finished ? ", read" : ""}`, class: i < mine.finished ? "done" : i + 1 === mine.at ? "now" : "" },
       el("circle", { cx: x, cy: y, r: 13 }), el("text", { x, y: y + 4 }, String(own))));
@@ -204,7 +204,7 @@ async function home(here) {
 /* Books readers add. They live in this browser only (IndexedDB): the text in one place,
    and what has been worked out about it, chapter by chapter, in another. */
 
-const NOTES = 2; // the version of what the server works out (VERSION in kirdaar/own.py)
+const NOTES = 3; // the version of what the server works out (VERSION in kirdaar/own.py)
 const owned = {
   db: null,
   async open() {
@@ -284,7 +284,7 @@ async function find(n) {
     const chapters = await owned.text(b.id);
     for (let k = (b.state?.prepared || 0) + 1; k <= n; k++) {
       tell(n > k || k > 1 ? `Chapter ${k} of ${n}` : "Opening the chapter");
-      const { job } = await post("/api/own/chapters", { title: b.title, author: b.author, number: k, paragraphs: chapters[k - 1].paragraphs, state: b.state });
+      const { job } = await post("/api/own/chapters", { title: b.title, author: b.author, number: k, paragraphs: chapters[k - 1].paragraphs, heading: `${b.labels[k - 1]}. ${chapters[k - 1].title}`, state: b.state });
       for (;;) {
         await new Promise(done => setTimeout(done, 1500));
         const j = await api(`/api/own/jobs/${job}`);

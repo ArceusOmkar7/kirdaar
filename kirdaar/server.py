@@ -227,6 +227,7 @@ class Chapter(BaseModel):
     number: int = Field(ge=1, le=400)
     paragraphs: list[str] = Field(min_length=1, max_length=6000)
     state: dict | None = None
+    heading: str = Field("", max_length=200)
 
 
 @app.post("/api/own/chapters")
@@ -245,7 +246,7 @@ def prepare(request: Request, body: Chapter):
     def work():
         with _two_at_once:
             try:
-                state = own.prepare(client(), body.title, body.author, body.number, body.paragraphs, body.state, lambda step: job.update(step=step))
+                state = own.prepare(client(), body.title, body.author, body.number, body.paragraphs, body.state, lambda step: job.update(step=step), body.heading)
                 job.update(state=state, done=True)
             except own.Trouble as e:
                 job.update(error=str(e), done=True)

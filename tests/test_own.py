@@ -70,7 +70,7 @@ class Fake:
         said = body["messages"][-1]["content"]
         if "response_format" not in body:
             names = re.findall(r"^- (.+?) \(\d+\):", said, re.M)
-            text = "\n".join(f"{n} | {n} | {'woman' if n == 'Anna' else 'man'}" for n in names)
+            text = "\n".join(f"{n} | {n} | {'woman' if n in ('Anna', 'Clara') else 'man'}" for n in names)
         else:
             def fill(schema, key=""):
                 if schema["type"] == "object":
@@ -165,3 +165,52 @@ def test_what_is_already_told_stops_being_a_spoiler(monkeypatch):
     assert state["facts"][0]["reader"] == 1 and state["facts"][0]["knows"] == {"anna": 1} and state["facts"][0]["limit"] == own.GUESSED
     assert own.OwnBook("The House", [STORY], state).forbidden("anna", 1) == []
     assert f"NOTES = {own.VERSION};" in open("web/app.js", encoding="utf-8").read()
+
+
+def test_chapters_written_as_plain_lines():
+    from kirdaar.epub import Block
+    said = "She went out into the garden and looked at the sky for a long time. " * 5
+    lines = ["Table of Contents", "Chapter One", "Chapter Two", "PROLOGUE", "Anna Berg’s Diary", said, "PART ONE", "A motto.", "CHAPTER ONE", "Boris’s Letters", said, "He read Anna’s letters.", "7", said,
+             "CHAPTER TWENTY-TWO", said, "Anna Berg’s Diary", said, "EPILOGUE", said, "Acknowledgments", said]
+    got = own._by_lines([Block("p", "", t) for t in lines])
+    assert [s.title for s in got] == ["Prologue: Anna Berg’s Diary", "Part One, chapter 1: Boris’s Letters", "Part One, chapter 22", "Anna Berg’s Diary", "Epilogue"]
+    assert got[1].paragraphs == ["A motto.", said, "He read Anna’s letters.", "7", said]
+
+
+def test_a_nameless_narrator_is_redrawn_once_named(monkeypatch):
+    monkeypatch.setattr(own, "KNOWN", 100)
+    mine = [f"I walked into the kitchen with Boris, and I looked at my {w} on the table for a long while." for w in ("bread", "lamp", "letter", "knife", "clock")] * 4
+
+    class Teller(Fake):
+        named = False
+
+        def _post(self, path, body=None, **kw):
+            data = super()._post(path, body, **kw)
+            for k, q in ((body or {}).get("questions") or {}).items():
+                if "that tells this chapter" in q["instructions"]:
+                    data["answers"][k]["probabilities"] = {o: float(o == ("clara" if self.named else "nobody_named")) for o in q["criteria"]}
+                if "more likely a man" in q["instructions"]:
+                    data["answers"][k]["probabilities"] = {"man": 0, "woman": float(self.named), "unknown": float(not self.named)}
+            return data
+    fake = Teller()
+    first = own.prepare(fake, "The House", "Nobody", 1, mine, None)
+    assert set(first["people"]) == {"narrator_1"} and first["people"]["narrator_1"]["gender"] == "a person"
+    fake.named = True
+    second = own.prepare(fake, "The House", "Nobody", 2, [*mine, "Boris told Clara to come here, and then he asked Clara to sit down."], first)
+    assert set(second["people"]) == {"clara"} and second["people"]["clara"]["gender"] == "a woman" and second["people"]["clara"]["from_chapter"] == 1
+    assert second["cast"]["clara"]["knows"]["1.1"] == 1
+    diary = own.prepare(fake, "The House", "Nobody", 2, mine, first, heading="Ruth Vane’s Diary")  # a heading names another "I"
+    assert diary["cast"]["ruth_vane"]["tells"] and "1.1" not in diary["cast"]["ruth_vane"]["knows"] and "narrator_1" in diary["people"]
+
+
+def test_names_from_elsewhere_are_thrown_out():
+    text = "I went to the Grove and met Yuri at the desk."
+    assert own._unheard("You are, as ever, Theo Faber.", text, ["The narrator"]) and not own._unheard("You have just met Yuri at the Grove.", text, [])
+    assert own._strangers(["Anne Frank"], ["Alicia Berenson", "Alicia"]) and not own._strangers(["Lizzy"], ["Elizabeth Bennet"])
+
+
+def test_a_name_given_in_capitals_or_in_passing():
+    text = "MY NAME IS JOHN CARVER. I’m thirty. “Sit down, Peter,” she said. “Well, John, what now?” I’m Sorry. London, Paris."
+    assert own._called(text, {})[0] == "John Carver" and "Peter" in own._called(text, {})
+    known = {"john_carver": own._nobody("John Carver", 1)}
+    assert "John" not in own._called(text, known) and "Peter" in own._called(text, known)

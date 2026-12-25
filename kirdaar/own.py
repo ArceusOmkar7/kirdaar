@@ -19,7 +19,7 @@ from .ingest import people as P
 from .ingest.ask import TEXT, YES, Ask, many, obj
 from .ingest.book import IngestedBook
 from .ingest.build import passages
-from .ingest.cast import names_in
+from .ingest.cast import COMMON, names_in
 from .ingest.know import SURE, grants
 from .ingest.read import Unit, label, units_of
 from .ingest.text import plain, read_book
@@ -27,7 +27,7 @@ from .talk import LANGUAGES, MOODS
 
 LARGEST = 12_000_000           # bytes of EPUB
 MOST_WORDS = 600_000
-VERSION = 2                    # of what is worked out; browsers offer to redo anything older
+VERSION = 3                    # of what is worked out; browsers offer to redo anything older
 GUESSED = .5                   # a listed spoiler is only the model's belief, so it takes a clear hit to block a reply
 TALKERS = 4                    # people of a book who can be talked to
 SAID, KNOWN = 60, 350          # words a person must have spoken, and known, before anyone can talk to them
@@ -45,6 +45,53 @@ class Trouble(ValueError):
 
 
 # --- The file ----------------------------------------------------------------
+
+ONES = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+COUNT = r"(?:\d{1,3}|[ivxl]{1,7}|(?:" + "|".join(TENS) + r")(?:[- ](?:" + "|".join(ONES[:9]) + r"))?|" + "|".join(sorted(ONES, key=len, reverse=True)) + ")"
+CHAPTER_LINE = re.compile(rf"(?i)^(?:(chapter|letter|stave)\s+)?({COUNT})\W*$")
+PART_LINE = re.compile(rf"(?i)^(part|book|volume)\s+({COUNT})\W*$")
+EXTRA_LINE = re.compile(r"(?i)^(prologue|epilogue|interlude|prelude|afterword)\W*$")
+PAPERS_LINE = re.compile(r"(?i)^[^.!?“”]{2,40}[’']s\s+(?:\w+\s+)?(?:diary|journal|letters?|notebook)$")
+AFTER_LINE = re.compile(r"(?i)^(acknowledge?ments?|about the authors?|also by .*|copyright.*|discussion questions|a note (?:on|from) .*)\W*$")
+
+
+def _by_lines(blocks: list) -> list[Segment]:
+    """For files that set "CHAPTER ONE" as an ordinary line. A diary set between chapters gets a chapter of its own,
+    since someone else is telling it."""
+    bare = sum(1 for b in blocks if (m := CHAPTER_LINE.match(b.text)) and not m[1])
+    named = sum(1 for b in blocks if (m := CHAPTER_LINE.match(b.text)) and m[1])
+    out, part, carry, open_, just = [], "", [], False, False  # `just`: only the heading has been seen
+    for b in blocks:
+        text = b.text.strip()
+        chapter = CHAPTER_LINE.match(text)
+        if chapter and not chapter[1] and named >= bare:
+            chapter = None  # a stray number, where chapters are called chapters
+        if m := PART_LINE.match(text):
+            part, carry, open_ = f"{m[1].capitalize()} {m[2].title() if m[2].lower() in ONES + TENS else m[2].upper()}", [], False
+        elif chapter:
+            out.append(Segment("", 0, f"{part}, chapter {_number(chapter[2])}" if part else f"Chapter {_number(chapter[2])}", carry))
+            carry, open_, just = [], True, True
+        elif m := EXTRA_LINE.match(text):
+            out.append(Segment("", 0, m[1].capitalize()))
+            part, open_, just = "" if m[1].lower() == "epilogue" else part, True, True
+        elif PAPERS_LINE.match(text):
+            title = text.title().replace("’S", "’s").replace("'S", "'s") if text.isupper() else text
+            if just:
+                out[-1].title += f": {title}"
+                just = False
+            else:
+                out.append(Segment("", 0, title))
+                open_ = True
+        elif out and AFTER_LINE.match(text) and len(out) > 2:
+            break
+        elif open_:
+            out[-1].paragraphs.append(b.text)
+            just = False
+        elif part:
+            carry.append(b.text)
+    return [s for s in out if len(s.text.split()) > 40]
+
 
 def _cut(path: Path) -> list[Segment]:
     """Chapters, by their headings; failing that, by the commonest heading level; failing that, in even parts."""
@@ -72,6 +119,9 @@ def _cut(path: Path) -> list[Segment]:
         return marked
     if len(found) >= 2 and size(found) > .7 * total:
         return found
+    lines = _by_lines(blocks)
+    if len(lines) >= 3 and size(lines) > .7 * total:
+        return [Segment("lines", 0, s.title, s.paragraphs) for s in lines]
     for level in [t for t, _ in Counter(b.tag for b in blocks if b.tag != "p").most_common()]:
         parts = [Segment("", 0, "")]
         for b in blocks:
@@ -115,6 +165,10 @@ def read(data: bytes, name: str) -> dict:
     english = len(re.findall(r"\b(?:the|and|of|to|was|that|he|she)\b", text)) / max(1, len(text.split()))
     out = []
     for n, c in enumerate(chapters, 1):
+        if c.id == "lines":  # already named
+            name, _, papers = c.title.partition(": ")
+            out.append({"label": name[:80], "title": papers[:120], "paragraphs": c.paragraphs})
+            continue
         title = " ".join(c.title.split())
         part = re.match(r"(?i)((?:part|book|volume)\s+\w+)\W+(?:chapter|letter)\s+([ivxl]+|\d+)\b", title)
         plain_number = not title or re.fullmatch(r"(?i)(chapter|letter|stave)?\s*([ivxl]+|\d+)\W*", title)
@@ -124,8 +178,11 @@ def read(data: bytes, name: str) -> dict:
 
 
 def _number(text: str) -> int:
+    text = text.lower()
     if text.isdigit():
         return int(text)
+    if words := [w for w in re.split(r"[- ]", text) if w in ONES + TENS]:
+        return sum(ONES.index(w) + 1 if w in ONES else (TENS.index(w) + 2) * 10 for w in words)
     worth = [{"i": 1, "v": 5, "x": 10, "l": 50}[c] for c in text.lower()]
     return sum(-a if a < b else a for a, b in zip(worth, [*worth[1:], 0]))
 
@@ -197,7 +254,8 @@ Write only these lines."""
 def _says_i(text: str) -> bool:
     """Whether someone in the story tells it: enough "I" and "my" outside the quotation marks."""
     told = re.sub(r"“[^”]*”?|\"[^\"\n]*\"?|(?<!\w)‘[^’]*’(?!\w)", " ", text)
-    return len(re.findall(r"\b(?:I|I['’]\w+|my|me|myself)\b", told)) > .012 * max(200, len(told.split()))
+    says = len(re.findall(r"\b(?:I|I['’]\w+|my|me|myself)\b", told))
+    return says >= 5 and says > .006 * len(told.split())  # shy narrators reach .0067; Austen, speaking as the author, .005
 
 
 HE, SHE = re.compile(r"\b(Mr|Sir|Lord|Count|Father|Uncle|Prince)\b"), re.compile(r"\b(Mrs|Miss|Ms|Lady|Madam|Madame|Countess|Mother|Aunt|Sister|Princess)\b")
@@ -209,12 +267,19 @@ def _clash(a, b) -> bool:
     return bool(HE.search(a) and SHE.search(b) or SHE.search(a) and HE.search(b) or "Mrs" in a and "Miss" in b or "Miss" in a and "Mrs" in b)
 
 
+def _strangers(a, b) -> bool:
+    """Two full names without a word in common: Anne Frank is not Alicia Berenson."""
+    full = lambda names: [set(plain(n).split()) for n in names if len(re.sub(HE, "", re.sub(SHE, "", n)).strip(" .").split()) > 1]
+    a, b = full(a), full(b)
+    return bool(a and b) and not any(x & y for x in a for y in b)
+
+
 def _join(ask: Ask, chapter: Segment, cast: dict, new: list[str]) -> None:
     """Join entries that turn out to be one person: Lizzy, Elizabeth, Miss Eliza Bennet."""
     text = f" {plain(chapter.text)} "
-    here = [i for i in cast if i != "narrator" and any(f" {plain(n)} " in text for n in cast[i]["names"])][:26]
+    here = [i for i in cast if not i.startswith("narrator") and any(f" {plain(n)} " in text for n in cast[i]["names"])][:26]
     who = lambda i: " / ".join(list(cast[i]["names"])[:4])
-    pairs = [(a, b) for k, a in enumerate(here) for b in here[k + 1:] if (a in new or b in new) and not _clash(cast[a]["names"], cast[b]["names"])
+    pairs = [(a, b) for k, a in enumerate(here) for b in here[k + 1:] if (a in new or b in new) and not _clash(cast[a]["names"], cast[b]["names"]) and not _strangers(cast[a]["names"], cast[b]["names"])
              and cast[a]["gender"] == cast[b]["gender"]][:220]
     if not pairs:
         return
@@ -227,7 +292,7 @@ def _join(ask: Ask, chapter: Segment, cast: dict, new: list[str]) -> None:
             a = gone[a]
         while b in gone:
             b = gone[b]
-        if sure[str(k)] < .88 or a == b or _clash(cast[a]["names"], cast[b]["names"]):
+        if sure[str(k)] < .88 or a == b or _clash(cast[a]["names"], cast[b]["names"]) or _strangers(cast[a]["names"], cast[b]["names"]):
             continue
         if a in new and b not in new:
             a, b = b, a
@@ -240,7 +305,7 @@ def _join(ask: Ask, chapter: Segment, cast: dict, new: list[str]) -> None:
         keep["said"], keep["words"] = keep["said"] + drop["said"], max(keep["words"], drop["words"])
 
 
-def _meet(ask: Ask, chapter: Segment, cast: dict) -> str:
+def _meet(ask: Ask, chapter: Segment, cast: dict, heading: str = "") -> str:
     """Add the chapter's new names to the cast. Returns the id of the narrator, if someone in the story is telling it."""
     old = {n for p in cast.values() for n in p["names"]}
     found = {n: d for n, d in names_in([chapter]).items() if n not in old}
@@ -248,7 +313,7 @@ def _meet(ask: Ask, chapter: Segment, cast: dict) -> str:
     first_person, before = _says_i(chapter.text), set(cast)
     known = "\n".join(f"- {i}: {', '.join(p['names'])} ({p['gender']})" for i, p in list(cast.items())[:60]) or "(nobody yet)"
     answer = ask.client.chat([{"role": "system", "content": "You are a careful indexer of novels. " + RULE}, {"role": "user", "content": GROUP.format(
-        known=known, start=" ".join(chapter.text.split()[:450]),
+        known=known, start=f"{heading} / " + " ".join(chapter.text.split()[:450]),
         names="\n".join(f"- {n} ({d['count']}): {d['lines'][0]}" for n, d in top.items()) or "(none)")}], max_tokens=1800)
     rows = [[c.strip(" -*") for c in line.split("|")] for line in answer.splitlines() if line.count("|") >= 1]
     groups: dict[str, dict] = {}
@@ -277,38 +342,69 @@ def _meet(ask: Ask, chapter: Segment, cast: dict) -> str:
         person["names"] |= {n: chapter.chapter for n in g["names"]}
         if person["gender"] not in ("man", "woman"):
             person["gender"] = g["gender"]
-    for i in [i for i, p in cast.items() if p["gender"] not in ("man", "woman") and i not in before and i != "narrator"]:
-        cast.pop(i)  # places and things that slipped through
+    unsure = [i for i, p in cast.items() if p["gender"] not in ("man", "woman") and i not in before and not i.startswith("narrator")][:40]
+    if unsure:  # places and things that slipped through, or people the model could not place
+        text = " ".join(chapter.text.split()[:9000])
+        kind = ask.judge("kind", str(chapter.chapter), text, {i: {"ask": f"In this chapter, what is “{cast[i]['name']}”?", "options": {
+            "man": "a man or boy in the story", "woman": "a woman or girl in the story", "person": "a person in the story, but nothing shows which", "other": "a place, thing, group, book, or someone famous who is only mentioned"}} for i in unsure})
+        for i in unsure:
+            best = max(kind[i], key=kind[i].get)
+            if best in ("man", "woman"):
+                cast[i]["gender"] = best
+            elif best == "other":
+                cast.pop(i)
     _join(ask, chapter, cast, [i for i in cast if i not in before])
     if not first_person:
         return ""
-    # Told by "I". Who that is may only be plain chapters later, so an unnamed narrator is kept as one person until then.
-    unnamed = cast.get("narrator")
-    told = re.search(r"\b(?:[Mm]y name is|[Cc]all me)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", re.sub(r"“[^”]*”?", " ", chapter.text))
-    if told and not any(plain(told[1]) in {plain(n) for n in p["names"]} for p in cast.values()):
-        cast[plain(told[1]).replace(" ", "_")] = {"name": told[1], "gender": "unknown", "names": {told[1]: chapter.chapter}, "described": [], "changed": [],
-                                                 "said": 0, "words": 0, "knows": {}, "witnessed": {}, "heard": {}}
-    if unnamed is None and (tellers := [i for i, p in cast.items() if p.get("tells")]) and len(tellers) == 1 and len(cast) < 2:
-        return tellers[0]
-    pick = ask.judge("teller", str(chapter.chapter), " ".join(chapter.text.split()[:9000]), {"q": {
-        "ask": "Who in the story is the “I” that tells this chapter, outside the quotation marks?",
-        "options": {"nobody_named": "someone whose name is not given here", **{i: f"{label(p, chapter.chapter)}{', who told an earlier chapter' if p.get('tells') else ''}" for i, p in list(cast.items())[:24] if i != "narrator"}}}})["q"]
+    # A diary or a bundle of letters says whose it is.
+    if m := re.search(r"([^.:!?]{2,40}?)[’']s\s+(?:\w+\s+)?(?:diary|journal|letters?|notebook)\b", heading, re.I):
+        name = " ".join(m[1].split())
+        same = [i for i, p in cast.items() if plain(name) in {plain(n) for n in p["names"]} or set(plain(name).split()) & {w for n in p["names"] for w in plain(n).split()} and not _strangers([name], p["names"])]
+        owner = same[0] if same else plain(name).replace(" ", "_")
+        cast.setdefault(owner, _nobody(name, chapter.chapter))["tells"] = True
+        cast[owner]["names"].setdefault(name, chapter.chapter)
+        _sex(ask, chapter, cast[owner])
+        return owner
+    # Told by "I". Who that is may only be plain chapters later. By a novel's own custom, an unnamed "I" goes on being the
+    # same person until a heading says otherwise. (Comparing the two passages was tried: Prism took one man for three.)
+    unnamed = next((i for i, p in cast.items() if p["name"] == "The narrator"), "")
+    maybe = {f"new{k}": n for k, n in enumerate(_called(chapter.text, cast))}
+    pick = ask.judge("teller", str(chapter.chapter), f"{heading}\n\n" + " ".join(chapter.text.split()[:9000]), {"q": {
+        "ask": "Who in the story is the “I” that tells this chapter, outside the quotation marks? A heading such as “Anna's diary” means it is Anna.",
+        "options": {"nobody_named": "someone whose name is not given here", **{i: f"{label(p, chapter.chapter)}{', who told an earlier chapter' if p.get('tells') else ''}"
+                                                                              for i, p in list(cast.items())[:24] if p["name"] != "The narrator"},
+                    **{k: f"{n}, as somebody calls them" for k, n in maybe.items()}}}})["q"]
     best = max(pick, key=pick.get)
+    if best in maybe and pick[best] >= .5:
+        cast[name := plain(maybe[best]).replace(" ", "_")] = _nobody(maybe[best], chapter.chapter)
+        best, pick = name, {name: 1}
     if best != "nobody_named" and pick[best] >= .6:
-        if unnamed:  # so that is who it was all along
-            named = cast.pop(best)
+        if unnamed and not cast[best].get("tells"):  # so that is who it was all along
+            before_, now = cast.pop(unnamed), cast[best]
             for k in ("knows", "witnessed", "heard"):
-                unnamed[k] |= {u: v for u, v in named[k].items() if u not in unnamed[k]}
-            cast["narrator"] = {**unnamed, "name": named["name"], "gender": named["gender"], "names": {**named["names"], "The narrator": 1}}
-            best = "narrator"
-        cast[best]["tells"] = True
-        _sex(ask, chapter, cast[best])
-        return best
-    if not unnamed:
-        cast["narrator"] = {"name": "The narrator", "gender": "unknown", "names": {"The narrator": chapter.chapter}, "described": [], "changed": [],
-                            "said": 0, "words": 0, "knows": {}, "witnessed": {}, "heard": {}, "tells": True}
-    _sex(ask, chapter, cast["narrator"])
-    return "narrator"
+                now[k] |= {u: v for u, v in before_[k].items() if u not in now[k]}
+            now["said"], now["words"] = now["said"] + before_["said"], max(now["words"], before_["words"])
+            now["was"] = unnamed
+    else:
+        best = unnamed or f"narrator_{chapter.chapter}"
+        if best not in cast:
+            cast[best] = _nobody("The narrator", chapter.chapter)
+    cast[best]["tells"] = True
+    _sex(ask, chapter, cast[best])
+    return best
+
+
+def _called(text: str, cast: dict) -> list[str]:
+    """Names, not yet known, that somebody gives themselves or is spoken to by. Many books open a chapter in capitals."""
+    says = [m.title() if m.isupper() else m for m in re.findall(r"(?:(?i:my name is|call me)|I[’']m) ([A-Z][A-Za-z]{2,}(?: [A-Z][A-Za-z]{2,})?)(?=[,.?!;”]| and\b)", text)]
+    hears = re.findall(r"(?:[,“]\s*)([A-Z][a-z]{2,}(?: [A-Z][a-z]{2,})?)(?=[,.?!”])", text)
+    words = {w for p in cast.values() for n in p["names"] for w in plain(n).split()}
+    found = Counter(n for n in [*says, *says, *hears] if n.split()[0] not in COMMON and not set(plain(n).split()) & words)
+    return [n for n, _ in found.most_common(14)]
+
+
+def _nobody(name: str, chapter: int) -> dict:
+    return {"name": name, "gender": "unknown", "names": {name: chapter}, "described": [], "changed": [], "said": 0, "words": 0, "knows": {}, "witnessed": {}, "heard": {}}
 
 
 def _sex(ask: Ask, chapter: Segment, p: dict) -> None:
@@ -360,8 +456,18 @@ def _sentences(text: str) -> list[str]:
     return [s.replace("\u00a0", " ") for s in re.split(r"(?<=[.!?])[ \n]+", text) if s]
 
 
-def _whom(p: dict, chapter: int) -> str:
-    return label(p, chapter) + (", who tells the story as “I”" if p.get("tells") else "")
+def _note(p: dict) -> str:
+    """For passages told by the person themselves."""
+    if not p.get("tells"):
+        return ""
+    who = "that person, whose name is not known yet: do not give one" if p["name"] == "The narrator" else p["name"]
+    return f"Outside quotation marks, “I” in these passages is {who}. Everyone else in them is somebody else.\n"
+
+
+def _unheard(sentence: str, text: str, own_names: list[str]) -> bool:
+    """Whether it uses a name the passages never do: something the model remembers from elsewhere."""
+    allowed = f" {plain(text)} {' '.join(plain(n) for n in own_names)} "
+    return any(f" {plain(w)} " not in allowed for w in re.findall(r"(?<=[a-z,;] )[A-Z][a-z]{2,}", sentence) if w not in COMMON)
 
 
 def _tail(texts: list[str], most: int) -> str:
@@ -377,14 +483,14 @@ def _tail(texts: list[str], most: int) -> str:
 def _profile(ask: Ask, pid: str, p: dict, known: list[str], said: list[str], chapter: int, taken: int) -> dict:
     """Voice, looks and lasting facts of someone who can now be talked to."""
     listed = "\n".join(f"{k}: {', '.join(v)}" for k, v in art.PERSON.items())
-    name = _whom(p, chapter)
+    name = label(p, chapter)
     got = ask.json("profile", pid, "You prepare a character for an actor and an illustrator. " + RULE, (
-        f"Character: {name}.\n\nWHAT THEY SAID\n{_tail(said, 900)}\n\nWHAT THEY LIVED THROUGH\n{_tail(known, 2500)}\n\n"
+        f"Character: {name}.\n{_note(p)}\nWHAT THEY SAID\n{_tail(said, 900)}\n\nWHAT THEY LIVED THROUGH\n{_tail(known, 2500)}\n\n"
         f"voice: 25 to 45 words on {p['name']}'s work or place in life, temper and way of speaking, in the present tense. No events, nothing quoted.\n"
         "life: up to 3 short sentences to them, starting \"You\", with things that stay true for years and that the passages state: their work, family, home. No events, no feelings. Fewer if unsure.\n"
         f"spelling: the name {p['name']} in Hindi, Marathi and Gujarati script.\nThen choose one word from each list for their portrait, of {p['name']} and not of anyone they describe, fitting the place and time:\n{listed}"),
         PROFILE, "none", 900)
-    facts = [s for s in got["life"][:3] if s.startswith("You")]
+    facts = [s for s in got["life"][:3] if s.startswith("You") and not _unheard(s, " ".join(known), list(p["names"]))]
     sure = ask.judge("life", pid, _tail(known, 3500), {str(i): f"Do these passages, about {name}, plainly support this statement made to {name}: {s}" for i, s in enumerate(facts)}) if facts else {}
     look = _dressed(got, known)
     # The passages describe other people too, and those looks must not land on this one.
@@ -411,16 +517,19 @@ def _profile(ask: Ask, pid: str, p: dict, known: list[str], said: list[str], cha
 
 def _moment(ask: Ask, p: dict, fresh: list[str], chapter: int, again: bool = True) -> dict:
     """Where they are now, and the first thing they say."""
-    name, text = _whom(p, chapter), _tail(fresh, 2500)
+    name, text = label(p, chapter), _tail(fresh, 2500)
     got = ask.json("moment", f"{chapter}", RULE, (
-        f"These are the latest things {name} has lived through or been told. situation: 25 to 50 words to {name}, starting \"You are\": where they are now, what has just "
+        f"{_note(p)}These are the latest things {name} has lived through or been told. situation: 25 to 50 words to {name}, starting \"You are\": where they are now, what has just "
         "happened to them and what weighs on them. Use names, not \"he\" or \"she\". Nothing that is not in the passages.\n"
         "opening: what they say aloud, in English, when a friendly stranger sits down beside them at this moment. One or two short complete sentences, 8 to 22 words, in the first person, "
         "about what is on their mind; it must make sense to someone who has heard nothing before. Not copied from the passages, not a greeting.\n"
         "Openings from other books, for the manner: \"Every door here is locked. Tell me, am I a guest or a prisoner?\" \"I gave away my last coins to save a girl I shall never see "
         "again. And then I was ashamed of it.\" \"He's eating soup at last! And his landlady blushes when I talk to her.\"\n\n" + text), NOW, "none", 700)
     parts, line = _sentences(got["situation"]), " ".join(got["opening"].split()).strip('"“”')
-    sure = ask.judge("moment-check", f"{chapter}", text, {
+    parts = [s for s in parts if not _unheard(s, text, list(p["names"]))]
+    if _unheard(line, text, list(p["names"])):
+        line = ""
+    sure = ask.judge("moment-check", f"{chapter}", _note(p) + text, {
         **{str(i): f"Do these passages, about {name}, support this: {s}" for i, s in enumerate(parts)},
         "opening": f"Do these passages, about {name}, give good grounds for their saying: {line}",
         "mood": {"ask": f"How does {name} feel at the end of these passages?", "options": {m: meaning for m, (meaning, _) in MOODS.items()}}})
@@ -436,7 +545,7 @@ def _moment(ask: Ask, p: dict, fresh: list[str], chapter: int, again: bool = Tru
     return {"situation": kept or f"You are {p['name']}.", "opening": opening, "mood": max(sure["mood"], key=sure["mood"].get)}
 
 
-def prepare(client, title: str, author: str, number: int, paragraphs: list[str], state: dict, say=lambda step: None) -> dict:
+def prepare(client, title: str, author: str, number: int, paragraphs: list[str], state: dict, say=lambda step: None, heading: str = "") -> dict:
     """Work out one chapter and return the new state. `number` must follow the last chapter prepared."""
     state = json.loads(json.dumps(state)) if state else {"prepared": 0, "version": VERSION, "cast": {}, "people": {}, "units": [], "facts": None, "names": {}}
     if number != state["prepared"] + 1:
@@ -446,7 +555,11 @@ def prepare(client, title: str, author: str, number: int, paragraphs: list[str],
     with ThreadPoolExecutor(4) as pool:
         early = pool.submit(_foresee, ask, title, author) if state["facts"] is None else None
         say("Finding out who's in it")
-        teller = _meet(ask, chapter, cast)
+        teller = _meet(ask, chapter, cast, heading)
+        for i, p in cast.items():  # someone met before their name was known
+            if (old := p.pop("was", "")) in state["people"]:
+                state["people"].setdefault(i, state["people"][old])
+                del state["people"][old]
         if early:
             try:
                 state["facts"] = early.result()
@@ -464,12 +577,15 @@ def prepare(client, title: str, author: str, number: int, paragraphs: list[str],
                 p[k] |= v
             p["words"] += memory.words(number)
             p["said"] += sum(len(t.split()) for *_, t in P.own_words(units, pid, number))
-        ready = sorted((i for i, p in cast.items() if p["said"] >= SAID and p["words"] >= KNOWN and (p["gender"] in ("man", "woman") or i == "narrator")), key=lambda i: -(cast[i]["said"] + cast[i]["words"] / 4))
+        ready = sorted((i for i, p in cast.items() if p["said"] >= SAID and p["words"] >= KNOWN and (p["gender"] in ("man", "woman") or i.startswith("narrator"))), key=lambda i: -(cast[i]["said"] + cast[i]["words"] / 4))
         new = [i for i in ready if i not in state["people"]][:max(0, TALKERS - len(state["people"]))]
         say("Hearing how they talk")
         fresh = {i: memories[i].passages(number, new=True) for i in [*state["people"], *new]}
         said = {i: [t for *_, t in P.own_words(units, i, number)] for i in new}
         made = {i: pool.submit(_profile, ask, i, cast[i], fresh[i], said[i], number, len(state["people"]) + k) for k, i in enumerate(new) if fresh[i]}
+        # Drawn before their name or sex was known: do it again, now that it is.
+        redo = [i for i, person in state["people"].items() if person["made_for"] != [cast[i]["name"], cast[i]["gender"]] and fresh.get(i)]
+        made |= {i: pool.submit(_profile, ask, i, cast[i], fresh[i], [t for *_, t in P.own_words(units, i, number)], number, state["people"][i]["set"]) for i in redo}
         for i, job in made.items():
             try:
                 person = job.result()
@@ -477,6 +593,9 @@ def prepare(client, title: str, author: str, number: int, paragraphs: list[str],
                 print(f"{i} left out of chapter {number}: {e}", flush=True)
                 continue
             state["names"][cast[i]["name"]] = person.pop("spelling")
+            person["made_for"] = [cast[i]["name"], cast[i]["gender"]]
+            if old := state["people"].get(i):
+                person |= {k: old[k] for k in ("from_chapter", "situations", "openings", "opening_moods")}
             state["people"][i] = person
         now = {i: pool.submit(_moment, ask, cast[i], fresh[i], number) for i in state["people"] if sum(len(t.split()) for t in fresh[i]) > 60}
         for i, job in now.items():
