@@ -6,7 +6,6 @@ to all of them, and each name (KIRDAAR_WHO) has its own cap in rupees.
 Nothing is spent without a limit for everyone together: the file "limit" in that
 folder holds the most, in rupees, that all logs may add up to. No file, no calls.
 """
-import fcntl
 import json
 import os
 import subprocess
@@ -15,7 +14,12 @@ import threading
 import time
 from pathlib import Path
 
-from .sarvam import Sarvam
+from .sarvam import NO_CREDITS, Sarvam, SarvamError
+
+try:
+    import fcntl
+except ImportError:  # Windows: no shared rate limit between processes
+    fcntl = None
 
 PER_MINUTE = 50  # chat requests; the pay-as-you-go limit is 60
 # Rupees per million tokens: input, cached input, output.
@@ -53,6 +57,8 @@ class Metered(Sarvam):
             raise OverBudget(f"The shared limit of ₹{most:.0f} is used up. Raise it in {limit} only with the owner's yes.")
 
     def _wait_for_slot(self):
+        if not fcntl:
+            return
         while True:
             with open(self.folder / "slots", "a+") as f:
                 fcntl.flock(f, fcntl.LOCK_EX)
@@ -87,6 +93,7 @@ class Metered(Sarvam):
             f.write(json.dumps(row) + "\n")
         if hasattr(self.local, "calls"):
             self.local.calls.append(row)
+        return rupees
 
     def _post(self, path, body=None, **form):
         self._allow(path)
@@ -106,6 +113,30 @@ class Metered(Sarvam):
         finally:  # also when the caller stops early: all the text asked for is still charged
             if first:
                 self._record(path, body, start, {}, first=first)
+
+
+class Daily(Metered):
+    """For the public site: at most so many rupees a day, counted from midnight in India.
+
+    Past that, calls fail as they do when the account is empty, so readers get the same
+    polite message. The count is kept in memory and starts again if the server restarts."""
+    def __init__(self, most: float, *args, **kw):
+        super().__init__(*args, **kw)
+        self.most, self.day, self.today, self.counting = most, None, 0.0, threading.Lock()
+
+    def _allow(self, path):
+        with self.counting:
+            day = int((time.time() + 5.5 * 3600) // 86400)
+            if day != self.day:
+                self.day, self.today = day, 0.0
+            if self.today >= self.most:
+                raise SarvamError(path, NO_CREDITS, f"today's ₹{self.most:.0f} is spent")
+
+    def _record(self, *args, **more):
+        rupees = super()._record(*args, **more)
+        with self.counting:
+            self.today += rupees
+        return rupees
 
 
 def seconds(audio: bytes) -> float:

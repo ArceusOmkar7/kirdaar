@@ -12,15 +12,16 @@ cache; otherwise the first question does it.
 """
 import hashlib
 import math
-import operator
 import re
 import sys
 import threading
 import unicodedata
 from array import array
-from collections import Counter
+from collections import Counter, OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
+
+import numpy as np
 
 from .book import BOOKS, Book
 from .epub import Segment
@@ -192,10 +193,13 @@ class Vectors:
     """Unit vectors on disk, one byte per dimension, keyed by a hash of the text."""
     SIZE = 16 + DIMENSIONS
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, ready: Path | None = None):
+        """`ready` holds vectors that come with the book; new ones go to `path`."""
         self.path, self.lock, self.by_key = path, threading.Lock(), {}
-        if path.exists():
-            data = path.read_bytes()
+        for file in (ready, path):
+            if not file or not file.exists():
+                continue
+            data = file.read_bytes()
             for i in range(0, len(data) - self.SIZE + 1, self.SIZE):
                 self.by_key[data[i:i + 16]] = self._unit(array("b", data[i + 16:i + self.SIZE]))
 
@@ -228,18 +232,19 @@ class Vectors:
             return [self.by_key[k] for k in keys]
 
 
-try:
-    from math import sumprod as dot  # Python 3.12
-except ImportError:
-    def dot(a, b):
-        return sum(map(operator.mul, a, b))
-
 _caches: dict[Path, Vectors] = {}
 
 
 def vectors(book: Book) -> Vectors:
-    path = BOOKS / ".cache" / f"{Path(book.config['epub']).stem}.{MODEL}.bin"
-    return _caches.setdefault(path, Vectors(path))
+    name = f"{Path(book.config['epub']).stem}.{MODEL}.bin"
+    path = BOOKS / ".cache" / name
+    if path not in _caches:
+        _caches[path] = Vectors(path, BOOKS / name)
+    return _caches[path]
+
+
+def matrix(rows: list[tuple[array, float]]) -> np.ndarray:
+    return np.array([np.frombuffer(v, dtype=np.int8) / length for v, length in rows], dtype=np.float32)
 
 
 # --- Recall -----------------------------------------------------------------
@@ -264,6 +269,7 @@ class Memory:
                 self.sounds.setdefault(_latin(word), set()).add(_stem(word))
 
         self.latest = self._recent()
+        self.lock, self.read = threading.Lock(), None
 
     def _recent(self) -> set[int]:
         """The latest events, always in mind."""
@@ -385,23 +391,50 @@ class Memory:
     def scores(self, client, question: str, before: str = "") -> list[float]:
         """How closely each passage bears on the question. `before` is the previous turn."""
         asked = [question, f"{before}\n{question}"] if before else [question]
-        mine = self.prepare(client)
-        queries = client.embed([f"task: search result | query: {q}" for q in asked])
-        each = [[dot(q, v) / length + WORD_BONUS * w for (v, length), w in zip(mine, self._words(text))]
-                for q, text in zip(queries, asked)]
-        wide = [[dot(q, v) / length for v, length in self.scenes(client)] for q in queries]
-        scene = [(1 - EARLIER) * a + EARLIER * b for a, b in zip(wide[0], wide[-1])]
-        return [(1 - SCENE) * a + SCENE * b for a, b in zip(self._blend(each[0], each[-1]), scene)]
+        with self.lock:
+            if self.read is None:  # once for each character and chapter, whoever is talking
+                self.read = matrix(self.prepare(client)), matrix(self.scenes(client))
+        queries = np.array(client.embed([f"task: search result | query: {q}" for q in asked]), dtype=np.float32).T
+        near, wide = self.read[0] @ queries, self.read[1] @ queries
+        for column, text in enumerate(asked):
+            near[:, column] += WORD_BONUS * np.array(self._words(text), dtype=np.float32)
+        scene = (1 - EARLIER) * wide[:, 0] + EARLIER * wide[:, -1]
+        blended = np.array(self._blend(near[:, 0].tolist(), near[:, -1].tolist()))
+        return ((1 - SCENE) * blended + SCENE * scene).tolist()
+
+
+MOST = 8  # memories kept ready; each takes up to about 25 MB late in a book
+_ready: OrderedDict[tuple, Memory] = OrderedDict()
+_ready_lock = threading.Lock()
+
+
+def memory_of(book: Book, character: str, chapter: int) -> Memory:
+    """A character's memory at a chapter, shared by everyone talking to them there."""
+    key = (id(book), character, chapter)
+    with _ready_lock:
+        if key not in _ready:
+            _ready[key] = Memory(book, character, chapter)
+            while len(_ready) > MOST:
+                _ready.popitem(last=False)
+        _ready.move_to_end(key)
+        return _ready[key]
 
 
 def main(slug: str) -> None:
-    from .sarvam import Sarvam
-    book, client = Book(slug), Sarvam()
-    for character in book.characters:
-        memory = Memory(book, character, book.config["last_supported_chapter"])
-        memory.prepare(client)
-        memory.scenes(client)
-        print(f"{character}: {len(memory.passages)} passages")
+    """Embed everything a book can need, and write just that beside the book's config."""
+    from .meter import Metered
+    book, client = Book(slug), Metered()
+    store, used = vectors(book), {}
+    for character, person in book.characters.items():
+        for chapter in range(person["from_chapter"], book.config["last_supported_chapter"] + 1):
+            m = Memory(book, character, chapter)
+            m.store = type("Noting", (), {"get": lambda _, c, texts: (used.update(dict.fromkeys(texts)), store.get(c, texts))[1]})()
+            m.prepare(client)
+            m.scenes(client)
+        print(f"{character}: {len(m.passages)} passages at the end")
+    out = BOOKS / f"{Path(book.config['epub']).stem}.{MODEL}.bin"
+    out.write_bytes(b"".join(store.key(t) + store.by_key[store.key(t)][0].tobytes() for t in used))
+    print(f"{len(used)} vectors, {out.stat().st_size / 1e6:.1f} MB in {out}")
 
 
 if __name__ == "__main__":

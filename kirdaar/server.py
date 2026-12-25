@@ -2,6 +2,7 @@
 
 Conversations live in memory, so run a single worker. A restart ends them.
 """
+import os
 import secrets
 import threading
 from collections import OrderedDict
@@ -15,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .book import Book
+from .meter import Daily
 from .sarvam import NO_CREDITS, Sarvam
 from .talk import LANGUAGES, Conversation
 
@@ -90,7 +92,8 @@ class Message(BaseModel):
 def client() -> Sarvam:
     global _client
     if _client is None:
-        _client = Sarvam()
+        most = os.environ.get("KIRDAAR_DAILY_RUPEES")
+        _client = Daily(float(most)) if most else Sarvam()
     return _client
 
 
@@ -112,6 +115,11 @@ def ask(call, *args):
             raise HTTPException(503, "Everyone in the story is resting: this app has used up its "
                                      "conversations for now. You can keep reading. Please come back later.") from e
         raise HTTPException(502, "Couldn't reach them just now. Try again.") from e
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True}
 
 
 @app.get("/api/book")

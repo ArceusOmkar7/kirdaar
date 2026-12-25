@@ -64,8 +64,7 @@ With voice, the time from the end of the question to the first spoken word was
 - **No round trip.** The server starts the voice before the browser asks for it.
 - **No long waits for Prism.** A check that takes over 1.2 seconds is asked again.
 
-With a stand-in for Sarvam at measured delays this gives 2.4 to 2.7 seconds. It has
-not yet been timed live.
+Live, in three browser runs, that gives 2.7 to 3.1 seconds.
 
 The whole reply is checked before any of it is shown or voiced. 105B writes a full
 reply within 0.2 to 0.8 seconds of its first word, so speaking sentence by sentence

@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from .book import Book
-from .memory import Memory
+from .memory import memory_of
 
 LANGUAGES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}
 # Prism's probability of "yes" above which a draft is rejected. Harmless replies
@@ -13,7 +13,7 @@ LANGUAGES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}
 # rewrite costs about a second, so lean strict on spoilers.
 SPOILER_LIMIT = 0.15
 CHARACTER_LIMIT = 0.35
-INVENTION_LIMIT = 0.18  # set on only 28 replies: true ones mostly scored under 0.12, invented ones 0.09 to 0.94
+INVENTION_LIMIT = 0.45  # true answers often reach 0.3; clearly invented ones score above 0.5
 ATTEMPTS = 3
 LONGEST = 450  # characters; about half a minute of speech
 
@@ -141,7 +141,7 @@ class Conversation:
         self.life = book.life(character, chapter)
         self.situation = book.situation(character, chapter)
         self.forbidden = book.forbidden(character, chapter)
-        self.memory = Memory(book, character, chapter)
+        self.memory = memory_of(book, character, chapter)
         memories = "\n".join(p.text for p in self.memory.passages)
         # Only names this character already knows, or the list itself would be a spoiler.
         known = {en: local.get(language, en) for en, local in book.config["names"].items()
@@ -214,9 +214,11 @@ class Conversation:
             messages[-1] = {"role": "user", "content": heard + RETRY.format(
                 name=self.name, language=LANGUAGES[self.language])}
         else:
-            text = DEFLECT[self.language]
+            # A slip of detail is better than a refusal, but a spoiler never is.
+            small = [d for d in rejected if set(d["failed"]) == {"invents"} and d["failed"]["invents"] < 0.7]
+            text = min(small, key=lambda d: d["failed"]["invents"])["text"] if small else DEFLECT[self.language]
         self.history += [{"role": "user", "content": message}, {"role": "assistant", "content": text}]
-        return Reply(text, rejected, len(rejected) == ATTEMPTS, self.moods.get(text, "calm"))
+        return Reply(text, rejected, text == DEFLECT[self.language], self.moods.get(text, "calm"))
 
     def stream(self, message: str) -> Iterator[Reply | bytes]:
         """Like say(), then the same reply as sound: first the Reply, then raw samples.

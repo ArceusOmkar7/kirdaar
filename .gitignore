@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 *.epub
+!books/dracula.epub
 node_modules/
 __pycache__/
 .venv/
