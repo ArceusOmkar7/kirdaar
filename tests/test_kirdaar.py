@@ -395,8 +395,19 @@ def test_the_fallback_line_is_not_repeated(book):
 
 
 def test_a_blocked_question_is_dodged_in_character(book):
-    fake = Fake(["bad"] * ATTEMPTS + ["Why do you ask? The door is locked."], bad={"bad"})
+    class Prism(Fake):
+        def yes_no(self, state, questions, choose=None):
+            return super().yes_no(state, questions, choose) | {"own_life": 0.1}
+    fake = Prism(["bad"] * ATTEMPTS + ["Why do you ask? The door is locked."], bad={"bad"})
     reply = Conversation(book, fake, "jonathan", 4).say("What is your wife's name?")
     assert reply.text.startswith("Why do you ask?") and not reply.fell_back and len(reply.rejected) == ATTEMPTS
     last = fake.sent[-1][-1]["content"]
     assert "do not answer this" in last.lower() and Conversation(book, None, "jonathan", 4).situation in last
+
+
+def test_an_untold_private_life_goes_straight_to_a_dodge(book):
+    class Prism(Fake):
+        def yes_no(self, state, questions, choose=None):
+            return super().yes_no(state, questions, choose) | {"own_life": 0.9 if "no wife" in state["character_reply"] else 0.03}
+    reply = Conversation(book, Prism(["I have no wife.", "Why do you ask that here?"]), "jonathan", 4).say("What is your wife's name?")
+    assert reply.text == "Why do you ask that here?" and len(reply.rejected) == 1 and not reply.fell_back

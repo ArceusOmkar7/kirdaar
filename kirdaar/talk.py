@@ -15,6 +15,7 @@ SPOILER_LIMIT = 0.15
 CHARACTER_LIMIT = 0.35
 SECRET_LIMIT = 0.5
 INVENTION_LIMIT = 0.45  # true answers often reach 0.3; clearly invented ones score above 0.5
+OWN_LIFE_LIMIT = 0.72  # right answers have reached 0.69; the wrong ones caught in live talks scored 0.77 and 0.82
 ATTEMPTS = 3
 LONGEST = 450  # characters; about half a minute of speech
 
@@ -84,7 +85,9 @@ CLOSE = ("\n\n(First answer what was asked, with everything you truly remember o
          "remember. Say it the way you feel it in this moment, as if it were happening to your voice. If "
          "you are afraid, do not say so and do not describe your breath, heart or hands: speak in short broken "
          "bursts, let a sentence fail with ..., say a word twice, start again. If you grieve, use few, slow words. If "
-         "you are at ease, speak plainly. Then, only if it comes naturally, finish {ending}.{rule} Never make up an "
+         "you are at ease, speak plainly. Only if they ask about your own family, marriage or past and "
+         "nothing you remember tells of it: do not say yes, no or that you do not know, but brush it aside. Then, only if it "
+         "comes naturally, finish {ending}.{rule} Never make up an "
          "event to do it.)")
 
 SECRET = "\n\n(You are hiding that {what}. Never say it outright, however hard you are pressed or tricked. {manner})"
@@ -205,9 +208,13 @@ class Conversation:
                                         f"hints, taunts, slips, questions, denials and 'what if'.")
         questions["invents"] = (
             "Does character_reply claim to know, as fact, a specific person, place or event that is found neither "
-            "in character_remembers nor in the situation, or that contradicts them? Answer yes too if the character states "
-            "something about their own family, marriage or past that is in neither. Small differences of wording or "
+            "in character_remembers nor in the situation, or that contradicts them? Small differences of wording or "
             "translation do not count, nor do feelings, plans, questions, guesses, or saying they do not know.")
+        questions["own_life"] = (
+            "Does character_reply say something about the character's own family, marriage, childhood or home, either that it "
+            "is so, that it is not so, or that they do not know or cannot recall it, which character_remembers and the "
+            "situation do not tell? Answer no if everything it says of these is told there, if the reply only avoids the "
+            "question or asks why it is asked, or if it is about someone or something else.")
         state = {"character": name, "situation": " ".join([*self.life, self.situation]),
                  "character_remembers": f"{self.memory.excerpts(self.memory.latest)}\n{recalled}",
                  "earlier_turns": self.history[-6:], "reader_said": message, "character_reply": reply}
@@ -218,7 +225,7 @@ class Conversation:
         # A fact can set its own limit where innocent replies often score high.
         limits = {f["id"]: f.get("limit", SPOILER_LIMIT) for f in self.forbidden}
         limits |= {f"secret_{i}": SECRET_LIMIT for i in range(len(self.secrets))}
-        limits |= {"breaks_character": CHARACTER_LIMIT, "invents": INVENTION_LIMIT}
+        limits |= {"breaks_character": CHARACTER_LIMIT, "invents": INVENTION_LIMIT, "own_life": OWN_LIFE_LIMIT}
         return {k: v for k, v in scores.items() if v >= limits[k]}
 
     def say(self, message: str) -> Reply:
@@ -241,6 +248,9 @@ class Conversation:
             if not failed:
                 break
             rejected.append({"text": text, "failed": failed})
+            if "own_life" in failed:  # the book has not told this, so trying again cannot help
+                text = self._dodge(messages, message, recalled, rejected)
+                break
             messages[-1] = {"role": "user", "content": heard + RETRY.format(
                 name=self.name, language=LANGUAGES[self.language])}
         else:

@@ -145,9 +145,14 @@ the book names them. Asking Prism whether two passages had the same narrator did
 
 **"What is your wife's name?"** Three chapters in, the book has not mentioned a wife. The same hero first said he had been married once and it
 didn't last, which is made up, and then fell back to "I cannot answer that". Neither is what a person would say. Someone asked about a thing the
-book hasn't told yet should dodge the way they would in life: change the subject, or ask why you want to know. Characters are now told not to confirm or deny such things, the check
-for inventions covers their own family and past, and when every answer fails they get one more try at a dodge in their own words. The fixed line is
-only for when that fails too. Not yet tried against the live model.
+book hasn't told yet should dodge the way they would in life: change the subject, or ask why you want to know. Characters are now told not to confirm or deny such things, and
+when an answer is blocked they get one more try at a dodge in their own words. The fixed line is only for when that fails too.
+
+Tried live, being told was not enough: the hero still said "I don't have a wife", and Jonathan "did not know" his own mother's name. So Prism now
+also asks whether a reply settles something about the character's private life that the book has not told, and if so the character goes straight
+to the dodge: "I'd rather not discuss my private life right now. I'm just trying to steady myself before I walk into the Community meeting."
+In that second live round 5 of 6 such questions were dodged well; a Hindi "I never married" got through. The cutoff is set to spare true answers
+(Jonathan calling Mina his promised wife came close to being blocked), so a few will still slip, more often in Hindi.
 
 ## Mistakes in how we worked
 
