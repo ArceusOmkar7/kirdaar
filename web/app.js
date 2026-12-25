@@ -112,6 +112,7 @@ async function route() {
   const n = Number(number);
   try {
     books ??= [...await api("/api/books"), ...await owned.list()];
+    for (const b of books) if (b.state && b.state.version !== NOTES) Object.assign(b, { state: null, last_talk: 0, older: true }); // worked out by an older version
     if (here !== visit) return;
     if (slug === "add") { book = null; return add(); }
     book = books.find(b => b.id === slug);
@@ -203,6 +204,7 @@ async function home(here) {
 /* Books readers add. They live in this browser only (IndexedDB): the text in one place,
    and what has been worked out about it, chapter by chapter, in another. */
 
+const NOTES = 2; // the version of what the server works out (VERSION in kirdaar/own.py)
 const owned = {
   db: null,
   async open() {
@@ -261,6 +263,7 @@ function found(n) {
   if (finding?.book === book) return [panel("Meeting the people…", "", "working")];
   const go = make("button", { className: "pill", textContent: many > 1 ? `Find the people in ${many} chapters` : "Find the people in it" });
   go.onclick = () => find(n);
+  if (book.older) return [panel("Meet them again", `Kirdaar has got better at finding people since you last talked, so it would like to read ${many > 1 ? `these ${many} chapters` : "this chapter"} again.`, "", go)];
   return [panel("Who did you meet?", many > 1
     ? `Kirdaar reads what you've read and works out who was there and what each of them knows. About ${Math.ceil(many * .4)} minute${many > 2 ? "s" : ""}.`
     : "Kirdaar reads this chapter and works out who was there and what each of them knows. It takes about half a minute.", "", go)];
@@ -286,7 +289,7 @@ async function find(n) {
         await new Promise(done => setTimeout(done, 1500));
         const j = await api(`/api/own/jobs/${job}`);
         if (j.error) throw new Error(j.error);
-        if (j.done) { b.state = j.state; b.last_talk = j.state.prepared; await owned.keep(b); break; }
+        if (j.done) { b.state = j.state; b.older = false; b.last_talk = j.state.prepared; await owned.keep(b); break; }
         tell(n > 1 ? `Chapter ${k}: ${j.step.toLowerCase()}` : j.step);
       }
     }

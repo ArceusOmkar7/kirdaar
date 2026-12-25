@@ -157,7 +157,7 @@ def chapter(slug: str, number: int):
 # --- Books readers add. Each request carries what it needs, and nothing of the book is kept.
 
 MOST_OWN = 8          # conversations about readers' own books held at once; each keeps its text in memory
-CHAPTERS_EACH = 8     # chapters one visitor can have got ready in a day
+CHAPTERS_EACH = 15    # chapters one visitor can have got ready in a day
 CHAPTERS_ALL = int(os.environ.get("KIRDAAR_OWN_CHAPTERS", 30))  # and everyone together; about ₹0.70 each
 _used: dict[tuple, int] = {}
 _jobs: OrderedDict[str, dict] = OrderedDict()

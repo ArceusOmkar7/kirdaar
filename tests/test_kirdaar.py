@@ -384,3 +384,11 @@ def test_life_facts_wait_for_their_chapter(book):
     assert not any("Buda-Pesth" in l or "married" in l for c in ("jonathan", "mina") for l in book.life(c, 8))
     assert any("Buda-Pesth" in l for l in book.life("mina", 9))
     assert "Buda-Pesth" in Conversation(book, None, "mina", 14).system
+
+
+def test_the_fallback_line_is_not_repeated(book):
+    from kirdaar.talk import DEFLECT_MORE
+    fake = Fake(["bad"] * ATTEMPTS * 3, bad={"bad"})
+    talk = Conversation(book, fake, "mina", 8, "hi")
+    said = [talk.say("?") for _ in range(3)]
+    assert [r.text for r in said] == [DEFLECT["hi"], *DEFLECT_MORE["hi"]] and all(r.fell_back for r in said)

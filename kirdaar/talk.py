@@ -26,6 +26,14 @@ DEFLECT = {
     "gu": "આનો જવાબ મારી પાસે નથી. મેં પોતે જે જોયું છે, તેના વિશે પૂછો.",
 }
 
+# When that has just been said, or nearly so.
+DEFLECT_MORE = {
+    "en": ["Forgive me, my thoughts won't hold still. Ask me another way?", "I would rather not say more about that. What else is on your mind?"],
+    "hi": ["माफ़ कीजिए, मन एक जगह टिक नहीं रहा। दूसरी तरह से पूछिए?", "इस पर और कुछ कहने का मन नहीं है। और क्या पूछना है आपको?"],
+    "mr": ["माफ करा, मन जागेवर नाही. दुसऱ्या शब्दांत विचारता का?", "याबद्दल आणखी बोलावंसं वाटत नाही. आणखी काय विचारायचंय तुम्हाला?"],
+    "gu": ["માફ કરશો, મન ઠેકાણે નથી. બીજી રીતે પૂછશો?", "આ વિશે વધુ કહેવાનું મન નથી. બીજું શું પૂછવું છે તમારે?"],
+}
+
 # Stays the same for a whole conversation, so the provider can cache it. What the
 # character recalls changes every turn and goes in the last message instead.
 PROMPT = """You are {name}, {gender}. A stranger has found a way to speak with you.
@@ -231,9 +239,15 @@ class Conversation:
         else:
             # A slip of detail is better than a refusal, but a spoiler never is.
             small = [d for d in rejected if set(d["failed"]) == {"invents"} and d["failed"]["invents"] < 0.55]
-            text = min(small, key=lambda d: d["failed"]["invents"])["text"] if small else DEFLECT[self.language]
+            text = min(small, key=lambda d: d["failed"]["invents"])["text"] if small else self._deflect()
         self.history += [{"role": "user", "content": message}, {"role": "assistant", "content": text}]
-        return Reply(text, rejected, text == DEFLECT[self.language], self.moods.get(text, "calm"))
+        return Reply(text, rejected, text in (DEFLECT[self.language], *DEFLECT_MORE[self.language]), self.moods.get(text, "calm"))
+
+    def _deflect(self) -> str:
+        """A line that gives nothing away, and not the one used last."""
+        lines = [DEFLECT[self.language], *DEFLECT_MORE[self.language]]
+        used = sum(m["content"] in lines for m in self.history)
+        return lines[used % len(lines)]
 
     def stream(self, message: str) -> Iterator[Reply | bytes]:
         """Like say(), then the same reply as sound: first the Reply, then raw samples.

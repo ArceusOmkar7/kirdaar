@@ -115,6 +115,11 @@ about ₹0.70: who is in it, who was there for each paragraph, and what each per
 **No list of spoilers for an unknown book?** For a famous one, what the model already knows is exactly what it could let slip. So it lists the
 book's biggest spoilers once, and Prism guards each of them until a chapter tells it.
 
+**The character who could not speak.** The first real reader's book, a recent thriller, had a hero who answered every question with our
+fallback line. Asked for a book's spoilers, the model listed its premise, along with twists it made up. So he was silenced for naming his own job.
+Now whatever the story has already told stops being a spoiler, a guessed spoiler needs a clear hit to block a reply, and the check for
+invented memories does most of the work. On a stand-in story, blocked true answers fell from 10 of 30 to none, and 18 of 18 leaks were caught.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply used up our

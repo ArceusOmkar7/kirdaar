@@ -27,6 +27,8 @@ from .talk import LANGUAGES, MOODS
 
 LARGEST = 12_000_000           # bytes of EPUB
 MOST_WORDS = 600_000
+VERSION = 2                    # of what is worked out; browsers offer to redo anything older
+GUESSED = .5                   # a listed spoiler is only the model's belief, so it takes a clear hit to block a reply
 TALKERS = 4                    # people of a book who can be talked to
 SAID, KNOWN = 60, 350          # words a person must have spoken, and known, before anyone can talk to them
 VOICES = {  # model and speaker for en, hi, mr, gu; people of one book take turns
@@ -282,6 +284,10 @@ def _meet(ask: Ask, chapter: Segment, cast: dict) -> str:
         return ""
     # Told by "I". Who that is may only be plain chapters later, so an unnamed narrator is kept as one person until then.
     unnamed = cast.get("narrator")
+    told = re.search(r"\b(?:[Mm]y name is|[Cc]all me)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", re.sub(r"“[^”]*”?", " ", chapter.text))
+    if told and not any(plain(told[1]) in {plain(n) for n in p["names"]} for p in cast.values()):
+        cast[plain(told[1]).replace(" ", "_")] = {"name": told[1], "gender": "unknown", "names": {told[1]: chapter.chapter}, "described": [], "changed": [],
+                                                 "said": 0, "words": 0, "knows": {}, "witnessed": {}, "heard": {}}
     if unnamed is None and (tellers := [i for i, p in cast.items() if p.get("tells")]) and len(tellers) == 1 and len(cast) < 2:
         return tellers[0]
     pick = ask.judge("teller", str(chapter.chapter), " ".join(chapter.text.split()[:9000]), {"q": {
@@ -296,20 +302,35 @@ def _meet(ask: Ask, chapter: Segment, cast: dict) -> str:
             cast["narrator"] = {**unnamed, "name": named["name"], "gender": named["gender"], "names": {**named["names"], "The narrator": 1}}
             best = "narrator"
         cast[best]["tells"] = True
+        _sex(ask, chapter, cast[best])
         return best
     if not unnamed:
         cast["narrator"] = {"name": "The narrator", "gender": "unknown", "names": {"The narrator": chapter.chapter}, "described": [], "changed": [],
                             "said": 0, "words": 0, "knows": {}, "witnessed": {}, "heard": {}, "tells": True}
+    _sex(ask, chapter, cast["narrator"])
     return "narrator"
+
+
+def _sex(ask: Ask, chapter: Segment, p: dict) -> None:
+    """A narrator is seldom called he or she, so it is asked for."""
+    if p["gender"] in ("man", "woman"):
+        return
+    got = ask.judge("sex", str(chapter.chapter), " ".join(chapter.text.split()[:6000]), {"q": {
+        "ask": f"Is the “I” who tells this{'' if p['name'] == 'The narrator' else ', ' + p['name'] + ','} more likely a man or a woman? Go by the name, how others speak to them, and their husband or wife.",
+        "options": {"man": "a man or boy", "woman": "a woman or girl", "unknown": "no way to guess"}}})["q"]
+    best = max(got, key=got.get)
+    if best != "unknown" and got[best] >= .6:
+        p["gender"] = best
 
 
 def _foresee(ask: Ask, title: str, author: str) -> list[dict]:
     """What the model already knows of a famous book is what it may let slip. Never shown to anyone."""
     got = ask.json("foresee", "book", "You know many novels.", (
         f"The novel {title} by {author or 'an unknown author'}. If you truly know this book, list its 10 to 14 greatest spoilers from beginning to end: deaths, "
-        "marriages, crimes, secrets, betrayals, identities, how it ends. text: one plain sentence with names. If you do not know it, return an empty list; never invent."),
+        "marriages, crimes, secrets, betrayals, identities, how it ends. Leave out how things stand at the start: anything the back cover or the first chapters tell, and people's jobs. "
+        "text: one short sentence with names, one event only. If you do not know it, return an empty list; never invent."),
         obj(facts=many(obj(text=TEXT))), "none", 1500)["facts"]
-    return [{"id": f"f{i}", "text": f["text"].strip().rstrip(".")[:240], "reader": 9999, "knows": {}} for i, f in enumerate(got[:14])]
+    return [{"id": f"f{i}", "text": f["text"].strip().rstrip(".")[:240], "reader": 9999, "knows": {}, "limit": GUESSED} for i, f in enumerate(got[:14])]
 
 
 # Asked to choose, the model puts spectacles and a hat on everyone. These need a word for it in the text.
@@ -361,14 +382,30 @@ def _profile(ask: Ask, pid: str, p: dict, known: list[str], said: list[str], cha
         f"Character: {name}.\n\nWHAT THEY SAID\n{_tail(said, 900)}\n\nWHAT THEY LIVED THROUGH\n{_tail(known, 2500)}\n\n"
         f"voice: 25 to 45 words on {p['name']}'s work or place in life, temper and way of speaking, in the present tense. No events, nothing quoted.\n"
         "life: up to 3 short sentences to them, starting \"You\", with things that stay true for years and that the passages state: their work, family, home. No events, no feelings. Fewer if unsure.\n"
-        f"spelling: the name {p['name']} in Hindi, Marathi and Gujarati script.\nThen choose one word from each list for their portrait, fitting the passages, or else the place and time:\n{listed}"),
+        f"spelling: the name {p['name']} in Hindi, Marathi and Gujarati script.\nThen choose one word from each list for their portrait, of {p['name']} and not of anyone they describe, fitting the place and time:\n{listed}"),
         PROFILE, "none", 900)
     facts = [s for s in got["life"][:3] if s.startswith("You")]
     sure = ask.judge("life", pid, _tail(known, 3500), {str(i): f"Do these passages, about {name}, plainly support this statement made to {name}: {s}" for i, s in enumerate(facts)}) if facts else {}
+    look = _dressed(got, known)
+    # The passages describe other people too, and those looks must not land on this one.
+    seen = ask.judge("looks", pid, _tail(known, 3500), {
+        "hair": f"Do these passages say that {name}, and not someone else, has {look['hair']} hair?", "hair_colour": f"Do these passages say that {name}, and not someone else, has {look['hair_colour']} hair?",
+        "beard": f"Do these passages say that {name}, and not someone else, has a beard or moustache?", "age": f"Do these passages show that {name} is a child?"})
+    pick = sum(map(ord, p["name"]))  # the same person always gets the same guess
+    if seen["hair"] < .6:
+        look["hair"] = (("long", "bun", "curly", "braid") if p["gender"] == "woman" else ("short", "curly", "short"))[pick % (4 if p["gender"] == "woman" else 3)]
+    if seen["hair_colour"] < .6:
+        look["hair_colour"] = ("black", "brown", "brown", "fair")[pick % 4]
+    if p["gender"] == "woman" or look["beard"] != "none" and seen["beard"] < .6:
+        look["beard"] = "none"
+    if look["age"] == "child" and seen["age"] < .6:
+        look["age"] = "young"
+    if p["gender"] == "man" and look["clothes"] in ("dress", "sari"):
+        look["clothes"] = "coat"
     sets = VOICES.get(p["gender"], VOICES["man"])
     return {"voice": got["voice"], "life": [[chapter, s] for i, s in enumerate(facts) if sure[str(i)] >= .7],
             "gender": {"man": "a man", "woman": "a woman"}.get(p["gender"], "a person"), "set": taken % len(sets),
-            "portrait": art.person(_dressed(got, known)), "from_chapter": chapter, "situations": {}, "openings": {}, "opening_moods": {},
+            "portrait": art.person(look), "from_chapter": chapter, "situations": {}, "openings": {}, "opening_moods": {},
             "spelling": got["spelling"]}
 
 
@@ -401,7 +438,7 @@ def _moment(ask: Ask, p: dict, fresh: list[str], chapter: int, again: bool = Tru
 
 def prepare(client, title: str, author: str, number: int, paragraphs: list[str], state: dict, say=lambda step: None) -> dict:
     """Work out one chapter and return the new state. `number` must follow the last chapter prepared."""
-    state = json.loads(json.dumps(state)) if state else {"prepared": 0, "cast": {}, "people": {}, "units": [], "facts": None, "names": {}}
+    state = json.loads(json.dumps(state)) if state else {"prepared": 0, "version": VERSION, "cast": {}, "people": {}, "units": [], "facts": None, "names": {}}
     if number != state["prepared"] + 1:
         raise Trouble("Chapters have to be got ready in order.")
     ask, cast = Asking(client), state["cast"]
@@ -461,7 +498,7 @@ def prepare(client, title: str, author: str, number: int, paragraphs: list[str],
             person["situations"][str(number)] = f"You are {cast[i]['name']}."
             person["openings"][str(number)], person["opening_moods"][str(number)] = HELLO, "calm"
         _reveal(ask, pool, state, cast, paragraphs, fresh, number)
-    state["prepared"] = number
+    state["prepared"], state["version"] = number, VERSION
     return state
 
 
@@ -482,9 +519,9 @@ def _reveal(ask, pool, state, cast, paragraphs, fresh, number):
         out: dict = {}
         for a, b in P.windows(text) if text and facts else []:
             asked = f"{who} saw, heard or read exactly these passages. " if who else ""
-            got = ask.judge("told", str(number), "\n\n".join(text[a - 1:b]), {f["id"]: f"{asked}Do these passages themselves make plain that: {f['text']}?" for f in facts})
+            got = ask.judge("told", str(number), "\n\n".join(text[a - 1:b]), {f["id"]: f"{asked}Do these passages already tell this, or the main event in it, even if some details differ: {f['text']}?" for f in facts})
             out = {k: max(v, out.get(k, 0)) for k, v in got.items()}
-        return {k for k, v in out.items() if v >= SURE}
+        return {k for k, v in out.items() if v >= .5}  # what is already told is no spoiler, and must not silence anyone
     open_ = [f for f in state["facts"] if f["reader"] == 9999]
     for i in told(paragraphs, open_):
         next(f for f in open_ if f["id"] == i)["reader"] = number

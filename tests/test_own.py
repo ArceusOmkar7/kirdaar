@@ -149,3 +149,19 @@ def test_spectacles_need_a_word_in_the_text():
     choice = {"head": "top hat", "thing": "glasses", "hair": "bun"}
     assert own._dressed(choice, ["He sat down."])["head"] == "none" and own._dressed(choice, ["He sat down."])["thing"] == "none"
     assert own._dressed(choice, ["He took off his hat and his spectacles."]) == art.tidy(choice, art.PERSON)
+
+
+def test_what_is_already_told_stops_being_a_spoiler(monkeypatch):
+    monkeypatch.setattr(own, "KNOWN", 100)
+
+    class Told(Fake):
+        def _post(self, path, body=None, **kw):
+            data = super()._post(path, body, **kw)
+            for k, q in ((body or {}).get("questions") or {}).items():
+                if "already tell this" in q["instructions"]:
+                    data["answers"][k]["noul"] = .6
+            return data
+    state = own.prepare(Told(), "The House", "Nobody", 1, STORY, None)
+    assert state["facts"][0]["reader"] == 1 and state["facts"][0]["knows"] == {"anna": 1} and state["facts"][0]["limit"] == own.GUESSED
+    assert own.OwnBook("The House", [STORY], state).forbidden("anna", 1) == []
+    assert f"NOTES = {own.VERSION};" in open("web/app.js", encoding="utf-8").read()
