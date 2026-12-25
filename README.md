@@ -26,7 +26,7 @@ Open http://127.0.0.1:8000. Read a chapter, or say how far you've read, then pic
 someone to talk to and allow the microphone. To talk by typing in the
 terminal instead: `python -m kirdaar.chat --character jonathan --chapter 4 --language hi`.
 
-Characters so far: `jonathan` (chapters 1 to 14) and `mina` (chapters 5 to 14).
+Characters so far: `jonathan` (chapters 1 to 27) and `mina` (chapters 5 to 27).
 
 `python -m pytest` runs offline. `python -m kirdaar.leaktest` uses the real API
 and spends credits.

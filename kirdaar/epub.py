@@ -80,8 +80,11 @@ def read_blocks(path: Path) -> list[Block]:
     return blocks
 
 
-def read_segments(path: Path, chapter: str, document: str, end: str) -> list[Segment]:
-    """Split a book using regexes for chapter headings, document headings and the end."""
+def read_segments(path: Path, chapter: str, document: str, end: str, inline: str = "(?!)") -> list[Segment]:
+    """Split a book using regexes for chapter headings, document headings and the end.
+
+    `inline` matches document headings set as ordinary text, such as a telegram
+    pasted into a diary. The default matches nothing."""
     segments, number, position = [], 0, 0
     for b in read_blocks(path):
         heading = b.tag != "p"
@@ -92,7 +95,7 @@ def read_segments(path: Path, chapter: str, document: str, end: str) -> list[Seg
             title = b.text[m.end():].strip() or f"Chapter {number}"
             segments.append(Segment(f"{number}.1", number, title))
         elif number and not heading:
-            if b.cls in ("letra", "c") and re.match(document, b.text):
+            if re.match(inline, b.text) or b.cls in ("letra", "c") and re.match(document, b.text):
                 if segments[-1].paragraphs:
                     position += 1
                     segments.append(Segment(f"{number}.{position}", number, b.text))

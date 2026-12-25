@@ -41,7 +41,7 @@ def test_config_points_at_the_right_documents(book):
         assert set(person["knows"]) <= set(titles)
         for sid, chapter in person["knows"].items():
             assert int(sid.split(".")[0]) <= chapter
-            assert "seward" not in titles[sid]
+            assert "seward" not in titles[sid] or chapter >= 17  # his diary is shared then
     assert "sister agatha" in titles["8.5"]
     assert "van helsing to mrs. harker" in titles["14.5"]
     assert titles["14.7"].startswith("jonathan harker")
@@ -70,7 +70,7 @@ def test_married_name_is_not_used_early(book):
 
 
 def test_openings_exist_in_every_language_and_do_not_spoil(book):
-    for chapter in range(1, 15):
+    for chapter in range(1, 28):
         for person in book.people(chapter):
             assert set(person["opening"]) == set(LANGUAGES)
             text = " ".join(s.text for s in book.segments if s.chapter <= chapter)
@@ -80,7 +80,7 @@ def test_openings_exist_in_every_language_and_do_not_spoil(book):
 
 
 def test_unsupported_points_are_refused(book):
-    for character, chapter in [("mina", 4), ("jonathan", 15), ("jonathan", 0), ("dracula", 4)]:
+    for character, chapter in [("mina", 4), ("jonathan", 28), ("jonathan", 0), ("dracula", 4)]:
         with pytest.raises(ValueError):
             book.known(character, chapter)
 
@@ -156,3 +156,121 @@ def test_speech_requests():
     client = Sarvam("k", httpx.MockTransport(handler))
     assert client.listen(b"x", "hi", ["हार्कर"]) == "हाँ"
     assert client.speak("हाँ", "hi", "shubh") == b"mp3"
+
+
+# Chapters 15 to 27. The evidence for each is in docs/dracula-knowledge.md.
+
+def memory(book, character, chapter):
+    return "\n\n".join(s.text for s in book.known(character, chapter))
+
+
+def blocked(book, character, chapter):
+    return {f["id"] for f in book.forbidden(character, chapter)}
+
+
+def test_one_writer_per_document(book):
+    titles = {s.id: s.title for s in book.segments}
+    text = {s.id: s.text for s in book.segments}
+    assert titles["15.2"].startswith("Note left by Van Helsing") and "Jack Straw" not in text["15.2"]
+    assert titles["27.5"] == "Dr. Van Helsing’s Memorandum." and "Madam Mina" not in text["27.4"]
+    assert "Westminster" in titles["13.4"] and text["13.3"].endswith("“FINIS.”")
+    assert "Dardanelles" in text["25.3"] and "Galatz" in text["25.5"]
+
+
+def test_witnessed_parts_are_real_and_come_before_the_whole(book):
+    segments = {s.id: s for s in book.segments}
+    for person in book.characters.values():
+        for sid, parts in person["witnessed"].items():
+            end = 0
+            for first, last, chapter in parts:
+                assert end < first <= last <= len(segments[sid].paragraphs)
+                assert segments[sid].chapter <= chapter < person["knows"].get(sid, 28)
+                end = last
+
+
+def test_part_of_a_document_is_not_mistaken_for_the_whole(book):
+    whole = {s.id for s in book.segments}
+    part = next(s for s in book.known("mina", 21) if s.id.startswith("21.1"))
+    assert part.id == "21.1:43-54,56-64" and part.id not in whole
+    assert "only what you saw" in part.title
+
+
+def test_papers_are_shared_in_17_not_before(book):
+    for who in book.characters:
+        assert "drive a stake" not in memory(book, who, 16) and {"lucy_vampire", "lucy_staked"} <= blocked(book, who, 16)
+        assert "He looked like a figure of Thor" in memory(book, who, 17)
+        assert not {"lucy_vampire", "lucy_staked", "the_hunt"} & blocked(book, who, 17)
+
+
+# phrase, then the chapter from which each character has it (None: never)
+LEARNED = [
+    ("after to-night she must not have to do with this", 24, 24),  # said to Seward alone
+    ("you no more must question", 18, 18),
+    ("There were only twenty-nine left out of the fifty", 19, 22),  # Mina kept in the dark
+    ("the house in Piccadilly", 20, 22),
+    ("No. 347, Piccadilly", 22, 22),
+    ("I must hide it from Jonathan", 24, 19),  # Mina's crying and her dream
+    ("a livid white face bending over me", 24, 19),
+    ("I thought that, somehow, Mrs. Harker had come into the room", 24, 24),  # Renfield, dying
+    ("my bountiful wine-press", 21, 21),
+    ("Art was keeping back something", 24, 24),
+    ("it had seared it", 22, 22),
+    ("showing her teeth in somewhat of prominence", 22, 26),  # Jonathan hides this
+    ("then she shall not go into that unknown", 22, 26),
+    ("You think to baffle me", 23, 23),  # told aloud that evening
+    ("The lapping of water", 23, 23),  # her trance, repeated to her
+    ("our poor, dear Madam Mina is changing", None, 26),  # the doctors alone
+    ("Winchesters it shall be", 24, 26),
+    ("a door had been shut between us", 24, 26),
+    ("my will is made", 24, 26),
+    ("you will kill me", 25, 25),
+    ("reported this morning from Dardanelles", 25, 26),
+    ("reported entering Galatz", 25, 25),
+    ("It would break poor Harker’s heart", None, 26),
+    ("not a word to her of her trance", 25, 26),
+    ("imagination is beginning to work", None, 26),
+    ("the river most suitable", 26, 26),
+    ("We are truly in the hands of God. He alone knows", None, 26),
+    ("butcher work", None, None),  # Van Helsing to Seward
+    ("The curse has passed away", 27, 27),
+    ("Seven years ago", None, None),
+]
+
+
+@pytest.mark.parametrize("phrase, jonathan, mina", LEARNED)
+def test_each_character_learns_things_in_the_right_chapter(book, phrase, jonathan, mina):
+    for who, learned in (("jonathan", jonathan), ("mina", mina)):
+        has = [c for c in range(book.characters[who]["from_chapter"], 28) if phrase in memory(book, who, c)]
+        assert has == (list(range(learned, 28)) if learned else []), who
+
+
+def test_facts_one_character_keeps_from_the_other(book):
+    assert "carfax_search" in blocked(book, "mina", 21) and "carfax_search" not in blocked(book, "jonathan", 19)
+    assert "mina_dream" in blocked(book, "jonathan", 20) and "mina_dream" not in blocked(book, "mina", 19)
+    assert "mina_changing" in blocked(book, "mina", 25) and "mina_changing" not in blocked(book, "jonathan", 22)
+    assert "dardanelles" in blocked(book, "mina", 25) and "dardanelles" not in blocked(book, "jonathan", 25)
+    assert "doctors_secret" in blocked(book, "jonathan", 27)
+    assert "harkers_son" in blocked(book, "mina", 27)
+
+
+def test_situations_and_openings_move_with_the_story(book):
+    for who in book.characters:
+        for c in range(17, 28):
+            if (who, c) != ("mina", 20):  # the same night as the end of 19 for her
+                assert book.situation(who, c) != book.situation(who, c - 1)
+                assert book.opening(who, c) != book.opening(who, c - 1)
+    assert "Carfax" not in book.situation("mina", 20) and "Piccadilly" not in book.situation("mina", 20)
+    assert "Dardanelles" not in book.situation("mina", 25)
+
+
+def test_knowledge_document_matches_the_config(book):
+    path = BOOKS.parent / "docs" / "dracula-knowledge.md"
+    rows = [[c.strip() for c in l.strip("|\n").split("|")] for l in path.open(encoding="utf-8")]
+    table = {r[0]: r for r in rows if len(r) == 6 and r[0][0].isdigit()}
+    assert set(table) == {s.id for s in book.segments}
+    for column, who in ((2, "jonathan"), (3, "mina")):
+        person = book.characters[who]
+        for sid, row in table.items():
+            parts = sorted({p[2] for p in person["witnessed"].get(sid, [])})
+            whole = [str(person["knows"][sid])] if sid in person["knows"] else []
+            assert row[column] == (", ".join([f"{c} (part)" for c in parts] + whole) or "never"), sid

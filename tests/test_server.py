@@ -72,7 +72,7 @@ def test_reading_has_no_spoilers(web):
     eight = web.get("/api/chapters/8").json()
     assert [p["name"] for p in eight["people"]] == ["Jonathan Harker", "Mina Murray"]
     assert len(eight["segments"]) == 6
-    assert web.get("/api/chapters/27").json()["people"] == []
+    assert [p["id"] for p in web.get("/api/chapters/27").json()["people"]] == ["jonathan", "mina"]
     assert web.get("/api/chapters/28").status_code == 404
 
 
