@@ -33,6 +33,8 @@ RECALLED = 2000     # words brought back for each question
 BATCH = 64
 WORD_BONUS = 0.06   # what a full match on words and names adds to a cosine
 EARLIER = 0.35      # weight of the question read together with the previous turn
+AROUND = 2          # passages each side read together as the scene a passage sits in
+SCENE = 0.5         # weight of that scene: a question often names the scene, not the detail
 NEIGHBOUR = 0.3     # weight of the better neighbour: answers sit near what names them
 
 DATE = re.compile(r"[“\"(]*((?:\d{1,2} [A-Z][a-z]+|[A-Z][a-z]+ \d{1,2})(?=[\s,.—]))")
@@ -61,6 +63,12 @@ class Passage:
 def clean_title(title: str) -> str:
     """Drop editor's notes such as "(Unopened by her.)": the writer could not know that."""
     return " ".join(re.sub(r"\([^)]*\)", " ", title).split()).rstrip(". ")
+
+
+def written_by(title: str, signs: list[str]) -> bool:
+    """Whether the title names this person as the writer, not as the one written to."""
+    writer = re.split(r"\bto\b", re.sub(r"[’']", "'", clean_title(title)), maxsplit=1)[0].lower()
+    return any(re.sub(r"[’']", "'", s).lower() in writer for s in signs)
 
 
 def _pieces(text: str) -> list[str]:
@@ -238,6 +246,7 @@ def vectors(book: Book) -> Vectors:
 
 class Memory:
     def __init__(self, book: Book, character: str, chapter: int):
+        self.signs = book.characters[character]["signs"]
         self.documents = book.known(character, chapter)
         self.passages = split(self.documents)
         self.store = vectors(book)
@@ -275,7 +284,9 @@ class Memory:
         out, last = [], None
         for i in sorted(chosen):
             p = self.passages[i]
-            heading = f"[{p.title}{', ' + p.date if p.date else ''}]"
+            # Without this, a character who has read a diary takes its "I" for themselves.
+            whose = "YOUR OWN WORDS" if written_by(p.title, self.signs) else "SOMEONE ELSE'S WORDS, \"I\" is not you"
+            heading = f"[{whose}: {p.title}{', ' + p.date if p.date else ''}]"
             if last is not None and last == i - 1 and self._together(last, i) and (
                     not p.date or p.date == self.passages[last].date):
                 out.append(p.text)
@@ -346,6 +357,19 @@ class Memory:
             texts.append(f"title: none | text: {lead}{p.text}")
         return self.store.get(client, texts)
 
+    def scenes(self, client) -> list[tuple[array, float]]:
+        """Vectors for the stretch of text around every passage, with its title and date."""
+        texts = []
+        for i, p in enumerate(self.passages):
+            first = last = i
+            while first > i - AROUND and self._together(first - 1, first):
+                first -= 1
+            while last < i + AROUND and self._together(last, last + 1):
+                last += 1
+            texts.append(f"title: none | text: {p.title}{', ' + p.date if p.date else ''}. "
+                         + " ".join(q.text for q in self.passages[first:last + 1]))
+        return self.store.get(client, texts)
+
     def _blend(self, alone: list[float], together: list[float]) -> list[float]:
         """Mix the question alone with the question in context, then let neighbours help."""
         s = [(1 - EARLIER) * a + EARLIER * b for a, b in zip(alone, together)]
@@ -365,7 +389,9 @@ class Memory:
         queries = client.embed([f"task: search result | query: {q}" for q in asked])
         each = [[dot(q, v) / length + WORD_BONUS * w for (v, length), w in zip(mine, self._words(text))]
                 for q, text in zip(queries, asked)]
-        return self._blend(each[0], each[-1])
+        wide = [[dot(q, v) / length for v, length in self.scenes(client)] for q in queries]
+        scene = [(1 - EARLIER) * a + EARLIER * b for a, b in zip(wide[0], wide[-1])]
+        return [(1 - SCENE) * a + SCENE * b for a, b in zip(self._blend(each[0], each[-1]), scene)]
 
 
 def main(slug: str) -> None:
@@ -374,6 +400,7 @@ def main(slug: str) -> None:
     for character in book.characters:
         memory = Memory(book, character, book.config["last_supported_chapter"])
         memory.prepare(client)
+        memory.scenes(client)
         print(f"{character}: {len(memory.passages)} passages")
 
 

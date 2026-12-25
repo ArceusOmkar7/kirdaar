@@ -25,7 +25,7 @@ class Fake:
         self.sent.append(messages)
         return next(self.drafts)
 
-    def yes_no(self, state, questions):
+    def yes_no(self, state, questions, choose=None):
         return {k: 0.9 if state["character_reply"] in self.bad else 0.1 for k in questions}
 
 
@@ -116,7 +116,7 @@ def test_falls_back_when_every_draft_spoils(book, language):
 
 def test_weak_spoiler_scores_are_still_rejected(book):
     talk = Conversation(book, None, "jonathan", 14)
-    talk.client = type("C", (), {"yes_no": lambda self, state, q: {k: 0.03 for k in q} | {"mina_attacked": 0.2}})()
+    talk.client = type("C", (), {"yes_no": lambda self, state, q, choose=None: {k: 0.03 for k in q} | {"mina_attacked": 0.2}})()
     assert set(talk.problems("?", "?")) == {"mina_attacked"}
 
 
@@ -351,4 +351,30 @@ def test_endings_vary_and_seldom_ask(book):
     asked = [m[-1]["content"] for m in fake.sent]
     assert sum("Do not end with a question" not in a for a in asked) == 2
     assert all(sum(e in a for a in asked) == 2 for e in ENDINGS)
-    assert "close" not in str(talk.history)
+    assert "stranger" not in str(talk.history)
+
+
+def test_the_voice_follows_the_mood(book):
+    from kirdaar.talk import MOODS
+
+    class Feeling(Speaking):
+        def yes_no(self, state, questions, choose=None):
+            assert set(choose["mood"][1]) == set(MOODS)
+            return dict.fromkeys(questions, 0.0) | {"mood": "afraid"}
+    talk = Conversation(book, Feeling(["The doors... they're locked!"]), "jonathan", 4, "hi")
+    reply = talk.say("What is wrong?")
+    assert reply.mood == "afraid"
+    assert talk.voice_for(reply.text)["pitch"] == 0.1 and "moods" not in talk.voice_for(reply.text)
+    assert "pitch" not in talk.voice_for("something never felt")
+    for person in book.characters.values():
+        assert set(person["opening_moods"].values()) <= set(MOODS)
+        assert set(person["opening_moods"]) == set(person["openings"])
+
+
+def test_choices_are_asked_in_the_same_request():
+    def handler(request):
+        sent = json.loads(request.content)["questions"]
+        assert sent["mood"] == {"type": "choice", "instructions": "How?", "criteria": {"calm": "x", "afraid": "y"}}
+        return httpx.Response(200, json={"answers": {"q": {"noul": 0.1}, "mood": {"choice": "afraid"}}})
+    client = Sarvam("k", httpx.MockTransport(handler))
+    assert client.yes_no({}, {"q": "?"}, {"mood": ("How?", {"calm": "x", "afraid": "y"})}) == {"q": 0.1, "mood": "afraid"}

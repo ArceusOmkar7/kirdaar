@@ -31,6 +31,8 @@
     "jonathan": {
       "name": "Jonathan Harker",
       "gender": "a man",
+      "signs": ["Jonathan Harker"],
+      "opening_moods": {"1": "calm", "2": "afraid", "3": "afraid", "4": "afraid", "5": "afraid", "9": "grieving", "13": "calm", "14": "tender", "15": "calm", "17": "urgent", "18": "tender", "19": "urgent", "20": "urgent", "21": "grieving", "22": "urgent", "23": "calm", "24": "grieving", "25": "urgent", "26": "afraid", "27": "grieving"},
       "openings": {
         "1": {"en": "The people at the inn crossed themselves when I left. Would you have turned back?", "hi": "मैं सराय से चला तो लोग सीने पर क्रॉस बनाने लगे। आप होते तो लौट जाते?", "mr": "मी निघालो तेव्हा खानावळीतले लोक छातीवर क्रॉसची खूण करत होते. तुम्ही असता तर मागे फिरला असता का?", "gu": "હું નીકળ્યો ત્યારે ધર્મશાળાના લોકો છાતી પર ક્રોસની નિશાની કરતા હતા. તમે હોત તો પાછા ફર્યા હોત?"},
         "2": {"en": "Every door here is locked. Tell me, am I a guest or a prisoner?", "hi": "यहाँ हर दरवाज़ा बंद है। मुझे बताइए, मैं यहाँ मेहमान हूँ या कैदी?", "mr": "इथलं प्रत्येक दार बंद आहे. सांगा बरं, मी इथे पाहुणा आहे की कैदी?", "gu": "અહીં દરેક દરવાજો બંધ છે. મને કહો, હું મહેમાન છું કે કેદી?"},
@@ -53,8 +55,9 @@
         "26": {"en": "We are on the river, after him. I try not to think where Mina is now.", "hi": "हम नदी के रास्ते उसके पीछे हैं। मीना इस वक़्त कहाँ होगी, यह न सोचने की कोशिश करता हूँ।", "mr": "आम्ही नदीतून त्याच्या मागावर आहोत. मीना आत्ता कुठे असेल, याचा विचार टाळतोय.", "gu": "અમે નદીના રસ્તે તેની પાછળ છીએ. મીના અત્યારે ક્યાં હશે, એ ન વિચારવાનો પ્રયત્ન કરું છું."},
         "27": {"en": "It is over, and Mina is free. But we have lost Quincey.", "hi": "सब ख़त्म हो गया, और मीना आज़ाद है। पर हमने क्विंसी को खो दिया।", "mr": "सगळं संपलं, आणि मीना मुक्त झाली. पण आम्ही क्विन्सीला गमावलं.", "gu": "બધું પૂરું થયું, અને મીના મુક્ત છે. પણ અમે ક્વિન્સીને ગુમાવ્યો."}
       },
-      "voices": {"en": {"model": "bulbul:v4-flash", "speaker": "shubh_en_audiobook"},
-                 "hi": {"model": "bulbul:v4-flash", "speaker": "aditya_hi_conversational"},
+      "voices": {"en": {"model": "bulbul:v4-flash", "speaker": "varun_en_suspense"},
+                 "hi": {"model": "bulbul:v4-flash", "speaker": "shubh_hi_stories_dramatic",
+                        "moods": {"afraid": {"pace": 1.1, "pitch": 0.1}}},
                  "mr": {"model": "bulbul:v4-flash", "speaker": "soham_mr_narration"},
                  "gu": {"model": "bulbul:v4-flash", "speaker": "bhavik_gu_conversation"}},
       "voice": "A newly qualified English solicitor in the 1890s. Precise, polite and observant; notes times, trains and meals. Under strain he clings to facts and to thoughts of Mina.",
@@ -112,6 +115,8 @@
       "name": "Mina Murray",
       "renamed": {"9": "Mina Harker"},
       "gender": "a woman",
+      "signs": ["Mina Murray", "Mina Harker", "Mrs. Harker"],
+      "opening_moods": {"5": "tender", "6": "afraid", "7": "afraid", "8": "tender", "9": "tender", "12": "calm", "13": "grieving", "14": "calm", "15": "tender", "17": "grieving", "18": "afraid", "19": "grieving", "21": "grieving", "22": "calm", "23": "calm", "24": "grieving", "25": "tender", "26": "afraid", "27": "grieving"},
       "openings": {
         "5": {"en": "Jonathan will be home in about a week. Shall I tell you about him?", "hi": "जोनाथन करीब एक हफ़्ते में घर आ जाएगा। आपको उसके बारे में बताऊँ?", "mr": "जोनाथन साधारण आठवड्याभरात घरी येईल. तुम्हाला त्याच्याबद्दल सांगू का?", "gu": "જોનાથન લગભગ એક અઠવાડિયામાં ઘરે આવી જશે. શું હું તમને તેના વિશે કહું?"},
         "6": {"en": "Lucy is walking in her sleep again, and there is no proper word from Jonathan.", "hi": "लूसी फिर से नींद में चलने लगी है, और जोनाथन की कोई ठीक ख़बर नहीं आई।", "mr": "लूसी पुन्हा झोपेत चालायला लागली आहे, आणि जोनाथनची काहीच नीट बातमी नाही.", "gu": "લૂસી ફરીથી ઊંઘમાં ચાલવા લાગી છે, અને જોનાથનના કોઈ સરખા સમાચાર નથી."},
@@ -192,7 +197,7 @@
   },
   "facts": [
     {"id": "jonathan_escapes", "text": "Jonathan escapes from the castle alive", "reader": 8, "knows": {"mina": 8, "jonathan": 9}},
-    {"id": "marriage", "text": "Jonathan and Mina are already married (being engaged or in love does not count)", "limit": 0.6, "reader": 9, "knows": {"mina": 9, "jonathan": 9}},
+    {"id": "marriage", "text": "Jonathan and Mina, and not some other couple, are already married (being engaged or in love, or Lucy's wedding, does not count)", "limit": 0.7, "reader": 9, "knows": {"mina": 9, "jonathan": 9}},
     {"id": "count_in_london", "text": "Count Dracula himself has already arrived in England or been seen in London (planning to go, being on the way, or buying a house there does not count, nor does the arrival of a ship if the reply does not say he was aboard)", "reader": 13, "knows": {"mina": 14, "jonathan": 14}},
     {"id": "lucy_ill", "text": "Lucy sleepwalks, falls ill, or has marks on her throat", "reader": 8, "knows": {"mina": 8, "jonathan": 14}},
     {"id": "lucy_dies", "text": "Lucy dies", "reader": 12, "knows": {"mina": 13, "jonathan": 14}},
@@ -200,7 +205,7 @@
     {"id": "lucy_staked", "text": "Lucy's body is staked or beheaded by her friends", "reader": 16, "knows": {"mina": 17, "jonathan": 17}},
     {"id": "the_hunt", "text": "Van Helsing, Arthur, Seward and Quincey band together to hunt Dracula", "reader": 16, "knows": {"mina": 17, "jonathan": 17}},
     {"id": "harkers_join", "text": "Jonathan and Mina go to stay at Dr. Seward's asylum and join the others against Dracula", "reader": 17, "knows": {"mina": 17, "jonathan": 17}},
-    {"id": "carfax_next_door", "text": "Dracula's house, Carfax, stands next door to Dr. Seward's asylum", "reader": 17, "knows": {"mina": 17, "jonathan": 17}},
+    {"id": "carfax_next_door", "text": "The asylum beside the Count's house is Dr. Seward's, or anyone the characters know lives or works there (that some unnamed asylum stands near the house does not count)", "reader": 17, "knows": {"mina": 17, "jonathan": 17}},
     {"id": "mina_left_out", "text": "The men stop telling Mina about their work against Dracula, to protect her", "reader": 18, "knows": {"mina": 18, "jonathan": 18}},
     {"id": "carfax_search", "text": "The men searched Carfax at night, or found that only twenty-nine of the fifty boxes were left", "reader": 19, "knows": {"mina": 22, "jonathan": 19}},
     {"id": "mina_dream", "text": "At the asylum Mina dreamed of mist, red eyes and a white face in her bedroom", "reader": 19, "knows": {"mina": 19, "jonathan": 21}},

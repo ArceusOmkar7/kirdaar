@@ -79,13 +79,19 @@ class Sarvam:
                 raise SarvamError(path, r.status_code, r.text)
             time.sleep(2 ** (attempt + 1) + random.random())
 
-    def yes_no(self, state: dict, questions: dict[str, str]) -> dict[str, float]:
-        """Ask Prism yes/no questions; returns the probability of yes for each."""
+    def yes_no(self, state: dict, questions: dict[str, str], choose: dict | None = None) -> dict:
+        """Ask Prism yes/no questions; returns the probability of yes for each.
+
+        `choose` may add questions with named options, answered in the same request:
+        {id: (question, {option: what it means})}. Their answer is the option's name."""
+        picks = {k: {"type": "choice", "instructions": q, "criteria": options}
+                 for k, (q, options) in (choose or {}).items()}
         data = self._post("/v2/systemone", {
             "model": "sarvam-prism", "state": state,
-            "questions": {k: {"type": "noul", "instructions": q} for k, q in questions.items()}},
+            "questions": {k: {"type": "noul", "instructions": q} for k, q in questions.items()} | picks},
             hurry=1.2)  # nearly always 0.4s, but now and then 3 or more
-        return {k: data["answers"][k]["noul"] for k in questions}
+        return {k: data["answers"][k]["noul"] for k in questions} | {
+            k: data["answers"][k]["choice"] for k in picks}
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         """One unit vector of 768 numbers per text."""

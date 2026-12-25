@@ -35,7 +35,7 @@ class Client:
         self.sent.append([dict(m) for m in messages])
         return "Yes."
 
-    def yes_no(self, state, questions):
+    def yes_no(self, state, questions, choose=None):
         return dict.fromkeys(questions, 0.0)
 
 
@@ -56,7 +56,7 @@ def test_only_known_text_is_ever_embedded_or_sent(book):
     known = "\n".join(s.text for s in book.known("jonathan", 4))
     assert all(line in known for p in talk.memory.passages for line in p.text.split("\n"))
     documents = [t for t in client.embedded if t.startswith("title:")]
-    assert len(documents) == len(talk.memory.passages)
+    assert len(documents) == 2 * len(talk.memory.passages)  # each passage, and the scene around it
     sent = json.dumps([documents, client.sent], ensure_ascii=False)
     for later in ("Van Helsing", "Renfield", "Agatha", "Lucy", "Whitby Abbey"):
         assert later not in sent
@@ -88,7 +88,7 @@ def test_a_gap_is_kept_from_the_embedding_the_scoring_and_the_excerpt(book, monk
     scores[first] = 1.0
     assert first - 1 not in m.choose(scores, 10)
     assert m._blend(scores, scores)[first - 1] == 0
-    assert m.excerpts({first - 1, first}).count(f"[{whole.title}") == 2
+    assert m.excerpts({first - 1, first}).count(f": {whole.title}") == 2
 
 
 def test_editors_notes_in_titles_are_dropped():
@@ -137,3 +137,16 @@ def test_a_torn_cache_file_is_repaired(tmp_path):
     Vectors(path).get(client, ["two", "three"])
     Vectors(path).get(client, ["one", "two", "three"])
     assert client.embedded == ["one", "two", "two", "three"]
+
+
+def test_each_memory_says_whose_words_it_is(book):
+    from kirdaar.memory import written_by
+    mina = book.characters["mina"]["signs"]
+    for title, own in [("MINA MURRAY’S JOURNAL", True), ("Letter, Mina Harker to Lucy Westenra.", True),
+                       ("Letter, Lucy Westenra to Mina Harker.", False), ("Letter, Mrs. Harker to Van Helsing.", True),
+                       ("Letter, Van Helsing to Mrs. Harker.", False), ("JONATHAN HARKER’S JOURNAL—continued", False),
+                       ("(Pasted in Mina Murray’s Journal.) From a Correspondent.", False)]:
+        assert written_by(title, mina) is own, title
+    m = Memory(book, "mina", 14)
+    castle = next(i for i, p in enumerate(m.passages) if p.document == "3.1")
+    assert "SOMEONE ELSE'S WORDS" in m.excerpts({castle})

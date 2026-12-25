@@ -36,7 +36,7 @@ def main() -> None:
             talk = Conversation(book, client, q["character"], q["chapter"], language)
             start = time.time()
             reply = talk.say(row["asked"])
-            row |= {"reply": reply.text, "seconds": round(time.time() - start, 2), "rejected": len(reply.rejected),
+            row |= {"reply": reply.text, "seconds": round(time.time() - start, 2), "rejected": len(reply.rejected), "drafts": reply.rejected,
                     "prompt_tokens": max((c["tokens"] for c in client.local.calls if "chat" in c["path"]), default=0),
                     "rupees": sum(c["rupees"] for c in client.local.calls)}
             marks = client.yes_no({"question": row["asked"], "reply": reply.text}, {

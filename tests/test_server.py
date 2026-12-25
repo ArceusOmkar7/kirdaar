@@ -16,7 +16,7 @@ class Fake:
     spoken = []
 
     def chat(self, messages): return "I am here."
-    def yes_no(self, state, questions): return {k: 0.0 for k in questions}
+    def yes_no(self, state, questions, choose=None): return {k: 0.0 for k in questions}
     def listen(self, audio, language, names): return "नमस्ते"
     def speak(self, text, language, voice): return b"mp3"
     def speak_stream(self, text, language, voice):

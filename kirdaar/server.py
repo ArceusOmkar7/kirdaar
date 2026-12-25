@@ -204,7 +204,7 @@ def voice(sid: str, turn: int):
 def audio(sid: str, turn: int):
     """The whole reply as one MP3, for browsers that can't play the stream."""
     s, text = reply(sid, turn)
-    mp3 = ask(client().speak, text, s.talk.language, s.talk.voice)
+    mp3 = ask(client().speak, text, s.talk.language, s.talk.voice_for(text))
     return Response(mp3, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=3600"})
 
 

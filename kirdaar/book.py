@@ -69,6 +69,9 @@ class Book:
         """The character's first line at this point, in every language."""
         return self._latest(character, "openings", chapter)
 
+    def opening_mood(self, character: str, chapter: int) -> str:
+        return self._latest(character, "opening_moods", chapter)
+
     def _latest(self, character: str, field: str, chapter: int):
         self.check(character, chapter)
         moments = {int(k): v for k, v in self.characters[character][field].items()}
