@@ -8,14 +8,54 @@ Kirdaar (किरदार, "character") lets you stop at any chapter and have 
 conversation with someone in the story, in Hindi, Marathi, Gujarati or English.
 They can't spoil the ending, because they haven't got there yet either.
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ArceusOmkar7/kirdaar)
+![The opening screen: Read a chapter. Then talk to the people in it.](docs/img/intro.jpg)
 
-Being built for the Sarvam year-end hackathon. Early, but you can read *Dracula* and
-*Crime and Punishment*, and talk to five people in them. See
-[PLAN.md](PLAN.md) for the design, and [docs/JOURNAL.md](docs/JOURNAL.md) for the
-problems we hit and how we solved them, and [docs/DESIGN.md](docs/DESIGN.md) for the look.
+| Pick a book | Read | See who's there | Talk | In your language |
+|---|---|---|---|---|
+| ![Dracula's cover](docs/img/book.jpg) | ![A page of chapter 8](docs/img/read.jpg) | ![Three people from Crime and Punishment](docs/img/people.jpg) | ![Jonathan describing the Count](docs/img/talk.jpg) | ![Mina answering in Marathi](docs/img/marathi.jpg) |
 
-## Try it
+The replies shown were written by Sarvam during our tests, and placed in the app for these pictures.
+
+## Why it's different
+
+- **Two limits, not one.** A character knows nothing past your chapter, and nothing they weren't there for, told or shown. In *Dracula* you
+  know what happened to Lucy a chapter before Mina does.
+- **Every reply is checked before you see it.** These books are famous, so the model already knows the endings. A second model looks for spoilers,
+  invented memories and slips out of character, and the reply is tried again if it finds one.
+- **They act.** Each reply has a mood that sets the pace, pitch and volume of the voice, and the words break up when they're afraid.
+- **Bring your own book.** Add an English EPUB and Kirdaar works out who is in it, what each of them knows, and draws their portraits.
+
+![Raskolnikov on a laptop, in dark mode](docs/img/wide.jpg)
+
+## How Sarvam is used
+
+| Model | What it does here |
+|---|---|
+| `saaras:v4` | Turns what you say into text, which you can correct before sending |
+| `embeddinggemma-2` | Finds the memories that fit a question, even a Hindi question about an English book |
+| `sarvam-105b` | Speaks as the character, and works out the people in books readers add |
+| `sarvam-prism` | Checks each reply for spoilers, inventions and broken character, and names its mood |
+| `bulbul:v4-flash` | Voices the reply as one continuous stream |
+
+```mermaid
+flowchart LR
+    You([You speak]) --> Saaras[saaras:v4]
+    Saaras --> Limit{{"Only what this character<br/>knows by your chapter"}}
+    Limit --> Find[embeddinggemma-2<br/>finds memories]
+    Find --> Write[sarvam-105b<br/>answers as them]
+    Write --> Check{sarvam-prism<br/>checks it}
+    Check -- spoiler or invention --> Write
+    Check -- fine --> Speak[bulbul:v4-flash]
+    Speak --> Hear([You hear them])
+```
+
+Built for the Sarvam year-end hackathon, Read More Books track. You can read *Dracula* and *Crime and Punishment*, and talk to five people in them.
+
+- [docs/JOURNAL.md](docs/JOURNAL.md): the problems we hit, and what we did about them
+- [docs/DESIGN.md](docs/DESIGN.md): how it looks, and why
+- [PLAN.md](PLAN.md): the original plan
+
+## Run it yourself
 
 Needs Python 3.10+ and a [Sarvam](https://www.sarvam.ai) API key.
 
@@ -46,6 +86,8 @@ chapter, it is sent to the server and to Sarvam to find its people, and the serv
 expect more slips than in the two that come with the app.
 
 ## Hosting
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ArceusOmkar7/kirdaar)
 
 `render.yaml` sets up one free web service. It asks for the Sarvam key and stops
 spending at `KIRDAAR_DAILY_RUPEES` a day (an estimate from Sarvam's list prices;
