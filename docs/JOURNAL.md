@@ -82,6 +82,17 @@ outright. Accused, he now says: "And what if I had passed that house? A man may 
 **Names from training.** Razumihin made up facts about Sonia, whom he has not met. If the reader
 mentions a name that is not in a character's memory, the character is now told they have never heard it.
 
+## How it looks
+
+**Plain was not enough.** The first version worked but felt like a form. Each book now has its own colours, drawn scene and
+faceless portraits, titles step across the page, and small things move. See [DESIGN.md](DESIGN.md).
+
+**Can Sarvam draw?** Not as an illustrator: 105B left a scene unfinished and made a portrait of grey blocks. As an art
+director it did well, choosing setting, clothes and colours for three books it was only told the names of.
+
+**The microphone failed on a real Android phone.** We could not reproduce it on a computer, and our message blamed permissions
+whatever had happened. The app now tries again with plainer settings, and says which problem it met.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply used up our
@@ -98,4 +109,4 @@ mentions a name that is not in a character's memory, the character is now told t
   test has been run only in English and Hindi.
 - A new book still needs a person: the tool finds who knows what, but situations, openings and
   spoiler rules were written and checked by hand.
-- Not tried on a real phone, or with background noise.
+- The microphone fix has not been confirmed on the phone that failed, nor tried with background noise.

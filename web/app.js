@@ -34,8 +34,58 @@ const post = (path, body) => api(path, { method: "POST", headers: { "Content-Typ
 /* Screens */
 
 function show(id) {
+  document.body.dataset.screen = id;
+  if (book && id !== "shelf") document.body.dataset.book = book.id; else delete document.body.dataset.book;
   for (const m of document.querySelectorAll("main")) m.hidden = m.id !== id;
+  document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue(id === "talk" ? "--ground" : "--paper").trim();
+  for (const e of document.querySelectorAll(`#${id} [data-in]:not(.in)`)) arrivals.observe(e);
+  slide();
 }
+
+/* Small movements. Nothing here is needed to use the page. */
+
+const arrivals = new IntersectionObserver(seen => seen.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); arrivals.unobserve(e.target); }
+}), { rootMargin: "0px 0px -8% 0px" });
+
+const STROKES = {
+  ring: ["0 0 300 110", "M168 9 C84 2 10 24 9 58 C8 92 88 106 164 102 C240 98 293 78 291 48 C288 18 206 4 122 14", "M150 14 C80 12 20 32 20 58 C20 86 96 98 160 95"],
+  under: ["0 0 300 26", "M4 19 C74 7 188 2 296 8", "M60 17 C130 10 210 8 262 12"],
+};
+function stroke(kind, width = 5) {
+  const [box, ...lines] = STROKES[kind];
+  const t = make("template", { innerHTML: `<svg class="stroke" viewBox="${box}" preserveAspectRatio="none" aria-hidden="true">${lines.map((d, i) => `<path pathLength="1" vector-effect="non-scaling-stroke" stroke-width="${i ? width * .45 : width}" d="${d}"/>`).join("")}</svg>` });
+  return t.content.firstChild;
+}
+
+// The drawings are put in the page itself, so that their parts can move.
+const drawings = {};
+function draw(name, box) {
+  drawings[name] ??= fetch(`art/${name}.svg`).then(r => r.ok ? r.text() : "").catch(() => "");
+  drawings[name].then(svg => { box.innerHTML = svg.replace(/(id="|url\(#)/g, `$1${name}${++drawn}-`.replace(/\d+-$/, "-")); });
+  return box;
+}
+let drawn = 0;
+const portrait = id => ({ rodion_romanovitch_raskolnikov: "raskolnikov" })[id] || id;
+
+const steps = title => title.split(" ").reduce((lines, w) => { // a short word stays with the one before it
+  if (lines.length && w.length < 4) lines[lines.length - 1] += ` ${w}`; else lines.push(w);
+  return lines;
+}, []).map(l => make("span", { textContent: `${l} ` }));
+
+let sliding;
+function slide() {
+  if (sliding) return;
+  sliding = requestAnimationFrame(() => {
+    sliding = 0;
+    if (!$("read").hidden) $("read").style.setProperty("--p", Math.min(1, scrollY / Math.max(1, $("page").offsetHeight - innerHeight * .6)));
+    else for (const a of document.querySelectorAll("#home .art, #shelf .art")) {
+      const r = a.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) a.style.setProperty("--p", a.id === "scene" ? Math.min(1, scrollY / r.height) : (Math.max(-1, Math.min(1, 1 - (r.top + r.height / 2) / (innerHeight / 2))) * .5).toFixed(3));
+    }
+  });
+}
+addEventListener("scroll", slide, { passive: true });
 
 async function route() {
   const here = ++visit;
@@ -64,29 +114,69 @@ const mid = n => label(n).replace(/^Chapter/, "chapter");
 
 function shelf() {
   $("books").replaceChildren(...books.map(b => {
-    const at = saved.books[b.id];
-    return make("a", { className: "button book", href: `#/${b.id}` },
-      make("strong", { textContent: b.title }), make("span", { textContent: b.author }),
-      make("span", { className: "soft", textContent: at?.finished || at?.places[at.at] ? `You're at ${b.labels[at.at - 1].replace(/^Chapter/, "chapter")}` : b.about }));
+    const at = saved.books[b.id], started = at?.finished || at?.places[at.at];
+    const a = make("a", { className: "book", href: `#/${b.id}` },
+      draw(b.id, make("div", { className: "art" })), make("strong", {}, ...steps(b.title)),
+      make("small", { textContent: b.author.split(",")[0] }),
+      ...(started ? [make("small", { className: "at", textContent: `You're at ${b.labels[at.at - 1].replace(/^Chapter/, "chapter")}` })] : []));
+    a.dataset.book = b.id; a.dataset.in = "";
+    return a;
   }));
+  const ring = document.querySelector("#shelf .ringed");
+  if (!ring.querySelector("svg")) ring.append(stroke("ring", 5));
+  document.querySelector("#shelf .steps").dataset.in = "";
+  document.title = "Kirdaar: talk to the people in your book";
   show("shelf"); scrollTo(0, 0);
 }
 
+// The chapters, as beads on a winding road.
+function road() {
+  const width = 360, across = 8, gap = width / across, high = 58, ns = "http://www.w3.org/2000/svg";
+  const at = i => {
+    const row = Math.floor(i / across), k = i % across, x = gap * (k + .5);
+    return [row % 2 ? width - x : x, 30 + row * high + Math.sin(i * 1.15) * 8];
+  };
+  const el = (tag, attrs, ...kids) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
+  const points = book.labels.map((_, i) => at(i));
+  const curve = ps => ps.map(([x, y], i) => {
+    if (!i) return `M${x} ${y}`;
+    const [px, py] = ps[i - 1];
+    if (Math.abs(x - px) < 2) { const out = x > width / 2 ? gap * .75 : -gap * .75; return `C${px + out} ${py} ${x + out} ${y} ${x} ${y}`; }
+    return `C${(px + x) / 2} ${py} ${(px + x) / 2} ${y} ${x} ${y}`;
+  }).join(" ");
+  const rows = Math.ceil(points.length / across);
+  const svg = el("svg", { viewBox: `0 0 ${width} ${rows * high + 14}` }, el("path", { class: "way", d: curve(points) }));
+  if (mine.finished > 0) svg.append(el("path", { class: "gone", d: curve(points.slice(0, Math.min(mine.finished + 1, points.length))) }));
+  points.forEach(([x, y], i) => {
+    const [part, own] = label(i + 1).includes(",") ? label(i + 1).split(", chapter ") : ["", i + 1];
+    if (part && own === "1") svg.append(el("text", { class: "part", x, y: y - 19 }, part.replace("Part ", "")));
+    svg.append(el("a", { href: link("read", i + 1), "aria-label": `${label(i + 1)}${i < mine.finished ? ", read" : ""}`, class: i < mine.finished ? "done" : i + 1 === mine.at ? "now" : "" },
+      el("circle", { cx: x, cy: y, r: 13 }), el("text", { x, y: y + 4 }, String(own))));
+  });
+  $("road").replaceChildren(svg);
+}
+
 async function home(here) {
-  $("title").textContent = book.title;
-  $("author").textContent = book.author;
+  document.title = `${book.title}, Kirdaar`;
+  $("title").replaceChildren(...steps(book.title));
+  $("title").style.setProperty("--long", Math.max(...[...$("title").children].map((l, i) => l.textContent.trim().length + (i ? 1.6 : 0))));
+  $("author").textContent = `by ${book.author}`;
   $("about").textContent = book.about;
-  $("note").textContent = book.content_note;
+  $("note").textContent = `Before you start: ${book.content_note.replace(/^A (.*?): /, "").replace(/^./, c => c.toLowerCase())}`;
   $("resume").textContent = mine.finished || mine.places[mine.at] ? `Continue ${mid(mine.at)}` : "Start reading";
   $("resume").href = link("read", mine.at);
   $("finished").replaceChildren(...["nothing yet", ...book.labels].map((l, i) =>
     make("option", { value: i, textContent: l.replace(/^Chapter/, "chapter") })));
   $("finished").value = mine.finished;
   $("homePeople").replaceChildren();
+  if ($("scene").dataset.of !== book.id) { $("scene").dataset.of = book.id; $("scene").innerHTML = ""; draw(book.id, $("scene")); }
+  road();
   show("home"); scrollTo(0, 0);
   if (!mine.finished) return;
-  const { people } = await api(`/api/books/${book.id}/chapters/${Math.min(mine.finished, book.last_talk)}`);
-  if (here === visit) $("homePeople").replaceChildren(...waiting(Math.min(mine.finished, book.last_talk), people));
+  const at = Math.min(mine.finished, book.last_talk);
+  const { people } = await api(`/api/books/${book.id}/chapters/${at}`);
+  if (here !== visit) return;
+  $("homePeople").replaceChildren(...waiting(at, people)); show("home");
 }
 
 $("finished").onchange = e => {
@@ -104,9 +194,14 @@ async function read(n, here) {
   if (here !== visit) return;
   $("readWhere").textContent = label(n);
   $("toBook").textContent = book.title; $("toBook").href = link();
-  $("page").replaceChildren(make("h1", { textContent: label(n) }), ...c.segments.flatMap(s =>
+  document.title = `${label(n)}, ${book.title}`;
+  const open = make("div", { className: "open" }, make("h1", {}, ...label(n).split(/,? (?=chapter|\d)/).map(l => make("span", { textContent: `${l.replace(/^c/, "C")} ` }))), stroke("under", 5));
+  open.dataset.in = "";
+  $("page").replaceChildren(open, ...c.segments.flatMap(s =>
     [...(s.title ? [make("h2", { textContent: sentence(s.title) })] : []), ...s.paragraphs.map(p => make("p", { textContent: p }))]));
   $("page").lang = "en";
+  [...$("page").querySelectorAll("p")].find(p => p.textContent.length > 120)?.classList.add("first");
+  $("read").classList.toggle("nobody-here", !c.people.length);
   $("end").replaceChildren(...waiting(n, c.people));
   $("prev").hidden = n === 1; $("prev").href = link("read", n - 1);
   $("next").hidden = n === book.labels.length; $("next").href = link("read", n + 1);
@@ -145,24 +240,26 @@ $("bigger").onclick = () => resize(.1);
 /* The people waiting at the end of a chapter */
 
 function waiting(n, people) {
-  if (!people.length) return [make("p", { className: "soft people", textContent: `For now, you can talk to people up to the end of ${mid(book.last_talk)}.` })];
+  if (!people.length) return [make("p", { className: "nobody", textContent: `For now, you can talk to people up to the end of ${mid(book.last_talk)}.` })];
   const lines = [];
   const choose = Object.entries(LANGUAGES).map(([code, label]) => {
     const input = make("input", { type: "radio", name: "language", value: code, checked: code === saved.language });
     input.onchange = () => { saved.language = code; save(); speakIn(); };
     return make("label", { className: "pick" }, input, make("span", { textContent: label, lang: code }));
   });
-  const cards = people.map(p => {
+  const cards = people.map((p, i) => {
     const line = make("q");
     lines.push([line, p.opening]);
-    return make("a", { className: "button person", href: link("talk", n, p.id) }, line, make("span", { textContent: `Talk to ${p.name}` }));
+    const a = make("a", { className: "person", href: link("talk", n, p.id) }, draw(portrait(p.id), make("div", { className: "who" })),
+      make("div", {}, line, make("span", { className: "go", textContent: `Talk to ${p.name.split(" ")[0]}` })));
+    a.dataset.in = ""; a.style.setProperty("--wait", `${i * .12}s`);
+    return a;
   });
   const speakIn = () => lines.forEach(([line, opening]) => { line.textContent = opening[saved.language]; line.lang = saved.language; });
   speakIn();
-  return [make("div", { className: "people" },
-    make("h2", { textContent: people.length > 1 ? "They're here, if you'd like to talk" : `${people[0].name} is here, if you'd like to talk` }),
-    make("fieldset", { className: "row" }, make("legend", { className: "sr", textContent: "Language to talk in" }), ...choose),
-    ...cards)];
+  const heading = people.length > 1 ? "They're here, if you'd like to talk" : `${people[0].name.split(" ")[0]} is here, if you'd like to talk`;
+  return [make("div", { className: "people" }, make("h2", { textContent: heading }),
+    make("fieldset", { className: "langs" }, make("legend", { className: "sr", textContent: "Language to talk in" }), ...choose), ...cards)];
 }
 
 /* Talking */
@@ -172,7 +269,10 @@ async function meet(n, who, here) {
   const t = await post("/api/conversations", { book: book.id, character: who, chapter: n, language });
   if (here !== visit) return;
   talk = { ...t, language };
-  $("who").textContent = talk.name;
+  document.title = `${talk.name}, ${book.title}`;
+  $("who").replaceChildren(...talk.name.split(" ").map(w => make("span", { textContent: `${w} ` })));
+  $("portrait").innerHTML = ""; draw(portrait(who), $("portrait"));
+  $("talk").classList.remove("deep");
   $("talkWhere").textContent = `${book.title}, end of ${mid(n)}`;
   $("back").href = link("read", n); $("onward").href = link("read", n + 1);
   $("log").replaceChildren(); $("text").value = "";
@@ -187,8 +287,8 @@ function setBusy(on, message = "") {
 }
 
 function nameMic() {
-  $("mic").textContent = recorder ? "Tap when you're done" : speaking ? "Tap to interrupt" : "Tap to speak";
-  $("mic").classList.toggle("on", !!recorder);
+  $("micName").textContent = recorder ? "Tap when you're done" : speaking ? "Tap to interrupt" : "Tap to speak";
+  $("mic").classList.toggle("on", !!recorder); $("mic").classList.toggle("cut", !recorder && !!speaking);
 }
 
 function line(kind, text) {
@@ -213,17 +313,36 @@ function answer(r) {
 
 const RATE = 24000;
 const PACE = 14.5; // characters a second, until the real length is known
-let sound, speaking = null, stalls = 0;
+let sound, speaker, speaking = null, stalls = 0;
 
 // Browsers allow sound only after a tap, so this runs on taps.
 function wake() {
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context || !window.ReadableStream) return;
-  sound ??= new Context({ sampleRate: RATE });
+  if (!sound) {
+    sound = new Context({ sampleRate: RATE });
+    speaker = sound.createAnalyser(); speaker.fftSize = 512; speaker.connect(sound.destination);
+    beat();
+  }
   if (navigator.audioSession && !recorder) navigator.audioSession.type = "playback"; // iPhone: play even when the ringer is off
   if (sound.state !== "running") sound.resume().catch(() => {});
 }
 document.addEventListener("click", e => { if (e.target.closest(".person, #talk")) wake(); }, true);
+
+// The rings round the portrait move with the voice.
+function beat() {
+  const wave = new Float32Array(speaker.fftSize);
+  let level = 0;
+  const step = () => {
+    requestAnimationFrame(step);
+    if (!speaking && level < .01) return;
+    speaker.getFloatTimeDomainData(wave);
+    const now = speaking ? Math.min(1, Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length) * 5) : 0;
+    level += (now - level) * .28;
+    $("talk").style.setProperty("--loud", level.toFixed(3));
+  };
+  step();
+}
 
 function reveal(v, count) {
   if (count < v.text.length) count = v.text.lastIndexOf(" ", count) + 1; // whole words only
@@ -238,7 +357,7 @@ function queue(v, samples) {
   const buffer = sound.createBuffer(1, samples.length, RATE), out = buffer.getChannelData(0);
   for (let i = 0; i < samples.length; i++) out[i] = samples[i] / 32768;
   const source = sound.createBufferSource();
-  source.buffer = buffer; source.connect(sound.destination);
+  source.buffer = buffer; source.connect(speaker);
   const now = sound.currentTime;
   if (!v.begun) v.begun = now + .12; // a small reserve against a slow network
   else if (v.begun + v.queued < now) { stalls++; v.begun = now + .2 - v.queued; }
@@ -336,6 +455,7 @@ addEventListener("pagehide", hush);
 async function say(text) {
   const here = visit;
   hush();
+  $("talk").classList.add("deep");
   line("you", text).scrollIntoView({ block: "center" });
   setBusy(true, `${talk.name} is thinking…`);
   try {
@@ -355,6 +475,7 @@ const PAUSE = 400, DRAFTS = 4; // milliseconds of quiet; most early tries in one
 
 async function heard(blob, early) {
   const here = visit;
+  if (blob.size < 800) return setBusy(false, "Nothing was recorded. Hold the phone closer, and check that no other app has the microphone.");
   setBusy(true, "Listening back…");
   try {
     let r = await early?.catch(() => null);
@@ -380,6 +501,33 @@ function loudness(stream, tell) {
   } catch { return () => {}; }
 }
 
+async function openMic() {
+  if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error("not offered"), { name: "Missing" });
+  const tidy = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  try { return await navigator.mediaDevices.getUserMedia({ audio: tidy }); }
+  catch (e) {
+    if (["NotAllowedError", "SecurityError", "NotFoundError"].includes(e.name)) throw e;
+    // Some Android phones refuse while sound is still playing, or dislike the settings above.
+    await sound?.suspend().catch(() => {});
+    await new Promise(done => setTimeout(done, 350));
+    return navigator.mediaDevices.getUserMedia({ audio: true });
+  }
+}
+
+function micTrouble(e) {
+  const inApp = /; wv\)|FBAN|FBAV|Instagram|LinkedInApp|Line\//.test(navigator.userAgent);
+  if (inApp || e.name === "Missing") return "This app's built-in browser can't use the microphone. Open the page in Chrome, or write to them.";
+  if (e.name === "NotAllowedError" || e.name === "SecurityError") return "The microphone is off for this site. Tap the icon beside the address, turn on Microphone, then try again.";
+  if (e.name === "NotFoundError") return "No microphone was found. You can write to them instead.";
+  return `Another app may be using the microphone. Close it and try again, or write to them. (${e.name})`;
+}
+
+function startable(stream) {
+  const kinds = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", ""];
+  const kind = kinds.find(k => !k || MediaRecorder.isTypeSupported?.(k));
+  return new MediaRecorder(stream, kind ? { mimeType: kind } : undefined);
+}
+
 $("mic").onclick = async () => {
   if (recorder) return recorder.stop();
   hush();
@@ -387,15 +535,25 @@ $("mic").onclick = async () => {
   $("mic").disabled = true;
   let stream;
   if (navigator.audioSession) navigator.audioSession.type = "auto";
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch {
-    if (here === visit) { $("mic").disabled = false; $("status").textContent = "The microphone is blocked. Allow it in your browser, or type instead."; }
+  try { stream = await openMic(); }
+  catch (e) {
+    console.warn("microphone:", e);
+    if (here === visit) { $("mic").disabled = false; $("status").textContent = micTrouble(e); }
     return;
   }
   if (here !== visit) return stream.getTracks().forEach(t => t.stop());
-  const parts = [], mine = recorder = new MediaRecorder(stream);
+  const parts = [];
+  let mine;
+  try { mine = recorder = startable(stream); }
+  catch (e) {
+    console.warn("recording:", e);
+    stream.getTracks().forEach(t => t.stop());
+    $("mic").disabled = false; $("status").textContent = "This browser can't record sound. Try Chrome, or write to them instead.";
+    return;
+  }
   let voiceAt = 0, partAt = 0, loud = 0, quietest = 1, draft = null, drafts = 0;
   const unmeter = loudness(stream, level => {
+    $("mic").style.setProperty("--mic", Math.min(1, level * 9).toFixed(3));
     quietest = Math.min(level, quietest * 1.01 + 1e-5);
     loud = level > Math.max(.006, quietest * 2.5) ? loud + 1 : 0; // easily set off on purpose: a miss would lose words
     const now = performance.now();
@@ -408,7 +566,7 @@ $("mic").onclick = async () => {
   });
   mine.ondataavailable = e => { parts.push(e.data); partAt = performance.now(); };
   mine.onstop = () => {
-    clearInterval(clock); unmeter(); stream.getTracks().forEach(t => t.stop());
+    clearInterval(clock); unmeter(); $("mic").style.removeProperty("--mic"); stream.getTracks().forEach(t => t.stop());
     recorder = null; nameMic(); wake();
     if (here === visit) heard(new Blob(parts, { type: mine.mimeType }), draft?.at === voiceAt ? draft?.words : null);
   };

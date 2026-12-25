@@ -13,7 +13,7 @@ They can't spoil the ending, because they haven't got there yet either.
 Being built for the Sarvam year-end hackathon. Early, but you can read *Dracula* and
 *Crime and Punishment*, and talk to five people in them. See
 [PLAN.md](PLAN.md) for the design, and [docs/JOURNAL.md](docs/JOURNAL.md) for the
-problems we hit and how we solved them.
+problems we hit and how we solved them, and [docs/DESIGN.md](docs/DESIGN.md) for the look.
 
 ## Try it
 

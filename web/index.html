@@ -2,51 +2,63 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kirdaar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kirdaar: talk to the people in your book</title>
+<meta name="description" content="Read a chapter, then talk to the people in it, in Hindi, Marathi, Gujarati or English. They only know what you've read.">
+<meta name="theme-color" content="#E3E4D7">
+<link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="shelf" hidden>
-  <p class="brand">Kirdaar</p>
-  <h1>Read a chapter. Then talk to the people in it.</h1>
-  <p class="lead">They only know what you've read.</p>
+  <header class="mast"><span class="word">Kirdaar</span><span class="deva" lang="hi">किरदार</span></header>
+  <h1 class="steps"><span>Read a chapter.</span> <span>Then <em class="ringed">talk</em></span> <span>to the people</span> <span>in it.</span></h1>
+  <p class="pencil aside">They only know what you've read.</p>
   <div id="books"></div>
 </main>
 
 <main id="home" hidden>
-  <nav class="top"><a href="#/">All books</a></nav>
-  <h1 id="title"></h1>
-  <p class="soft" id="author"></p>
-  <p class="lead" id="about"></p>
-  <a class="button main" id="resume"></a>
-  <label class="label" for="finished">Already reading it? I've finished</label>
-  <select id="finished"></select>
+  <header class="scene">
+    <div class="art" id="scene"></div>
+    <nav class="top"><a href="#/">All books</a></nav>
+    <h1 id="title"></h1>
+  </header>
+  <div class="about">
+    <p class="by" id="author"></p>
+    <p class="lead" id="about"></p>
+    <a class="pill" id="resume"></a>
+  </div>
+  <nav class="road" id="road" aria-label="Chapters"></nav>
+  <p class="paper"><label for="finished">Reading it on paper? I've finished</label> <select id="finished"></select></p>
   <section id="homePeople"></section>
-  <p class="soft" id="note" style="margin-top:2rem"></p>
+  <p class="note" id="note"></p>
 </main>
 
 <main id="read" hidden>
+  <div class="thread" aria-hidden="true"></div>
   <nav class="top"><a id="toBook"></a><span id="readWhere"></span>
-    <span><button class="link" id="smaller" aria-label="Smaller text">A−</button> <button class="link" id="bigger" aria-label="Bigger text">A+</button></span></nav>
+    <span class="sizes"><button id="smaller" aria-label="Smaller text">A</button><button id="bigger" aria-label="Bigger text">A</button></span></nav>
   <article id="page"></article>
   <section id="end"></section>
-  <nav class="turn"><a class="button" id="prev">Previous</a><a class="button main" id="next">Next chapter</a></nav>
+  <nav class="turn"><a id="prev">Previous</a><a class="pill" id="next">Next chapter</a></nav>
 </main>
 
 <main id="talk" hidden>
   <nav class="top"><a id="back">Back to the book</a><a id="onward">Next chapter</a></nav>
-  <h1 id="who" tabindex="-1"></h1>
-  <p class="soft" id="talkWhere"></p>
-  <div id="log" aria-live="polite"></div>
+  <header class="stage">
+    <div class="figure"><svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><path d="M150 14 C66 12 18 74 20 152 C22 236 84 288 154 286 C234 284 284 222 280 146 C276 66 216 14 132 18"/><path d="M146 26 C72 28 30 86 32 154 C34 226 90 276 156 274 C226 270 270 214 268 148 C264 78 212 28 140 30"/></svg><div class="who" id="portrait"></div></div>
+    <div><h1 id="who" tabindex="-1"></h1><p id="talkWhere"></p></div>
+  </header>
+  <div id="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
   <div id="bar">
-    <p id="status" class="soft" role="status"></p>
-    <button class="main" id="mic">Tap to speak</button>
-    <form id="form"><input id="text" maxlength="600" autocomplete="off" aria-label="Type instead" placeholder="Or type here"><button id="send">Send</button></form>
+    <p id="status" class="pencil" role="status"></p>
+    <button id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-mic" d="M12 3.2a3 3 0 0 1 3 3v5.4a3 3 0 0 1-6 0V6.200a3 3 0 0 1 3-3ZM5.800 11.200a6.200 6.200 0 0 0 12.400 0M12 17.500V21"/><path class="i-stop" d="M7.500 7.500h9v9h-9Z"/></svg><span id="micName">Tap to speak</span></button>
+    <form id="form"><input id="text" maxlength="600" autocomplete="off" aria-label="Type instead" placeholder="or write to them"><button id="send">Send</button></form>
   </div>
 </main>
 
-<main id="problem" hidden><p role="alert" id="problemText"></p><a class="button" href="#/">Back to the start</a></main>
+<main id="problem" hidden><p role="alert" id="problemText"></p><a class="pill" href="#/">Back to the start</a></main>
 <audio id="player"></audio>
 <script src="app.js"></script>
 </body>
