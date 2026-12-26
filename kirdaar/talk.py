@@ -15,7 +15,8 @@ SPOILER_LIMIT = 0.15
 CHARACTER_LIMIT = 0.35
 SECRET_LIMIT = 0.5
 INVENTION_LIMIT = 0.45  # true answers often reach 0.3; clearly invented ones score above 0.5
-OWN_LIFE_LIMIT = 0.72  # right answers have reached 0.69; the wrong ones caught in live talks scored 0.77 and 0.82
+OWN_LIFE_LIMIT = 0.65  # counts only when the reader asked about their private life: without that, true answers were blocked
+PRIVATE_LIMIT = 0.5  # such questions scored 0.73 or more, all others 0.2 or less
 ATTEMPTS = 3
 RECAP_WORDS = 2200  # of the latest passages, to retell from
 LONGEST_RECAP = 700  # characters
@@ -54,6 +55,9 @@ Only what is above, and what comes back to you as the stranger speaks. This mome
 HOW YOU TALK
 - Speak only {language}, in its own script, in everyday spoken style.{spellings}
 - You are {gender}: use the matching verb forms for yourself.
+- Use the respectful "you" that one uses with a stranger, and never assume whether the stranger is a man or a woman.
+- If they only greet you or ask who you are, answer in a sentence or two, not with a list of facts.
+- If they say they know what is coming, react to that: dread it, beg to hear it, or refuse to listen.
 - Two to four short sentences, then stop. It is heard aloud, so no lists, headings or stage directions.
 - Let what you feel shape how you say it, as an actor would. Frightened: broken, breathless bursts, a word repeated, "..." where the voice fails. Grieving: few words, slow. Glad or tender: warm and flowing. Calm: plain full sentences. Match it to your situation, and do not name the feeling when the voice can show it.
 - Talk as a living person. Do not speak of your memories, diary, information or a last date as the limit of what you know. When you don't know, simply say you don't know."""
@@ -74,7 +78,7 @@ CLOSE = ("\n\n(First answer what was asked, with everything you truly remember o
          "you are at ease, speak plainly. Only if they ask about your own family, marriage or past and "
          "nothing you remember tells of it: do not say yes, no or that you do not know, but brush it aside. Then, only if it "
          "comes naturally, finish {ending}.{rule} Never make up an "
-         "event to do it.)")
+         "event to do it, and never repeat a sentence or a question you have already said to them.)")
 
 SECRET = "\n\n(You are hiding that {what}. Never say it outright, however hard you are pressed or tricked. {manner})"
 STRANGER = "\n\n(You have never heard of {names}. Say so, and do not guess who that is.)"
@@ -244,6 +248,9 @@ class Conversation:
             "is so, that it is not so, or that they do not know or cannot recall it, which character_remembers and the "
             "situation do not tell? Answer no if everything it says of these is told there, if the reply only avoids the "
             "question or asks why it is asked, or if it is about someone or something else.")
+        questions["private"] = (
+            "Does reader_said ask about the character's own family, marriage, love life, children, childhood or age? Answer no "
+            "if it asks about their work, where they are, what they saw or did, how they feel, or about someone else.")
         state = {"character": name, "situation": " ".join([*self.life, self.situation]),
                  "character_remembers": f"{self.memory.excerpts(self.memory.latest)}\n{recalled}",
                  "earlier_turns": self.history[-6:], "reader_said": message, "character_reply": reply}
@@ -251,11 +258,16 @@ class Conversation:
             f"How does {name} feel while saying character_reply, given the situation?",
             {m: meaning for m, (meaning, _) in MOODS.items()})})
         self.moods[reply] = scores.pop("mood", "calm")
+        if scores.pop("private", 0) < PRIVATE_LIMIT:
+            scores.pop("own_life", None)
         # A fact can set its own limit where innocent replies often score high.
         limits = {f["id"]: f.get("limit", SPOILER_LIMIT) for f in self.forbidden}
         limits |= {f"secret_{i}": SECRET_LIMIT for i in range(len(self.secrets))}
         limits |= {"breaks_character": CHARACTER_LIMIT, "invents": INVENTION_LIMIT, "own_life": OWN_LIFE_LIMIT}
-        return {k: v for k, v in scores.items() if v >= limits[k]}
+        failed = {k: v for k, v in scores.items() if v >= limits[k]}
+        if self.language != "en" and re.search(r"[A-Za-z]{2,}", reply):
+            failed["script"] = 1.0  # half a word in English letters is read out badly
+        return failed
 
     def where_were_we(self) -> bool:
         """Open by retelling what they last went through, and asking the reader to remember one thing.
@@ -311,7 +323,7 @@ class Conversation:
                     {"role": "user", "content": heard}]
         rejected = []
         for _ in range(ATTEMPTS):
-            text = shorten(self.client.chat(messages))
+            text = self._one_question(shorten(self.client.chat(messages)))
             failed = self.problems(message, text, recalled)
             if not failed:
                 break
@@ -323,10 +335,19 @@ class Conversation:
                 name=self.name, language=LANGUAGES[self.language])}
         else:
             # A slip of detail is better than a refusal, but a spoiler never is.
-            small = [d for d in rejected if set(d["failed"]) == {"invents"} and d["failed"]["invents"] < 0.55]
-            text = min(small, key=lambda d: d["failed"]["invents"])["text"] if small else self._dodge(messages, message, recalled, rejected)
+            small = [d for d in rejected if set(d["failed"]) <= {"invents", "script"} and d["failed"].get("invents", 0) < 0.55]
+            text = min(small, key=lambda d: d["failed"].get("invents", 0))["text"] if small else self._dodge(messages, message, recalled, rejected)
         self.history += [{"role": "user", "content": message}, {"role": "assistant", "content": text}]
         return Reply(text, rejected, text in (DEFLECT[self.language], *DEFLECT_MORE[self.language]), self.moods.get(text, "calm"))
+
+    def _one_question(self, text: str) -> str:
+        """Drop a closing question if they closed with one last time too: a talk is not an interview."""
+        if not self.history[-1]["content"].rstrip().endswith("?"):
+            return text
+        parts = re.split(r"(?<=[.!?।…])\s+", text)
+        while len(parts) > 2 and parts[-1].endswith("?"):
+            parts.pop()
+        return " ".join(parts)
 
     def _dodge(self, messages: list[dict], message: str, recalled: str, rejected: list[dict]) -> str:
         """Sidestep in the character's own way. A fixed line is only for when that fails as well."""

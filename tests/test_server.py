@@ -136,7 +136,7 @@ def test_where_were_we(web, monkeypatch):
         return "I went to the cliff for Lucy. What did I put around her?" if "Where were we?" in told[-1] else "Yes! My shawl."
     monkeypatch.setattr(server._client, "chat", chat, raising=False)
     monkeypatch.setattr(server._client, "yes_no", lambda state, questions, choose=None: {k: .9 if k in ("recall", "known") else 0 for k in questions}, raising=False)
-    first = begin(web, recap=True).json()
+    first = begin(web, recap=True, language="en").json()
     assert first["opening"]["text"].startswith("I went to the cliff") and "Lucy" in told[0] and first["recap"]
     talk = server.session(first["id"]).talk
     assert [m["role"] for m in talk.history] == ["user", "assistant"] and talk.asked
@@ -145,7 +145,7 @@ def test_where_were_we(web, monkeypatch):
     web.post(f"{base}/say", json={"text": "and then?"})
     assert "you asked the stranger whether they remember" in told[1] and "you asked the stranger whether" not in told[2]
     for _ in range(4):
-        begin(web, recap=True)
+        begin(web, recap=True, language="en")
     assert sum("Where were we?" in t for t in told) == 3  # three versions are kept, then used again
 
 
@@ -163,7 +163,7 @@ def test_a_poor_question_is_asked_again(web, monkeypatch):
     monkeypatch.setattr(server._client, "chat", lambda m: next(drafts), raising=False)
     monkeypatch.setattr(server._client, "yes_no", lambda state, questions, choose=None: {
         k: .9 if k == "known" or k == "recall" and "remember" in state["character_reply"] else 0 for k in questions}, raising=False)
-    assert begin(web, recap=True).json()["opening"]["text"].endswith("what I found?")
+    assert begin(web, recap=True, language="en").json()["opening"]["text"].endswith("what I found?")
 
 
 def test_someone_with_a_secret_is_not_handed_the_scene_again(web):

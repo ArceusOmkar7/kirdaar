@@ -200,6 +200,15 @@ music and big slogans, with everything bouncing on the beat, which looked machin
 frame. Nothing in them bounces. Shots change in the middle of a movement, and one thing carries across: a typed question becomes the chat bubble, a
 tapped sentence turns to Marathi where it stands. The characters' voices are the app's own, and the narrator is the person who built it.
 
+**Asking like a stranger.** We asked five characters 36 things a visitor might, in English, Hindi and Marathi, and read every answer. None fell back
+on a fixed line, but:
+
+- Our check on private life blocked true answers: "Why don't you just leave?" and "What do you do for a living?" both got a brush-off. The check now
+  first asks whether the question was about private life. On 24 examples it was right every time.
+- In Hindi the Count became a young man. What he looks like is now something Jonathan always knows.
+- One Hindi reply had half a word in English letters. Such a reply is now tried again.
+- Mina called a stranger by the familiar "you" in Marathi, and Raskolnikov asked the same question twice running. Both now have a rule against it.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be

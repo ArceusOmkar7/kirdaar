@@ -362,7 +362,7 @@ def test_the_voice_follows_the_mood(book):
         def yes_no(self, state, questions, choose=None):
             assert set(choose["mood"][1]) == set(MOODS)
             return dict.fromkeys(questions, 0.0) | {"mood": "afraid"}
-    talk = Conversation(book, Feeling(["The doors... they're locked!"]), "jonathan", 4, "hi")
+    talk = Conversation(book, Feeling(["दरवाज़े... वे बंद हैं!"]), "jonathan", 4, "hi")
     reply = talk.say("What is wrong?")
     assert reply.mood == "afraid"
     assert talk.voice_for(reply.text)["pitch"] == 0.1 and "moods" not in talk.voice_for(reply.text)
@@ -409,6 +409,27 @@ def test_a_blocked_question_is_dodged_in_character(book):
 def test_an_untold_private_life_goes_straight_to_a_dodge(book):
     class Prism(Fake):
         def yes_no(self, state, questions, choose=None):
-            return super().yes_no(state, questions, choose) | {"own_life": 0.9 if "no wife" in state["character_reply"] else 0.03}
+            return super().yes_no(state, questions, choose) | {"private": 0.9 if "wife" in state["reader_said"] else 0.03, "own_life": 0.9 if "no wife" in state["character_reply"] else 0.03}
     reply = Conversation(book, Prism(["I have no wife.", "Why do you ask that here?"]), "jonathan", 4).say("What is your wife's name?")
     assert reply.text == "Why do you ask that here?" and len(reply.rejected) == 1 and not reply.fell_back
+
+
+def test_private_life_is_checked_only_when_asked_about(book):
+    class Prism(Fake):
+        def yes_no(self, state, questions, choose=None):
+            return super().yes_no(state, questions, choose) | {"private": 0.04, "own_life": 0.76}
+    reply = Conversation(book, Prism(["Every door is locked."]), "jonathan", 2).say("Why don't you just leave?")
+    assert reply.text == "Every door is locked." and not reply.rejected
+
+
+def test_english_letters_in_another_script_are_tried_again(book):
+    talk = Conversation(book, Fake(["ज़मीनlady ने कहा।", "मकान मालकिन ने कहा।"]), "jonathan", 2, "hi")
+    assert talk.say("?").text == "मकान मालकिन ने कहा।"
+    talk = Conversation(book, Fake(["ज़मीनlady ने कहा।"] * ATTEMPTS), "jonathan", 2, "hi")
+    assert talk.say("?").text == "ज़मीनlady ने कहा।"  # better than no answer
+
+
+def test_not_a_question_every_time(book):
+    talk = Conversation(book, Fake(["I fear him. He is cold. Do you know him?"]), "jonathan", 4)
+    talk.history[-1]["content"] = "Who are you?"
+    assert talk.say("Hello").text == "I fear him. He is cold."
