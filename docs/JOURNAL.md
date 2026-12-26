@@ -162,6 +162,17 @@ script against a pretend neighbour first found two faults in it, and showed that
 On the real machine Cloudflare then refused to connect to it, though the machine itself answered perfectly. We never found out why, and went around
 it by letting visitors connect directly. A reply now takes under 2 seconds and its voice starts about a second later, in one test.
 
+**Read more, and remember it.** The track asks for both, and we had only done the first. A reader who comes back can now ask "Where were we?"
+The character they last spoke to retells what has happened lately, as they lived it, and asks one question about it. In live tests the
+retellings were true to the book, but:
+
+- The questions were weak: one had just been answered in the retelling, two asked for an opinion. Prism now judges whether a question asks for a
+  fact, has an answer, and hasn't given it away. It told the good ones from the bad.
+- Raskolnikov retold his story by confessing, and was blocked three times out of three. He now says only that he was out, and that there are things
+  he won't speak of.
+- Told his answer was wrong, he put things right a little too well: "the axe in my hand". Handing him the scene to answer from was the cause. That fix
+  has not been tried live yet.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be

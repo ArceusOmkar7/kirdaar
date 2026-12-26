@@ -577,7 +577,7 @@ async function meet(n, who, here, recap = false) {
   $("talkWhere").textContent = `${book.title}, end of ${mid(n)}`;
   $("back").href = link("read", n); $("onward").href = link("read", n + 1);
   $("log").replaceChildren(); $("text").value = ""; grow();
-  setBusy(false, recap ? "Tell them what you remember, or ask them anything." : `Ask ${short(talk.name)} anything, or tell them something they don't know.`);
+  setBusy(false, talk.recap ? "Tell them what you remember, or ask them anything." : `Ask ${short(talk.name)} anything, or tell them something they don't know.`);
   show("talk"); scrollTo(0, 0); $("who").focus();
   answer(talk.opening);
 }

@@ -358,7 +358,7 @@ def opened(talk: Conversation, mine: bool = False) -> dict:
             _open.popitem(last=False)
         for old in [k for k, s in _open.items() if s.mine][:-MOST_OWN]:
             del _open[old]
-    return {"id": sid, "name": talk.name, "opening": {"text": talk.opening, "turn": 0}}
+    return {"id": sid, "name": talk.name, "opening": {"text": talk.opening, "turn": 0}, "recap": talk.reminded}
 
 
 @app.post("/api/conversations/{sid}/listen")

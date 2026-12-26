@@ -126,8 +126,19 @@ RECAP = """(What you have lately lived through, wrote, read or were told, in ord
 
 (The stranger was here before, and has come back after some time away. They ask you: "Where were we?"
 Remind them. In {language}, in four or five short spoken sentences, tell what has happened to you lately, in the order it happened, and end with how things stand now. Choose what mattered most to you, with its real details, and say it as you feel it.
-Then ask them one short question, to see what they remember: about one memorable thing in the passages above which you have not just told them, such as an object, a place, or what somebody said or did. It must have one plain answer there. Do not give the answer, and do not ask what will happen next.
-Never mention passages, chapters or this note.)"""
+Then ask them one short question that begins, in {language}, with "Do you remember what", "Do you remember who" or "Do you remember where". It is about one memorable thing in the passages above that you left out of your telling, such as an object, a place, or what somebody said or did, and it has one plain answer there. Do not give the answer. Do not ask what they think or feel, or what will happen next.
+Do not say your own name. Never mention passages, chapters or this note.)"""
+
+RECAP_SECRET = ("\n\n(You are hiding that {what}. Leave it out of your telling altogether: say only that you were out, that there are things you will "
+                "not speak of, and what came before and after. Your question must not touch it either.)")
+
+# Whether the question at the end is a fair one. Asked of Prism, with the score each needs.
+FAIR = {
+    "recall": ("Does character_reply end by asking the listener to recall one particular fact, such as what someone said or did, or what, "
+               "who or where something was? Answer no if it asks for an opinion, a feeling, a guess or an impression.", lambda p: p >= .5),
+    "told": ("Is the answer to the last question in character_reply already given earlier in character_reply itself?", lambda p: p < .35),
+    "known": ("Is there a plain answer in character_remembers to the last question in character_reply?", lambda p: p >= .4),
+}
 
 # Goes with the reader's next words, whatever they are.
 REMEMBERED = ("\n\n(A moment ago you asked the stranger whether they remember something. If they are answering that: when they are right, be "
@@ -203,6 +214,7 @@ class Conversation:
         # The character speaks first. The model expects the user to start, hence "…".
         self.opening = book.opening(character, chapter)[language]
         self.moods[self.opening] = book.opening_mood(character, chapter)
+        self.reminded = False  # whether they opened by retelling
         self.asked = ""  # the passages behind a question they put to the reader
         self.history: list[dict] = [{"role": "user", "content": "…"},
                                     {"role": "assistant", "content": self.opening}]
@@ -262,16 +274,25 @@ class Conversation:
         recalled = self.memory.excerpts(chosen)
         ask = RECAP.format(recalled=recalled, situation=self.situation, language=LANGUAGES[self.language])
         for what, manner in self.secrets:
-            ask += SECRET.format(what=what, manner=manner)
+            ask += RECAP_SECRET.format(what=what)
+        spare = ""  # safe, but with a poor question
         for _ in range(ATTEMPTS):
             text = shorten(self.client.chat([{"role": "system", "content": self.system}, {"role": "user", "content": ask}]), LONGEST_RECAP)
-            if "?" in text and not self.problems("Where were we?", text, recalled):
+            if "?" not in text or self.problems("Where were we?", text, recalled):
+                continue
+            scores = self.client.yes_no({"character_remembers": recalled, "character_reply": text}, {k: q for k, (q, _) in FAIR.items()})
+            if all(good(scores[k]) for k, (_, good) in FAIR.items()):
                 self.retold(text, self.moods.get(text, "calm"), recalled)
                 return True
-        return False
+            spare = spare or text
+        if spare:
+            self.retold(spare, self.moods.get(spare, "calm"), recalled)
+        return bool(spare)
 
     def retold(self, text: str, mood: str, passages: str) -> None:
-        self.opening, self.moods[text], self.asked = text, mood, passages
+        self.opening, self.moods[text], self.reminded = text, mood, True
+        # Someone with a secret answers as in any other talk: given these passages again, Raskolnikov all but confessed.
+        self.asked = "" if self.secrets else passages
         self.history = [{"role": "user", "content": "Where were we?"}, {"role": "assistant", "content": text}]
 
     def say(self, message: str) -> Reply:

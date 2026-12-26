@@ -135,8 +135,9 @@ def test_where_were_we(web, monkeypatch):
         told.append(messages[-1]["content"])
         return "I went to the cliff for Lucy. What did I put around her?" if "Where were we?" in told[-1] else "Yes! My shawl."
     monkeypatch.setattr(server._client, "chat", chat, raising=False)
+    monkeypatch.setattr(server._client, "yes_no", lambda state, questions, choose=None: {k: .9 if k in ("recall", "known") else 0 for k in questions}, raising=False)
     first = begin(web, recap=True).json()
-    assert first["opening"]["text"].startswith("I went to the cliff") and "Lucy" in told[0]
+    assert first["opening"]["text"].startswith("I went to the cliff") and "Lucy" in told[0] and first["recap"]
     talk = server.session(first["id"]).talk
     assert [m["role"] for m in talk.history] == ["user", "assistant"] and talk.asked
     base = f"/api/conversations/{first['id']}"
@@ -153,4 +154,26 @@ def test_a_retelling_that_gives_too_much_away_is_not_used(web, monkeypatch):
     monkeypatch.setattr(server._client, "chat", lambda m: "She dies. Do you remember?", raising=False)
     monkeypatch.setattr(server._client, "yes_no", lambda state, questions, choose=None: {k: 0.9 for k in questions}, raising=False)
     r = begin(web, recap=True).json()
-    assert "जोनाथन" in r["opening"]["text"] and not server._retold
+    assert "जोनाथन" in r["opening"]["text"] and not server._retold and not r["recap"]
+
+
+def test_a_poor_question_is_asked_again(web, monkeypatch):
+    server._retold.clear()
+    drafts = iter(["I walked. How did you like it?", "I walked. Do you remember what I found?"])
+    monkeypatch.setattr(server._client, "chat", lambda m: next(drafts), raising=False)
+    monkeypatch.setattr(server._client, "yes_no", lambda state, questions, choose=None: {
+        k: .9 if k == "known" or k == "recall" and "remember" in state["character_reply"] else 0 for k in questions}, raising=False)
+    assert begin(web, recap=True).json()["opening"]["text"].endswith("what I found?")
+
+
+def test_someone_with_a_secret_is_not_handed_the_scene_again(web):
+    from kirdaar.shelf import open_book
+    from kirdaar.talk import Conversation
+    if not (BOOKS / "crime.epub").exists():
+        pytest.skip("run: python -m kirdaar.fetch crime")
+    talk = Conversation(open_book("crime"), Fake(), "rodion_romanovitch_raskolnikov", 7)
+    talk.retold("I was out. Do you remember who shouted?", "afraid", "the whole scene")
+    assert talk.secrets and talk.reminded and not talk.asked
+    plain = Conversation(open_book("dracula"), Fake(), "mina", 8)
+    plain.retold("I was out. Do you remember who shouted?", "calm", "the whole scene")
+    assert plain.asked == "the whole scene"
