@@ -2,6 +2,7 @@
 
 Conversations live in memory, so run a single worker. A restart ends them.
 """
+import ipaddress
 import os
 import secrets
 import threading
@@ -164,10 +165,27 @@ _jobs: OrderedDict[str, dict] = OrderedDict()
 _two_at_once = threading.Semaphore(2)
 
 
+# cloudflare.com/ips. Behind it, every visitor seems to come from one of these.
+CLOUDFLARE = [ipaddress.ip_network(n) for n in """
+173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20
+197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22
+2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32""".split()]
+
+
+def visitor(request: Request) -> str:
+    """The visitor's address. Cloudflare's word for it is taken only when the request really came through Cloudflare."""
+    near = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+    try:
+        through = any(ipaddress.ip_address(near) in n for n in CLOUDFLARE)
+    except ValueError:
+        return near
+    return (request.headers.get("cf-connecting-ip") or near) if through else near
+
+
 def allow(request: Request, what: str, each: int, everyone: int, sorry: str) -> None:
     """Count one use today, for this visitor and for all."""
     day = int((time.time() + 5.5 * 3600) // 86400)
-    who = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+    who = visitor(request)
     with _guard:
         for k in [k for k in _used if k[0] != day]:
             del _used[k]

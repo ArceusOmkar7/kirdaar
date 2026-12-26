@@ -214,3 +214,11 @@ def test_a_name_given_in_capitals_or_in_passing():
     assert own._called(text, {})[0] == "John Carver" and "Peter" in own._called(text, {})
     known = {"john_carver": own._nobody("John Carver", 1)}
     assert "John" not in own._called(text, known) and "Peter" in own._called(text, known)
+
+
+def test_visitors_behind_cloudflare_are_told_apart():
+    from types import SimpleNamespace
+    from kirdaar.server import visitor
+    seen = lambda near, says=None: visitor(SimpleNamespace(client=None, headers={"x-forwarded-for": near} | ({"cf-connecting-ip": says} if says else {})))
+    assert seen("172.67.199.103", "49.36.1.2") == "49.36.1.2" and seen("172.67.199.103") == "172.67.199.103"
+    assert seen("8.8.8.8", "49.36.1.2") == "8.8.8.8"  # anyone can write that header; only Cloudflare is believed
