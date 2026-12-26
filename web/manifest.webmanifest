@@ -1,7 +1,7 @@
 {
  "name": "Kirdaar",
  "short_name": "Kirdaar",
- "description": "Read a chapter, then talk to the people in it.",
+ "description": "Read a chapter, then talk to the characters in it.",
  "start_url": "/",
  "display": "fullscreen",
  "display_override": [

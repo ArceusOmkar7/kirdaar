@@ -10,11 +10,11 @@ Kirdaar (किरदार, "character") lets you stop at any chapter and have 
 conversation with someone in the story, in Hindi, Marathi, Gujarati or English.
 They can't spoil the ending, because they haven't got there yet either.
 
-![The opening screen: Read a chapter. Then talk to the people in it.](docs/img/intro.jpg)
+![The opening screen: Read a chapter. Then talk to the characters in it.](docs/img/intro.jpg)
 
 | Pick a book | Read | See who's there | Talk | In your language |
 |---|---|---|---|---|
-| ![Dracula's cover](docs/img/book.jpg) | ![A page of chapter 8](docs/img/read.jpg) | ![Three people from Crime and Punishment](docs/img/people.jpg) | ![Jonathan describing the Count](docs/img/talk.jpg) | ![Mina answering in Marathi](docs/img/marathi.jpg) |
+| ![Dracula's cover](docs/img/book.jpg) | ![A page of chapter 8](docs/img/read.jpg) | ![Three characters from Crime and Punishment](docs/img/people.jpg) | ![Jonathan describing the Count](docs/img/talk.jpg) | ![Mina answering in Marathi](docs/img/marathi.jpg) |
 
 The replies shown were written by Sarvam during our tests, and placed in the app for these pictures.
 
@@ -38,7 +38,7 @@ The replies shown were written by Sarvam during our tests, and placed in the app
 |---|---|
 | `saaras:v4` | Turns what you say into text, which you can correct before sending |
 | `embeddinggemma-2` | Finds the memories that fit a question, even a Hindi question about an English book |
-| `sarvam-105b` | Speaks as the character, and works out the people in books readers add |
+| `sarvam-105b` | Speaks as the character, and works out the characters in books readers add |
 | `sarvam-prism` | Checks each reply for spoilers, inventions and broken character, and names its mood |
 | `bulbul:v4-flash` | Voices the reply as one continuous stream |
 
@@ -54,7 +54,7 @@ flowchart LR
     Speak --> Hear([You hear them])
 ```
 
-Built for the Sarvam year-end hackathon, Read More Books track. You can read *Dracula* and *Crime and Punishment*, and talk to five people in them.
+Built for the Sarvam year-end hackathon, Read More Books track. You can read *Dracula* and *Crime and Punishment*, and talk to five characters in them.
 
 - [docs/JOURNAL.md](docs/JOURNAL.md): the problems we hit, and what we did about them
 - [docs/DESIGN.md](docs/DESIGN.md): how it looks, and why
@@ -87,7 +87,7 @@ and spends credits.
 ## Your own books
 
 "Add your own book" on the first page takes an English EPUB. The book is kept in your browser, not on the server. When you finish a
-chapter, it is sent to the server and to Sarvam to find its people, and the server doesn't store it. Nobody checks these books by hand, so
+chapter, it is sent to the server and to Sarvam to find its characters, and the server doesn't store it. Nobody checks these books by hand, so
 expect more slips than in the two that come with the app.
 
 ## Hosting

@@ -186,7 +186,7 @@ function month() {
 function tally() {
   const all = Object.values(saved.days || {}), mins = Math.round(all.reduce((t, d) => t + d.secs, 0) / 60), marks = Object.values(saved.books);
   const chapters = marks.reduce((t, m) => t + (m.finished || 0), 0), met = marks.reduce((t, m) => t + (m.met?.length || 0), 0);
-  const rows = [[mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`, "with a book open"], [chapters, chapters === 1 ? "chapter finished" : "chapters finished"], [met, met === 1 ? "person talked to" : "people talked to"]];
+  const rows = [[mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`, "with a book open"], [chapters, chapters === 1 ? "chapter finished" : "chapters finished"], [met, met === 1 ? "character talked to" : "characters talked to"]];
   $("tally").replaceChildren(...rows.map(([n, what]) => make("li", {}, make("strong", { textContent: n }), make("span", { textContent: what }))));
 }
 
@@ -197,7 +197,7 @@ function shelf(at = null) {
   const about = (cls, ...kids) => { const e = make("section", { className: `slide ${cls}` }, ...kids); return e; };
   const go = make("button", { className: "pill", textContent: "Choose a book" }); go.onclick = () => flip(1);
   const talk = make("em", { className: "ringed", textContent: "talk" }); talk.append(stroke("ring", 5));
-  const intro = about("words-only", make("h1", { className: "steps" }, make("span", { textContent: "Read a chapter. " }), make("span", {}, "Then ", talk, " "), make("span", { textContent: "to the people " }), make("span", { textContent: "in it." })),
+  const intro = about("words-only", make("h1", { className: "steps" }, make("span", { textContent: "Read a chapter. " }), make("span", {}, "Then ", talk, " to "), make("span", { textContent: "the characters " }), make("span", { textContent: "in it." })),
     make("p", { className: "pencil aside", textContent: "They only know what you've read." }), go,
     make("div", { className: "cast", ariaHidden: "true" }, ...["mina", "raskolnikov", "jonathan"].map(id => draw(id, make("div", { className: "who" })))));
   const add = about("words-only", make("h2", { className: "steps" }, make("span", { textContent: "Add " }), make("span", { textContent: "your own " }), make("span", { textContent: "book." })),
@@ -206,7 +206,7 @@ function shelf(at = null) {
     const mark = saved.books[b.id], started = mark?.finished || mark?.places[mark.at], n = mark?.at || 1;
     const title = make("h2", { className: "title" }, ...steps(b.title));
     title.style.setProperty("--long", Math.max(...[...title.children].map((l, i) => l.textContent.trim().length + (i ? 1.6 : 0))));
-    const chapters = make("button", { className: "line", textContent: "Chapters" }), folk = make("button", { className: "line", textContent: "People" });
+    const chapters = make("button", { className: "line", textContent: "Chapters" }), folk = make("button", { className: "line", textContent: "Characters" });
     chapters.onclick = () => { open_(b); road(); $("chapters").showModal(); };
     folk.onclick = () => { open_(b); $("folk").showModal(); people(b); };
     const s = about("one", draw(b.scene || b.id, make("div", { className: "art" })),
@@ -215,7 +215,7 @@ function shelf(at = null) {
     dress(s, b); s.dataset.id = b.id; s.dataset.tone = ["dracula", "moonlit", "storm"].includes(b.mine ? b.look : b.id) ? "dark" : "light";
     return s;
   }), add);
-  document.title = "Kirdaar: talk to the people in your book";
+  document.title = "Kirdaar: talk to the characters in your book";
   showDays();
   show("shelf");
   const start = at || books.find(b => b.id === saved.last && saved.books[b.id]);
@@ -226,7 +226,7 @@ function shelf(at = null) {
 
 // For a reader who comes back: somebody from the book tells them where things stood.
 function remind(b) {
-  const go = make("button", { className: "remind" }, make("span", { className: "pencil", textContent: "Where were we?" }), make("small", { textContent: "Somebody who was there will remind you." }));
+  const go = make("button", { className: "remind" }, make("span", { className: "pencil", textContent: "Where were we?" }), make("small", { textContent: "Let one of the characters remind you." }));
   const small = go.lastChild;
   go.onclick = async () => {
     open_(b);
@@ -308,7 +308,7 @@ function road() {
 // Who can be talked to, in the panel over a book.
 async function people(b) {
   const say = (title, text) => $("homePeople").replaceChildren(panel(title, text));
-  if (!mine.finished) return say("Nobody yet", "Finish a chapter, and the people in it will be waiting here.");
+  if (!mine.finished) return say("Nobody yet", "Finish a chapter, and the characters in it will be waiting here.");
   if (b.mine) return $("homePeople").replaceChildren(...found(mine.finished));
   const at = Math.min(mine.finished, b.last_talk);
   $("homePeople").replaceChildren();
@@ -375,12 +375,12 @@ $("remove").onclick = async () => {
 let finding = null; // { book, to, step } while chapters are being got ready
 function found(n) {
   const ready = book.state?.prepared || 0, folk = owned.people(book, Math.min(n, ready));
-  if (ready >= n) return folk.length ? waiting(n, folk) : [panel("Nobody has said enough yet", "Read on a little. People can talk once they've had a real part in the story.")];
+  if (ready >= n) return folk.length ? waiting(n, folk) : [panel("Nobody has said enough yet", "Read on a little. Characters can talk once they've had a real part in the story.")];
   const many = n - ready;
-  if (finding?.book === book) return [panel("Meeting the people…", "", "working")];
-  const go = make("button", { className: "pill", textContent: many > 1 ? `Find the people in ${many} chapters` : "Find the people in it" });
+  if (finding?.book === book) return [panel("Meeting the characters…", "", "working")];
+  const go = make("button", { className: "pill", textContent: many > 1 ? `Find the characters in ${many} chapters` : "Find the characters in it" });
   go.onclick = () => find(n);
-  if (book.older) return [panel("Meet them again", `Kirdaar has got better at finding people since you last talked, so it would like to read ${many > 1 ? `these ${many} chapters` : "this chapter"} again.`, "", go)];
+  if (book.older) return [panel("Meet them again", `Kirdaar has got better at finding characters since you last talked, so it would like to read ${many > 1 ? `these ${many} chapters` : "this chapter"} again.`, "", go)];
   return [panel("Who did you meet?", many > 1
     ? `Kirdaar reads what you've read and works out who was there and what each of them knows. About ${Math.ceil(many * .4)} minute${many > 2 ? "s" : ""}.`
     : "Kirdaar reads this chapter and works out who was there and what each of them knows. It takes about half a minute.", "", go)];
@@ -442,8 +442,8 @@ function add() {
       which(got);
     } catch (e) { if (here === visit) { tell.textContent = e.message; file.disabled = false; file.value = ""; } }
   };
-  $("addBody").replaceChildren(make("p", { className: "lead", textContent: "Read it here, then talk to the people you meet in it." }), file, pick, tell,
-    make("p", { className: "soft small", textContent: "Only add books you're allowed to use. The book stays in this browser. Each chapter you finish is sent to our server and Sarvam to find its people, and isn't kept there. An app like Calibre can turn other files into EPUBs." }));
+  $("addBody").replaceChildren(make("p", { className: "lead", textContent: "Read it here, then talk to the characters you meet in it." }), file, pick, tell,
+    make("p", { className: "soft small", textContent: "Only add books you're allowed to use. The book stays in this browser. Each chapter you finish is sent to our server and Sarvam to find its characters, and isn't kept there. An app like Calibre can turn other files into EPUBs." }));
   show("add"); scrollTo(0, 0);
 }
 
@@ -592,7 +592,7 @@ $("bigger").onclick = () => resize(.1);
 /* The people waiting at the end of a chapter */
 
 function waiting(n, people) {
-  if (!people.length) return [make("p", { className: "nobody", textContent: `For now, you can talk to people up to the end of ${mid(book.last_talk)}.` })];
+  if (!people.length) return [make("p", { className: "nobody", textContent: `For now, you can talk to characters up to the end of ${mid(book.last_talk)}.` })];
   const lines = [];
   const choose = Object.entries(LANGUAGES).map(([code, label]) => {
     const input = make("input", { type: "radio", name: "language", value: code, checked: code === saved.language });

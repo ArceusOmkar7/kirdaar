@@ -207,7 +207,7 @@ main { position:relative; height:100dvh; overflow:clip }
 @media (min-width:52rem) {
   .steps { font-size:clamp(3.4rem,min(9.4vw,12.5svh),9rem) } .words-only { padding-left:9vw } .words-only .steps span:nth-child(2) { margin-left:9% } .words-only .steps span:nth-child(3) { margin-left:3% } .words-only .steps span:nth-child(4) { margin-left:24% } .words-only .aside { margin-left:30% }
   /* wide: some of the people stand beside the words */
-  .cast { display:block; position:absolute; inset:0 0 0 58% } .cast .who { position:absolute; width:min(17vw,34svh); aspect-ratio:240/262; overflow:hidden; border-radius:50% 50% 1.4rem 1.4rem/44% 44% 1.4rem 1.4rem; background:#BFE8D8 } .cast .who svg { position:relative }
+  .cast { display:block; position:absolute; inset:0 0 0 60.5% } .cast .who { position:absolute; width:min(17vw,34svh); aspect-ratio:240/262; overflow:hidden; border-radius:50% 50% 1.4rem 1.4rem/44% 44% 1.4rem 1.4rem; background:#BFE8D8 } .cast .who svg { position:relative }
   .cast .who:nth-child(1) { left:2%; top:16%; rotate:-3deg } .cast .who:nth-child(2) { left:46%; top:34%; rotate:2deg; background:#FFD166 } .cast .who:nth-child(3) { left:8%; top:57%; rotate:1.5deg; background:#CFC2F0 } [data-theme=dark] .cast .who { background:#2F2B66 } [data-theme=dark] .cast .who:nth-child(2) { background:#214C74 }
   /* wide: the picture fills the right, and the title leans into it */
   .slide .art { inset:0 0 0 36%; border-radius:0 0 0 46%/0 0 0 70% } .slide .art svg { height:100% }
@@ -228,6 +228,7 @@ main { position:relative; height:100dvh; overflow:clip }
   .stroke path { stroke-dashoffset:0 } [data-in] { opacity:1; translate:none } .blob .wave, #mic svg { scale:1 !important } .figure { translate:none } .art g { translate:none !important }
   .art .coach { transform:translate(176px,520px) }
 }
+@media (max-width:33.9rem) { .acts { display:grid; grid-template-columns:auto auto 1fr; justify-items:start } .acts .pill { grid-column:1/-1 } }
 /* the keyboard is up: leave room for the words */
 @media (max-height:30rem) { #talk:has(#form:focus-within) :is(.stage,#mic,#status:empty) { display:none } #page .first::first-letter { font-size:2.2em; line-height:1 } }
 /* a phone on its side: the person on the left, the talk on the right, everything to say it with in one row */
@@ -238,3 +239,5 @@ main { position:relative; height:100dvh; overflow:clip }
   #bar { grid-template-columns:auto minmax(0,1fr); align-items:center; gap:0 .8rem; padding-top:.4rem; padding-bottom:.6rem } #status { grid-column:1/-1 } #micName { position:absolute; clip-path:inset(50%) } #mic svg { width:3.2rem; height:3.2rem; padding:.75rem } #form { grid-column:2; width:100%; margin:0 }
   .words { padding-bottom:4rem }
 }
+.steps .ringed { margin-right:.16em }
+@media (max-height:30rem) { .words-only { padding:3.3rem var(--edge) 1rem } .words-only .steps { font-size:clamp(1.8rem,11svh,2.9rem) } .words-only .aside { font-size:1.15rem; margin:.4rem 0 .7rem 24%; max-width:none } .words-only .lead { margin:.6rem 0 .8rem 4% } .cast { display:none } }
