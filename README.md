@@ -4,6 +4,10 @@
 
 **Try it: https://kirdaar.omkarmahindrakar.tech**
 
+[![Watch the 49-second demo: Jonathan asks whether he is a guest or a prisoner](docs/img/demo.jpg)](https://youtu.be/SSgEuEclm4U)
+
+**[Watch the demo](https://youtu.be/SSgEuEclm4U)** (49 seconds, sound on)
+
 It rests at night, 1 to 8 AM India time. A [second copy](https://kirdaar-8ki9.onrender.com) is always there, but can take a minute to wake.
 
 Kirdaar (किरदार, "character") lets you stop at any chapter and have a spoken

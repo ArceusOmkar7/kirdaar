@@ -195,6 +195,11 @@ Count without a reflection, in four short pieces of Stoker's own text, and then 
 silent until "Hear again" was tapped, and with questions to tap on screen, the last line of a reply stayed out of sight. We had seen the message
 about "Hear again" in earlier test pictures, and blamed the test browser.
 
+**Three tries at a demo video.** The first walked through the features in a small phone on a beige page: nearly two minutes, and dull. The second had
+music and big slogans, with everything bouncing on the beat, which looked machine-made. For the third we studied two launch videos we liked, frame by
+frame. Nothing in them bounces. Shots change in the middle of a movement, and one thing carries across: a typed question becomes the chat bubble, a
+tapped sentence turns to Marathi where it stands. The characters' voices are the app's own, and the narrator is the person who built it.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be
