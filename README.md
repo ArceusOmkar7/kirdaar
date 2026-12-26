@@ -26,6 +26,7 @@ The replies shown were written by Sarvam during our tests, and placed in the app
   invented memories and slips out of character, and the reply is tried again if it finds one.
 - **They help you remember.** Come back to a book and ask "Where were we?" Somebody who was there retells what happened, then asks you one
   thing about it.
+- **Your reading days.** Beads for the days you read, bigger when you read more, with your streak and what came of it. Kept only in your browser.
 - **They act.** Each reply has a mood that sets the pace, pitch and volume of the voice, and the words break up when they're afraid.
 - **Bring your own book.** Add an English EPUB and Kirdaar works out who is in it, what each of them knows, and draws their portraits.
 

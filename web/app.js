@@ -131,6 +131,65 @@ const link = (...parts) => `#/${[book.id, ...parts].join("/")}`;
 const label = n => book.labels[n - 1];
 const mid = n => label(n).replace(/^Chapter/, "chapter");
 
+/* The days somebody has read, and what came of them. Kept on their device; nothing is sent. */
+
+const dayOf = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const today = () => (saved.days ??= {})[dayOf()] ??= { pages: 0, secs: 0, done: 0 };
+const read_on = back => { const d = saved.days?.[dayOf(back)]; return !!d && (d.done > 0 || d.pages >= 3); };
+function streak() { // today still counts as open until it's over
+  let n = 0;
+  for (let back = read_on(0) ? 0 : 1; read_on(back); back++) n++;
+  return n;
+}
+const several = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const inARow = n => n > 1 ? `${n} days in a row` : "";
+
+let since = 0; // when the page in front of the reader was opened
+function turned(forward) {
+  const d = today(), now = Date.now(), secs = (now - since) / 1000;
+  if (since && secs >= 2) d.secs += Math.round(Math.min(secs, 180)); // a longer pause is probably not reading
+  if (forward && secs >= 2) d.pages++;
+  since = now;
+}
+document.addEventListener("visibilitychange", () => { since = document.hidden ? 0 : Date.now(); });
+
+function showDays() {
+  const n = streak(), ever = Object.keys(saved.days || {}).some(k => saved.days[k].pages || saved.days[k].done);
+  $("days").hidden = !ever;
+  $("dayCount").textContent = n || "";
+  $("days").ariaLabel = n ? `Your reading: ${inARow(n) || "1 day"}` : "Your reading";
+}
+$("days").onclick = () => {
+  const n = streak(), now = read_on(0);
+  $("habitTitle").textContent = inARow(n) || (now ? "You read today" : n ? "You read yesterday" : "Welcome back");
+  $("habitNote").textContent = now ? "See you tomorrow?" : n ? "A few pages today would keep it going." : "A few pages is a good start.";
+  month(); tally();
+  $("habit").showModal();
+};
+// Four weeks, a row each. The more you read, the bigger the bead.
+function month() {
+  const ns = "http://www.w3.org/2000/svg", el = (tag, attrs, ...kids) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
+  const svg = el("svg", { viewBox: "0 0 322 232", role: "img", "aria-label": `Days you read in the last four weeks: ${[...Array(28).keys()].filter(read_on).length}` });
+  const weekday = (new Date().getDay() + 6) % 7, at = i => [23 + (i % 7) * 46, 56 + Math.floor(i / 7) * 48 + Math.sin(i * 1.15) * 6];
+  ["M", "T", "W", "T", "F", "S", "S"].forEach((d, i) => svg.append(el("text", { class: "letter", x: 23 + i * 46, y: 18 }, d)));
+  let run = "";
+  const beads = [];
+  for (let i = 0; i < 28; i++) {
+    const back = 21 + weekday - i, [x, y] = at(i), here = back >= 0 && read_on(back), d = saved.days?.[dayOf(back)];
+    if (here && i % 7 && read_on(back + 1)) { const [px, py] = at(i - 1); run += `M${px} ${py}C${(px + x) / 2} ${py} ${(px + x) / 2} ${y} ${x} ${y}`; }
+    beads.push(el("circle", { class: here ? "did" : back < 0 ? "later" : back ? "not" : "not now", cx: x, cy: y, r: here ? 8 + Math.min(8, d.secs / 60 / 4) : 5 }));
+    if (here && !back) beads.push(el("circle", { class: "ring", cx: x, cy: y, r: 13 + Math.min(8, d.secs / 60 / 4) }));
+  }
+  svg.append(el("path", { class: "gone", d: run }), ...beads);
+  $("month").replaceChildren(svg);
+}
+function tally() {
+  const all = Object.values(saved.days || {}), mins = Math.round(all.reduce((t, d) => t + d.secs, 0) / 60), marks = Object.values(saved.books);
+  const chapters = marks.reduce((t, m) => t + (m.finished || 0), 0), met = marks.reduce((t, m) => t + (m.met?.length || 0), 0);
+  const rows = [[mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`, "with a book open"], [chapters, chapters === 1 ? "chapter finished" : "chapters finished"], [met, met === 1 ? "person talked to" : "people talked to"]];
+  $("tally").replaceChildren(...rows.map(([n, what]) => make("li", {}, make("strong", { textContent: n }), make("span", { textContent: what }))));
+}
+
 /* The books, one to a screen. Swipe, use the arrows, or the arrow keys. */
 
 const slides = $("slides");
@@ -157,6 +216,7 @@ function shelf(at = null) {
     return s;
   }), add);
   document.title = "Kirdaar: talk to the people in your book";
+  showDays();
   show("shelf");
   const start = at || books.find(b => b.id === saved.last && saved.books[b.id]);
   const k = start ? 1 + books.indexOf(start) : 0;
@@ -428,6 +488,7 @@ function which(got) {
 }
 
 $("finished").onchange = e => {
+  if (+e.target.value > mine.finished) today().done++; // read on paper, but read
   mine.finished = +e.target.value;
   mine.at = Math.min(mine.finished + 1, book.labels.length);
   save(); road();
@@ -482,6 +543,7 @@ function count() {
 
 function turn(to, at_once = false) {
   if (!at_once && page < pages) count();
+  if (at_once) since = Date.now(); else if (page < pages) turned(to > page);
   page = Math.max(0, Math.min(pages, to));
   $("view").classList.toggle("still", at_once);
   $("page").style.transform = `translate3d(${-Math.min(page, pages) * step}px,0,0)`;
@@ -491,7 +553,8 @@ function turn(to, at_once = false) {
   $("back1").disabled = page === 0; $("on1").disabled = page === pages;
   $("read").style.setProperty("--p", page / pages);
   mine.places[mine.at] = page / pages;
-  if (page === pages && mine.at > mine.finished) mine.finished = mine.at; // turning past the last page finishes a chapter
+  if (page === pages && mine.at > mine.finished) { mine.finished = mine.at; today().done++; } // turning past the last page finishes a chapter
+  if (page === pages && read_on(0) && streak() > 1) $("where").textContent = inARow(streak());
   save();
 }
 $("back1").onclick = () => turn(page - 1); $("on1").onclick = () => turn(page + 1);
@@ -563,7 +626,7 @@ async function meet(n, who, here, recap = false) {
   const t = book.mine ? await owned.meet(n, who, language, recap) : await post("/api/conversations", { book: book.id, character: who, chapter: n, language, recap });
   if (here !== visit) return;
   if (recap) history.replaceState(null, "", link("talk", n, who)); // loading the page again is an ordinary visit
-  mine.who = who; save();
+  mine.who = who; if (!(mine.met ??= []).includes(who)) mine.met.push(who); save();
   talk = { ...t, language };
   document.title = `${talk.name}, ${book.title}`;
   $("who").replaceChildren(...talk.name.split(" ").map(w => make("span", { textContent: `${w} ` })));

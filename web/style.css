@@ -109,7 +109,11 @@ main { position:relative; height:100dvh; overflow:clip }
 .sheet { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; border:0; padding:0; color:var(--on); background:var(--ground) url(art/grain.png); overflow:hidden }
 .sheet[open] { display:flex; flex-direction:column; animation:rise .45s var(--ease) } @keyframes rise { from { transform:translateY(6%); opacity:0 } } .sheet::backdrop { background:#0E141C99 }
 .sheet header { display:flex; align-items:center; justify-content:space-between; padding:max(.8rem,env(safe-area-inset-top)) var(--edge) 0 } .sheet header h2 { font-size:clamp(2rem,8vw,3rem) } .shut { margin-left:auto }
-#chapters { color:var(--ink); background-color:var(--paper) } .sheet footer { padding:.4rem var(--edge) max(1rem,env(safe-area-inset-bottom)) }
+#days { display:flex; align-items:center; gap:.3rem; min-height:2.75rem; padding:0 .4rem; font-weight:600 } #days svg { width:2.1rem; height:1.5rem; fill:currentColor } #days path { fill:none; stroke:currentColor; stroke-width:1.6 }
+.habit { flex:1; min-height:0; display:grid; grid-template:minmax(0,1.5fr) auto/minmax(0,1fr) } #habitNote { font-size:1.35rem; padding:.2rem var(--edge) 0 } #month { padding:.4rem var(--edge) } #month svg { max-width:30rem }
+#month .letter { font:600 12px var(--plain); text-anchor:middle; fill:var(--soft) } #month .not, #month .later { fill:none; stroke:var(--ink); stroke-opacity:.35; stroke-width:1.5 } #month .later { stroke-opacity:.14 } #month .now { stroke:var(--pencil); stroke-opacity:1; stroke-width:2.5 } #month .did { fill:var(--pencil) } #month .ring { fill:none; stroke:var(--pencil); stroke-width:1.8 } #month .gone { stroke-width:3 }
+#tally { list-style:none; margin:0; padding:0 var(--edge) .4rem } #tally li { display:flex; align-items:baseline; gap:.7rem; font:400 1.12rem/1.3 var(--book) } #tally strong { font:400 clamp(1.9rem,5svh,2.9rem)/1.12 var(--display) } #tally li:nth-child(2) { margin-left:12% } #tally li:nth-child(3) { margin-left:4% }
+#chapters, #habit { color:var(--ink); background-color:var(--paper) } .sheet footer { padding:.4rem var(--edge) max(1rem,env(safe-area-inset-bottom)) }
 .road { flex:1; min-height:0; padding:.6rem var(--edge); display:grid; place-items:center } .road svg { width:100%; height:100%; overflow:visible }
 .road .way { fill:none; stroke:var(--ink); stroke-opacity:.2; stroke-width:2; stroke-dasharray:2 7; stroke-linecap:round }
 .road .gone { fill:none; stroke:var(--pencil); stroke-width:3; stroke-linecap:round; stroke-linejoin:round }
@@ -198,6 +202,8 @@ main { position:relative; height:100dvh; overflow:clip }
 
 #problem { padding:30svh var(--edge); font:400 1.4rem/1.5 var(--book) } #problem .pill { margin-top:1.6rem; font:600 1.0625rem var(--plain) }
 
+@media (min-width:34rem) { .habit { grid-template:minmax(0,1fr)/1.25fr 1fr; align-items:center } #month { height:100%; min-height:0; box-sizing:border-box } #month svg { max-width:38rem; min-height:0 } #tally li { margin:.3rem 0; font-size:clamp(1.1rem,1.6vw,1.4rem) } #tally strong { font-size:clamp(1.9rem,7svh,3.8rem) } }
+@media (max-height:30rem) { #habit footer { display:none } #month { padding-bottom:1rem } }
 @media (min-width:52rem) {
   .steps { font-size:clamp(3.4rem,min(9.4vw,12.5svh),9rem) } .words-only { padding-left:9vw } .words-only .steps span:nth-child(2) { margin-left:9% } .words-only .steps span:nth-child(3) { margin-left:3% } .words-only .steps span:nth-child(4) { margin-left:24% } .words-only .aside { margin-left:30% }
   /* wide: some of the people stand beside the words */

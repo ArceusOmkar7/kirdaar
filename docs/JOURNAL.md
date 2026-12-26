@@ -173,6 +173,9 @@ retellings were true to the book, but:
 - Told his answer was wrong, he put things right a little too well: "the axe in my hand". Handing him the scene to answer from was the cause. That fix
   has not been tried live yet.
 
+**A streak that doesn't nag.** Reading days are beads on a thread, bigger for longer reading, not a dashboard. Leafing through quickly doesn't
+count: a page has to stay open for two seconds, and three pages or a finished chapter make a day. Nothing leaves the reader's browser.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be
