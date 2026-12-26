@@ -154,6 +154,12 @@ to the dodge: "I'd rather not discuss my private life right now. I'm just trying
 In that second live round 5 of 6 such questions were dodged well; a Hindi "I never married" got through. The cutoff is set to spare true answers
 (Jonathan calling Mina his promised wife came close to being blocked), so a few will still slip, more often in Hindi.
 
+## 26 December: a home that stays awake
+
+**The first visitor got an error.** Free hosting sleeps when nobody is there: the first visit of the morning got an error page, and the next took
+28 seconds. We are moving to a small machine of our own, with one script that sets Kirdaar up beside the sites already on it. Rehearsing the
+script against a pretend neighbour first found two faults in it, and showed that when it fails, the neighbour stays up.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be

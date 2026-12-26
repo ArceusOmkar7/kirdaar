@@ -95,6 +95,14 @@ reading still works after that). `KIRDAAR_OWN_CHAPTERS` (30) limits how many cha
 readers' own books are got ready in a day, at about ₹0.70 each. Free services sleep after 15 quiet minutes and
 take about a minute to wake.
 
+Or on your own Debian or Ubuntu machine that already runs nginx, next to your other sites. Point an address at it first; the script asks for the
+Sarvam key, gets an https certificate, and then keeps up with `main` by itself:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ArceusOmkar7/kirdaar/main/deploy/install.sh -o kirdaar.sh
+sudo bash kirdaar.sh kirdaar.example.com
+```
+
 Both books are in the public domain; the files in `books/` are Project Gutenberg's
 editions of [*Dracula*](https://www.gutenberg.org/ebooks/345) and
 [*Crime and Punishment*](https://www.gutenberg.org/ebooks/2554), licences included.
