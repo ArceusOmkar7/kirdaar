@@ -222,6 +222,20 @@ lines instead: all of them in English, Hindi and Marathi, and the first chapters
 answer said to tell everything they remember and to close with one more thought, and the last word won. The length now follows the question: one or two
 sentences for most things, three or four for a story.
 
+**What a first visitor could not find.** Used as if for the first time, the app hid its own controls: "Where were we?" looked like a heading, the icons
+at the top disappeared into Dracula's orange moon, the reading beads had no words, and nothing said Home. Now:
+
+- Whatever can be tapped sits on its own piece of paper, with a word beside the icon wherever there is room.
+- Home shows every book at once, and is one tap from every screen. Its covers swing open under the mouse, and the one you choose grows into the picture.
+- "Where were we?" is a speech bubble beside the character who will answer.
+- The first time a day of reading counts, a small note says so and leads to the beads. The panel now says what makes a day count.
+- On the very first visit a book opens and the characters climb out of it, say hello, and walk to their places on the page. It takes four seconds, one tap
+  skips it, and `#/welcome` shows it again.
+- Buttons give when pressed. A quick tap is held long enough to be seen, and phones that allow it give a short buzz.
+
+We read the open-source design skill impeccable for this. What we used from it: one rehearsed moment and quiet feedback everywhere else, and
+teaching something when it is needed, not before.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be

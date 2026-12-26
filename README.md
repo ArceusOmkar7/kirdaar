@@ -19,7 +19,7 @@ They can't spoil the ending, because they haven't got there yet either.
 
 | Pick a book | Read | See who's there | Talk | In your language |
 |---|---|---|---|---|
-| ![Dracula's cover](docs/img/book.jpg) | ![A page of chapter 8](docs/img/read.jpg) | ![Three characters from Crime and Punishment](docs/img/people.jpg) | ![Jonathan describing the Count](docs/img/talk.jpg) | ![Mina answering in Marathi](docs/img/marathi.jpg) |
+| ![Every book on one screen](docs/img/book.jpg) | ![A page of chapter 8](docs/img/read.jpg) | ![Three characters from Crime and Punishment](docs/img/people.jpg) | ![Jonathan describing the Count](docs/img/talk.jpg) | ![Mina answering in Marathi](docs/img/marathi.jpg) |
 
 The replies shown were written by Sarvam during our tests, and placed in the app for these pictures.
 

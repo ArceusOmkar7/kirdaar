@@ -1,3 +1,4 @@
+const root = document.documentElement;
 const $ = id => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const LIMIT = 28; // seconds of recording; Saaras takes up to 30
@@ -40,7 +41,7 @@ function dress(e, b) {
 
 function show(id) {
   document.body.dataset.screen = id;
-  const inside = book && id !== "shelf" && id !== "add";
+  const inside = book && !["shelf", "books", "add"].includes(id);
   dress(document.body, inside ? book : null);
   for (const m of document.querySelectorAll("main")) m.hidden = m.id !== id;
   document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue(id === "talk" ? "--sky" : "--paper").trim();
@@ -51,10 +52,14 @@ function show(id) {
 document.addEventListener("click", e => {
   if (!e.target.closest(".theme")) return;
   saved.theme = saved.theme === "dark" ? "light" : "dark"; save(); theme();
+  root.classList.add("turning"); setTimeout(() => root.classList.remove("turning"), 600);
 });
 function theme() {
   document.documentElement.dataset.theme = saved.theme;
-  for (const b of document.querySelectorAll(".theme")) b.setAttribute("aria-label", saved.theme === "dark" ? "Light mode" : "Dark mode");
+  for (const b of document.querySelectorAll(".theme")) {
+    b.setAttribute("aria-label", saved.theme === "dark" ? "Light mode" : "Dark mode");
+    b.querySelector(".cap").textContent = saved.theme === "dark" ? "Light" : "Dark";
+  }
   const shown = document.body.dataset.screen;
   if (shown) document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue(shown === "talk" ? "--sky" : "--paper").trim();
 }
@@ -81,7 +86,8 @@ const drawings = {};
 function draw(name, box) {
   if (name.includes("<svg")) { box.innerHTML = name; return box; } // drawn for a reader's own book
   drawings[name] ??= fetch(`art/${name}.svg`).then(r => r.ok ? r.text() : "").catch(() => "");
-  drawings[name].then(svg => { box.innerHTML = svg.replace(/(id="|url\(#)/g, `$1${name}${++drawn}-`.replace(/\d+-$/, "-")); });
+  const n = ++drawn; // each copy has its own ids, as a hidden copy cannot lend its colours
+  drawings[name].then(svg => { box.innerHTML = svg.replace(/(id="|url\(#)/g, `$1${name}-${n}-`); });
   return box;
 }
 let drawn = 0;
@@ -96,10 +102,11 @@ const steps = title => title.split(" ").reduce((lines, w) => { // a short word s
 
 /* Every screen fills the window. On a phone, the browser's own bar can be hidden too. */
 
-const root = document.documentElement, alone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const alone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)");
 if (root.requestFullscreen && !alone.matches) for (const t of document.querySelectorAll(".tools")) {
-  const b = make("button", { className: "whole", ariaLabel: "Fill the whole screen" });
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/></svg>';
+  const b = make("button", { className: "chip whole", ariaLabel: "Fill the whole screen" });
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/></svg><span class="cap">Full screen</span>';
   b.onclick = () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
   t.append(b);
 }
@@ -115,13 +122,15 @@ async function route() {
     for (const b of books) if (b.state && b.state.version !== NOTES) Object.assign(b, { state: null, last_talk: 0, older: true }); // worked out by an older version
     if (here !== visit) return;
     if (slug === "add") { book = null; return add(); }
+    const from = document.body.dataset.screen, begun = saved.asked || Object.values(saved.books).some(m => m.finished || Object.keys(m.places || {}).length);
+    if (slug === "books" || !slug && begun) { const was = book; book = null; return across(from === "shelf" && was, home); }
     if (slug === "taste") { book = books.find(b => b.id === "dracula"); return taste(); }
     book = books.find(b => b.id === slug);
-    if (!book) return shelf();
+    if (!book) { shelf(); if (slug === "welcome" || !slug && !saved.opened) opening(); return; }
     mine = saved.books[slug] ??= { at: 1, finished: 0, places: {} };
     if (screen === "read" && n >= 1 && n <= book.labels.length) await read(n, here);
     else if (screen === "talk" && who) await meet(n, who, here, how);
-    else shelf(book);
+    else await across(from === "books" && book, () => shelf(book));
   } catch (e) {
     if (here !== visit) return;
     $("problemText").textContent = e.message; show("problem");
@@ -130,6 +139,7 @@ async function route() {
 
 const link = (...parts) => `#/${[book.id, ...parts].join("/")}`;
 const label = n => book.labels[n - 1];
+const brief = n => label(n).replace(/^(Part .*), chapter /, "$1, ch. ");
 const mid = n => label(n).replace(/^Chapter/, "chapter");
 
 /* The days somebody has read, and what came of them. Kept on their device; nothing is sent. */
@@ -147,26 +157,36 @@ const inARow = n => n > 1 ? `${n} days in a row` : "";
 
 let since = 0; // when the page in front of the reader was opened
 function turned(forward) {
-  const d = today(), now = Date.now(), secs = (now - since) / 1000;
+  const d = today(), before = read_on(0), now = Date.now(), secs = (now - since) / 1000;
   if (since && secs >= 2) d.secs += Math.round(Math.min(secs, 180)); // a longer pause is probably not reading
   if (forward && secs >= 2) d.pages++;
-  since = now;
+  since = now; kept(before);
 }
 document.addEventListener("visibilitychange", () => { since = document.hidden ? 0 : Date.now(); });
 
 function showDays() {
   const n = streak(), ever = Object.keys(saved.days || {}).some(k => saved.days[k].pages || saved.days[k].done);
-  $("days").hidden = !ever;
-  $("dayCount").textContent = n || "";
-  $("days").ariaLabel = n ? `Your reading: ${inARow(n) || "1 day"}` : "Your reading";
+  for (const b of document.querySelectorAll(".days")) {
+    b.hidden = !ever; b.onclick = openDays;
+    b.querySelector(".dayCount").replaceChildren(...n ? [several(n, "day"), make("span", { className: "cap", textContent: n > 1 ? " in a row" : " read" })] : ["My reading"]);
+    b.ariaLabel = n ? `My reading: ${inARow(n) || "1 day"}` : "My reading";
+  }
 }
-$("days").onclick = () => {
+// The first time today that somebody has read enough for the day to count.
+function kept(before) {
+  if (before || !read_on(0)) return;
+  const n = streak(), b = $("kept");
+  b.replaceChildren(make("i"), make("span", { textContent: n > 1 ? `${n} days in a row` : "Day 1 of reading" }));
+  b.onclick = () => { b.hidden = true; openDays(); }; b.hidden = false;
+  clearTimeout(kept.off); kept.off = setTimeout(() => { b.hidden = true; }, 6000);
+}
+function openDays() {
   const n = streak(), now = read_on(0);
   $("habitTitle").textContent = inARow(n) || (now ? "You read today" : n ? "You read yesterday" : "Welcome back");
   $("habitNote").textContent = now ? "See you tomorrow?" : n ? "A few pages today would keep it going." : "A few pages is a good start.";
   month(); tally();
   $("habit").showModal();
-};
+}
 // Four weeks, a row each. The more you read, the bigger the bead.
 function month() {
   const ns = "http://www.w3.org/2000/svg", el = (tag, attrs, ...kids) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
@@ -193,13 +213,89 @@ function tally() {
 
 /* The books, one to a screen. Swipe, use the arrows, or the arrow keys. */
 
+const ICON = {
+  road: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.500C9 17.500 8 7 12.500 7S15 13 19 13"/><circle cx="5" cy="17.500" r="2"/><circle cx="12.500" cy="7" r="2"/><circle cx="19" cy="13" r="2"/></svg>',
+  folk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400ZM3.500 19c.4-3.400 2.500-5 5.500-5s5.100 1.600 5.500 5M15.500 5.400a3.200 3.200 0 0 1 0 5.900M17 14.300c2 .6 3.200 2.200 3.500 4.700"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+};
+
+/* Home: every book at once. */
+function home() {
+  const tile = (href, cover, name, note) => make("a", { className: "tile", href }, make("div", { className: "hold" }, make("div", { className: "leaf", ariaHidden: "true" }), cover), make("p", {}, name, note));
+  $("booksTitle").textContent = Object.values(saved.books).some(m => m.finished) ? "What shall we read?" : "Pick a book";
+  $("grid").replaceChildren(...books.map(b => {
+    const mark = saved.books[b.id], all = b.labels.length, started = mark?.finished || Object.keys(mark?.places || {}).length;
+    const cover = draw(b.scene || b.id, make("div", { className: "art" }));
+    const box = make("div", { className: "cover" }, cover, make("strong", {}, ...steps(b.title)));
+    box.style.setProperty("--long", Math.max(...steps(b.title).map((l, i) => l.textContent.trim().length + (i ? 1.6 : 0)), 5));
+    const t = tile(`#/${b.id}`, box, make("span", { textContent: b.author ? b.author.split(",")[0] : b.title }), make("small", { textContent: mark?.finished >= all ? "Finished" : started ? `${b.labels[mark.at - 1]} of ${all}`.replace(/^(Part.*) of \d+$/, "$1") : `${all} chapters` }));
+    if (mark?.finished) { const bar = make("i", { className: "bar", ariaHidden: "true" }); bar.style.setProperty("--done", mark.finished / all); t.lastChild.append(bar); }
+    t.setAttribute("aria-label", `${b.title}, ${t.lastChild.innerText || t.lastChild.textContent}`);
+    dress(t, b); t.dataset.id = b.id;
+    return t;
+  }), (() => { const plus = make("div", { className: "cover plus" }); plus.innerHTML = ICON.plus; plus.append(make("strong", {}, ...steps("Add your own"))); const t = tile("#/add", plus, make("span", { textContent: "Any English EPUB" }), make("small", { textContent: "It stays on this device" })); t.classList.add("own"); return t; })());
+  $("grid").classList.toggle("many", books.length > 3);
+  document.title = "Your books, Kirdaar";
+  showDays(); show("books");
+}
+
+// Between the grid and a book, the cover itself grows into the picture, or shrinks back.
+async function across(b, change) {
+  if (!b || !document.startViewTransition || calm.matches || document.hidden) return change();
+  const picture = () => document.querySelector(document.body.dataset.screen === "books" ? `.tile[data-id="${CSS.escape(b.id)}"] .art` : `.slide[data-id="${CSS.escape(b.id)}"] .art`);
+  const old = picture(); if (old) old.style.viewTransitionName = "cover";
+  let next;
+  const t = document.startViewTransition(async () => {
+    if (old) old.style.viewTransitionName = "";
+    change(); await drawings[b.scene || b.id];
+    next = picture(); if (next) next.style.viewTransitionName = "cover";
+  });
+  t.finished.catch(() => {}).then(() => { if (next) next.style.viewTransitionName = ""; });
+  return t.updateCallbackDone;
+}
+
+/* The very first visit: a book opens, and the characters come out of it. Once only; #/welcome shows it again. */
+async function opening() {
+  saved.opened = 1; save();
+  if (calm.matches) return;
+  const cast = ["mina", "raskolnikov", "jonathan"], says = [["नमस्ते!", "hi"], ["Hello?", "en"], ["नमस्कार!", "mr"]];
+  const actors = cast.map((id, i) => make("div", { className: "actor" }, draw(id, make("div", { className: "who" })), make("span", { className: "says", textContent: says[i][0], lang: says[i][1] })));
+  const front = make("div", { className: "front" }, make("b", { textContent: "किरदार", lang: "hi" })), tome = make("div", { className: "tome" }, make("div", { className: "inside" }), front);
+  const box = make("div", { id: "opening", ariaHidden: "true" }, make("div", { className: "sheetOf" }), tome, ...actors, make("p", { textContent: "Tap to skip" }));
+  document.body.append(box);
+  const here = visit, leave = () => { box.getAnimations({ subtree: true }).forEach(a => a.cancel()); box.remove(); document.querySelector("#shelf .cast")?.style.removeProperty("visibility"); removeEventListener("keydown", leave); removeEventListener("hashchange", leave); };
+  box.onclick = leave; addEventListener("keydown", leave); addEventListener("hashchange", leave);
+  const ready = await Promise.race([Promise.all(cast.map(id => drawings[id])).then(() => true), new Promise(r => setTimeout(r, 2500))]);
+  if (!ready || here !== visit || !box.isConnected) return leave();
+  const out = "cubic-bezier(.16,1,.3,1)", go = (e, frames, duration, delay, easing = out, fill = "both") => e.animate(frames, { duration, delay, easing, fill });
+  const mid = tome.getBoundingClientRect(), cx = mid.left + mid.width / 2, cy = mid.top + mid.height * .35, size = actors[0].offsetWidth, wide = Math.min(innerWidth * .31, size * 1.12);
+  go(tome, [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], 600, 100);
+  go(tome, [{ translate: "0 0" }, { translate: `${mid.width * .5}px 0` }], 900, 750, "cubic-bezier(.6,0,.2,1)");
+  go(front, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-172deg)" }], 900, 750, "cubic-bezier(.6,0,.2,1)");
+  const homes = [...document.querySelectorAll("#shelf .cast .who")].map(e => { const b = e.getBoundingClientRect(); return { wide: e.offsetWidth, x: b.left + b.width / 2, y: b.top + b.height / 2, turn: getComputedStyle(e).rotate }; });
+  document.querySelector("#shelf .cast").style.visibility = "hidden"; // until they have walked there
+  let last;
+  actors.forEach((a, i) => {
+    const x = cx - size / 2 + (i - 1) * wide, y = mid.top - size * (i === 1 ? .86 : .62), from = `translate(${cx - size / 2}px,${cy}px) scale(.12)`, up = `translate(${x}px,${y}px) scale(1)`;
+    go(a, [{ transform: from, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: up, opacity: 1 }], 800, 1250 + i * 150);
+    go(a.lastChild, [{ opacity: 0, transform: "translateY(8px) scale(.8)" }, { opacity: 1, transform: "none" }], 320, 1900 + i * 230);
+    go(a.lastChild, [{ opacity: 1 }, { opacity: 0 }], 200, 3300, "ease-in", "forwards");
+    const h = homes[i], there = h.wide ? `translate(${h.x - size / 2}px,${h.y - a.offsetHeight / 2}px) scale(${h.wide / size}) rotate(${h.turn})` : `translate(${x}px,${y - 40}px) scale(1)`;
+    last = go(a, h.wide ? [{ transform: up }, { transform: there }] : [{ transform: up, opacity: 1 }, { transform: there, opacity: 0 }], h.wide ? 900 : 450, 3350 + i * 60, "cubic-bezier(.5,0,.15,1)", "forwards");
+  });
+  go(tome, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: .94 }], 350, 3350, "ease-in", "forwards");
+  go(box.firstChild, [{ opacity: 1 }, { opacity: 0 }], 600, 3550, "ease-out", "forwards");
+  go(box.lastChild, [{ opacity: 1 }, { opacity: 0 }], 200, 3300, "ease-in", "forwards");
+  await last.finished.catch(() => {}); leave();
+}
+
 const slides = $("slides");
 function shelf(at = null) {
   const about = (cls, ...kids) => { const e = make("section", { className: `slide ${cls}` }, ...kids); return e; };
-  const go = make("button", { className: "pill", textContent: "Choose a book" }); go.onclick = () => flip(1);
+  const go = make("button", { className: "pill", textContent: "See the books" }); go.onclick = () => { location.hash = "#/books"; };
   const fresh = !saved.asked && !Object.values(saved.books).some(m => m.finished);
   const begin = fresh ? make("div", { className: "begin" }, make("a", { className: "pill", href: "#/taste", textContent: "Try it in a minute" }), go) : go;
-  if (fresh) go.className = "line";
+  if (fresh) go.className = "chip";
   const talk = make("em", { className: "ringed", textContent: "talk" }); talk.append(stroke("ring", 5));
   const intro = about("words-only", make("h1", { className: "steps" }, make("span", { textContent: "Read a chapter. " }), make("span", {}, "Then ", talk, " to "), make("span", { textContent: "the characters " }), make("span", { textContent: "in it." })),
     make("p", { className: "pencil aside", textContent: "They only know what you've read." }), begin,
@@ -210,7 +306,8 @@ function shelf(at = null) {
     const mark = saved.books[b.id], started = mark?.finished || mark?.places[mark.at], n = mark?.at || 1;
     const title = make("h2", { className: "title" }, ...steps(b.title));
     title.style.setProperty("--long", Math.max(...[...title.children].map((l, i) => l.textContent.trim().length + (i ? 1.6 : 0))));
-    const chapters = make("button", { className: "line", textContent: "Chapters" }), folk = make("button", { className: "line", textContent: "Characters" });
+    const chapters = make("button", { className: "chip" }), folk = make("button", { className: "chip" });
+    chapters.innerHTML = `${ICON.road}<span>Chapters</span>`; folk.innerHTML = `${ICON.folk}<span>Characters</span>`;
     chapters.onclick = () => { open_(b); road(); $("chapters").showModal(); };
     folk.onclick = () => { open_(b); $("folk").showModal(); people(b); };
     const s = about("one", draw(b.scene || b.id, make("div", { className: "art" })),
@@ -222,7 +319,7 @@ function shelf(at = null) {
   document.title = "Kirdaar: talk to the characters in your book";
   showDays();
   show("shelf");
-  const start = at || books.find(b => b.id === saved.last && saved.books[b.id]);
+  const start = at;
   const k = start ? 1 + books.indexOf(start) : 0;
   slides.scrollTo({ left: k * slides.clientWidth, behavior: "instant" });
   settle(true);
@@ -230,8 +327,11 @@ function shelf(at = null) {
 
 // For a reader who comes back: somebody from the book tells them where things stood.
 function remind(b) {
-  const go = make("button", { className: "remind" }, make("span", { className: "pencil", textContent: "Where were we?" }), make("small", { textContent: "Let one of the characters remind you." }));
-  const small = go.lastChild;
+  const who = saved.books[b.id].who || { dracula: "jonathan", crime: "raskolnikov" }[b.id], face = make("div", { className: "who" });
+  const art = b.mine ? (b.state?.people?.[who] || Object.values(b.state?.people || {})[0])?.portrait : ({ rodion_romanovitch_raskolnikov: "raskolnikov" })[who] || who;
+  if (art) draw(art, face);
+  const small = make("small", { textContent: "Hear the story so far." });
+  const go = make("button", { className: "remind" }, face, make("span", { className: "asks" }, make("strong", { textContent: "Where were we?" }), small));
   go.onclick = async () => {
     open_(b);
     const n = Math.min(mine.finished, b.last_talk);
@@ -255,22 +355,19 @@ function open_(b) {
 let shown = -1;
 const nowAt = () => Math.round(slides.scrollLeft / Math.max(1, slides.clientWidth));
 function flip(by) { slides.scrollTo({ left: (nowAt() + by) * slides.clientWidth, behavior: calm.matches ? "instant" : "smooth" }); }
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 function settle(again) {
   const k = nowAt(), s = slides.children[k];
   for (const [i, e] of [...slides.children].entries()) e.style.setProperty("--p", ((slides.scrollLeft / slides.clientWidth - i) * .6).toFixed(3));
   if (k === shown && !again || !s) return;
   shown = k;
   $("shelf").dataset.tone = s.dataset.tone || ""; $("shelf").dataset.kind = s.dataset.id ? "book" : "words";
-  $("count").textContent = `${k + 1} / ${slides.children.length}`;
   $("left").disabled = k === 0; $("right").disabled = k === slides.children.length - 1;
   s.classList.add("in");
   const b = books.find(x => x.id === s.dataset.id);
   if (b) { saved.last = b.id; save(); }
-  history.replaceState(null, "", b ? `#/${b.id}` : "#/");
+  history.replaceState(null, "", b ? `#/${b.id}` : "#/about");
 }
 slides.addEventListener("scroll", () => settle(), { passive: true });
-document.querySelector("#shelf .mast").onclick = e => { e.preventDefault(); flip(-nowAt()); };
 $("left").onclick = () => flip(-1); $("right").onclick = () => flip(1);
 for (const d of document.querySelectorAll("dialog")) {
   d.querySelector(".shut").onclick = () => d.close();
@@ -573,7 +670,7 @@ const sentence = t => /[a-z]/.test(t) ? t : t.toLowerCase().replace(/(^|[\s.“(
 async function read(n, here) {
   const c = book.mine ? await owned.chapter(book, n) : await api(`/api/books/${book.id}/chapters/${n}`);
   if (here !== visit) return;
-  $("toBook").textContent = book.title; $("toBook").href = link();
+  $("toBook").lastChild.textContent = book.title; $("toBook").href = link();
   document.title = `${label(n)}, ${book.title}`;
   const open = make("div", { className: "open" }, make("h1", {}, ...label(n).split(/,? (?=chapter|\d)/).map(l => make("span", { textContent: `${l.replace(/^c/, "C")} ` }))), stroke("under", 5));
   open.dataset.in = "";
@@ -626,7 +723,7 @@ function turn(to, at_once = false) {
   $("back1").disabled = page === 0; $("on1").disabled = page === pages;
   $("read").style.setProperty("--p", page / pages);
   mine.places[mine.at] = page / pages;
-  if (page === pages && mine.at > mine.finished) { mine.finished = mine.at; today().done++; } // turning past the last page finishes a chapter
+  if (page === pages && mine.at > mine.finished) { const before = read_on(0); mine.finished = mine.at; today().done++; kept(before); } // turning past the last page finishes a chapter
   if (page === pages && read_on(0) && streak() > 1) $("where").textContent = inARow(streak());
   save();
 }
@@ -766,8 +863,8 @@ async function meet(n, who, here, how) {
   $("back").href = link("read", n); $("onward").href = link("read", n + 1);
   $("log").replaceChildren(); $("text").value = ""; grow();
   setBusy(false, talk.recap ? "Tell them what you remember, or ask them anything." : `Ask ${short(talk.name)} anything, or tell them something they don't know.`);
-  $("back").textContent = first ? "All books" : "Back to the book"; if (first) $("back").href = "#/dracula";
-  $("onward").textContent = first ? "Read the book" : "Next chapter"; if (first) $("onward").href = link("read", 1);
+  $("back").hidden = first; $("back").lastChild.textContent = brief(n);
+  $("onward").firstChild.replaceChildren(...first ? ["Read the book"] : [n < book.labels.length ? brief(n + 1) : ""]); $("onward").hidden = !first && n >= book.labels.length; if (first) $("onward").href = link("read", 1);
   show("talk"); scrollTo(0, 0); $("who").focus();
   answer(talk.opening);
   if (first || !saved.asked) { $("talk").classList.add("deep"); offer(); requestAnimationFrame(() => { $("log").scrollTop = $("log").scrollHeight; }); }
@@ -1095,6 +1192,17 @@ $("form").onsubmit = e => {
   $("text").value = ""; grow(); say(text);
   if (matchMedia("(pointer: coarse)").matches) document.activeElement.blur(); // put the phone's keyboard away, so they can be seen
 };
+
+/* A press can be seen, and on a phone that allows it, felt. */
+const PRESS = ".chip, .pill, .round, .remind, .tile, .person, .line, .link, .offer button, .match, .road a, #send, #mic, #kept, .them button";
+let pressed, pressedAt;
+addEventListener("pointerdown", e => {
+  pressed = e.target.closest?.(PRESS); if (!pressed || pressed.disabled) return;
+  pressed.classList.add("pressed"); pressedAt = performance.now();
+}, { passive: true });
+const letGo = () => { const p = pressed; pressed = null; if (p) setTimeout(() => p.classList.remove("pressed"), Math.max(0, 130 - (performance.now() - pressedAt))); }; // a quick tap still shows
+for (const end of ["pointerup", "pointercancel", "dragend"]) addEventListener(end, letGo);
+addEventListener("click", e => { if (e.pointerType === "touch" && e.target.closest?.(PRESS)) navigator.vibrate?.(8); });
 
 resize(0);
 history.scrollRestoration = "manual";
