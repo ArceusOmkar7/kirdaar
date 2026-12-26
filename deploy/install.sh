@@ -126,7 +126,7 @@ curl -fs -m 2 "http://127.0.0.1:$PORT/api/health" >/dev/null || stop "it didn't 
 say "5. Giving it its address"
 if [[ ! -e $SITE ]]; then
   v6=""
-  [[ -s /proc/net/if_inet6 ]] && v6="listen [::]:80;"
+  grep -qs . /proc/net/if_inet6 && v6="listen [::]:80;"
   cat >"$SITE" <<NGINX
 server {
     listen 80;
