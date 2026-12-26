@@ -218,6 +218,10 @@ Redoing them went wrong in places: "crossed themselves" became "ferried themselv
 An automatic check for changed meaning passed every line, so we tried it on five mistakes we already knew about, and it passed those too. We read the
 lines instead: all of them in English, Hindi and Marathi, and the first chapters in the other eight. The later chapters in those eight are unread.
 
+**Asked for a word, got a story.** "What does crucifix mean?" brought nine sentences. The rules said two to four, but a note added right before each
+answer said to tell everything they remember and to close with one more thought, and the last word won. The length now follows the question: one or two
+sentences for most things, three or four for a story.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be

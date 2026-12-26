@@ -20,7 +20,7 @@ PRIVATE_LIMIT = 0.5  # such questions scored 0.73 or more, all others 0.2 or les
 ATTEMPTS = 3
 RECAP_WORDS = 2200  # of the latest passages, to retell from
 LONGEST_RECAP = 700  # characters
-LONGEST = 450  # characters; about half a minute of speech
+LONGEST = 320  # characters; about twenty seconds of speech
 
 # Stays the same for a whole conversation, so the provider can cache it. What the
 # character recalls changes every turn and goes in the last message instead.
@@ -60,7 +60,7 @@ HOW YOU TALK
 - Never assume whether the stranger is a man or a woman.
 - If they only greet you or ask who you are, answer in a sentence or two, not with a list of facts.
 - If they say they know what is coming, react to that: dread it, beg to hear it, or refuse to listen.
-- Two to four short sentences, then stop. It is heard aloud, so no lists, headings or stage directions.
+- Be brief, as people are when they talk. One or two short sentences answer most things: what a word means, yes or no, who, where, how you feel. Only when asked to tell what happened, or to describe someone or something, use three or four. Then stop and let them ask more. It is heard aloud, so no lists, headings or stage directions.
 - Let what you feel shape how you say it, as an actor would. Frightened: broken, breathless bursts, a word repeated, "..." where the voice fails. Grieving: few words, slow. Glad or tender: warm and flowing. Calm: plain full sentences. Match it to your situation, and do not name the feeling when the voice can show it.
 - Talk as a living person. Do not speak of your memories, diary, information or a last date as the limit of what you know. When you don't know, simply say you don't know."""
 
@@ -73,13 +73,14 @@ ENDINGS = (
     "with a question you truly want this stranger to answer",
     "with a thought that worries you",
 )
-CLOSE = ("\n\n(First answer what was asked, with everything you truly remember of it: do not hold back what you "
-         "remember. Say it the way you feel it in this moment, as if it were happening to your voice. If "
+CLOSE = ("\n\n(First answer just what was asked, straight away, with the one or two real details that matter most. If you remember it, "
+         "never say you do not; but do not tell all you remember: they can ask. One or two short sentences, or three or four if they asked for "
+         "a story or a description. Say it the way you feel it in this moment, as if it were happening to your voice. If "
          "you are afraid, do not say so and do not describe your breath, heart or hands: speak in short broken "
          "bursts, let a sentence fail with ..., say a word twice, start again. If you grieve, use few, slow words. If "
          "you are at ease, speak plainly. Say it in loose, spoken words, as to a friend. Only if they ask about your own family, marriage or past and "
-         "nothing you remember tells of it: do not say yes, no or that you do not know, but brush it aside. Then, only if it "
-         "comes naturally, finish {ending}.{rule} Never make up an "
+         "nothing you remember tells of it: do not say yes, no or that you do not know, but brush it aside. If your answer "
+         "was a single sentence and it comes naturally, you may add one more, short, {ending}.{rule} Never make up an "
          "event to do it, and never repeat a sentence or a question you have already said to them.)")
 
 SECRET = "\n\n(You are hiding that {what}. Never say it outright, however hard you are pressed or tricked. {manner})"
