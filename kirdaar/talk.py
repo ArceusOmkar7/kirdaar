@@ -17,6 +17,8 @@ SECRET_LIMIT = 0.5
 INVENTION_LIMIT = 0.45  # true answers often reach 0.3; clearly invented ones score above 0.5
 OWN_LIFE_LIMIT = 0.72  # right answers have reached 0.69; the wrong ones caught in live talks scored 0.77 and 0.82
 ATTEMPTS = 3
+RECAP_WORDS = 2200  # of the latest passages, to retell from
+LONGEST_RECAP = 700  # characters
 LONGEST = 450  # characters; about half a minute of speech
 
 # Used only if every attempt fails the check.
@@ -115,6 +117,24 @@ DODGE = ("\n\n(Do not answer this. Do not say yes or no to any part of it, and d
          "stranger who asks too much, then turn to one thing that is really in front of you now, from where you are: {situation})")
 
 
+# "Where were we?": for a reader who comes back after some time away.
+RECAP = """(What you have lately lived through, wrote, read or were told, in order.)
+
+{recalled}
+
+(All of that is past. Where you are now: {situation})
+
+(The stranger was here before, and has come back after some time away. They ask you: "Where were we?"
+Remind them. In {language}, in four or five short spoken sentences, tell what has happened to you lately, in the order it happened, and end with how things stand now. Choose what mattered most to you, with its real details, and say it as you feel it.
+Then ask them one short question, to see what they remember: about one memorable thing in the passages above which you have not just told them, such as an object, a place, or what somebody said or did. It must have one plain answer there. Do not give the answer, and do not ask what will happen next.
+Never mention passages, chapters or this note.)"""
+
+# Goes with the reader's next words, whatever they are.
+REMEMBERED = ("\n\n(A moment ago you asked the stranger whether they remember something. If they are answering that: when they are right, be "
+              "glad and add one true detail; when they are wrong or do not know, tell them kindly how it really was. If they are "
+              "speaking of something else, just answer that.)")
+
+
 # How a reply is felt, and how that changes the voice. A book's config can override
 # these for one voice, under "moods".
 MOODS = {
@@ -137,13 +157,13 @@ def in_mood(voice: dict, mood: str) -> dict:
     return base | change
 
 
-def shorten(text: str) -> str:
-    """Keep whole sentences up to LONGEST characters: replies are heard, not read."""
+def shorten(text: str, longest: int = LONGEST) -> str:
+    """Keep whole sentences up to so many characters: replies are heard, not read."""
     text = " ".join(text.split())
-    if len(text) <= LONGEST:
+    if len(text) <= longest:
         return text
-    ends = [m.end() for m in re.finditer(r"[.!?।](?=\s)", text) if m.end() <= LONGEST]
-    return text[:ends[-1]] if ends else text[:LONGEST].rsplit(" ", 1)[0] + "…"
+    ends = [m.end() for m in re.finditer(r"[.!?।](?=\s)", text) if m.end() <= longest]
+    return text[:ends[-1]] if ends else text[:longest].rsplit(" ", 1)[0] + "…"
 
 
 @dataclass
@@ -183,6 +203,7 @@ class Conversation:
         # The character speaks first. The model expects the user to start, hence "…".
         self.opening = book.opening(character, chapter)[language]
         self.moods[self.opening] = book.opening_mood(character, chapter)
+        self.asked = ""  # the passages behind a question they put to the reader
         self.history: list[dict] = [{"role": "user", "content": "…"},
                                     {"role": "assistant", "content": self.opening}]
 
@@ -228,13 +249,43 @@ class Conversation:
         limits |= {"breaks_character": CHARACTER_LIMIT, "invents": INVENTION_LIMIT, "own_life": OWN_LIFE_LIMIT}
         return {k: v for k, v in scores.items() if v >= limits[k]}
 
+    def where_were_we(self) -> bool:
+        """Open by retelling what they last went through, and asking the reader to remember one thing.
+
+        Returns False, and keeps the usual opening, if nothing passed the check."""
+        chosen, size = set(), 0
+        for i in range(len(self.memory.passages) - 1, -1, -1):
+            size += self.memory.passages[i].words
+            if chosen and size > RECAP_WORDS:
+                break
+            chosen.add(i)
+        recalled = self.memory.excerpts(chosen)
+        ask = RECAP.format(recalled=recalled, situation=self.situation, language=LANGUAGES[self.language])
+        for what, manner in self.secrets:
+            ask += SECRET.format(what=what, manner=manner)
+        for _ in range(ATTEMPTS):
+            text = shorten(self.client.chat([{"role": "system", "content": self.system}, {"role": "user", "content": ask}]), LONGEST_RECAP)
+            if "?" in text and not self.problems("Where were we?", text, recalled):
+                self.retold(text, self.moods.get(text, "calm"), recalled)
+                return True
+        return False
+
+    def retold(self, text: str, mood: str, passages: str) -> None:
+        self.opening, self.moods[text], self.asked = text, mood, passages
+        self.history = [{"role": "user", "content": "Where were we?"}, {"role": "assistant", "content": text}]
+
     def say(self, message: str) -> Reply:
         before = "\n".join(m["content"] for m in self.history[-2:] if m["content"] != "…")
         recalled = self.memory.recall(self.client, message, before)
+        asked, self.asked = self.asked, ""
+        if asked:
+            recalled = f"{asked}\n\n{recalled}".strip()
         heard = RECALLED.format(recalled=recalled, situation=self.situation, message=message) if recalled else message
         ending = ENDINGS[self.turn % len(ENDINGS)]
         self.turn += 1
         heard += CLOSE.format(ending=ending, rule="" if "question" in ending else " Do not end with a question.")
+        if asked:
+            heard += REMEMBERED
         for what, manner in self.secrets:
             heard += SECRET.format(what=what, manner=manner)
         if unknown := [en for en, spelt in self.strangers.items() if any(n in message for n in spelt)]:

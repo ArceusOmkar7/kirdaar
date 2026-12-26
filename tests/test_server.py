@@ -126,3 +126,31 @@ def test_two_books_on_the_shelf(web):
     assert [p["name"] for p in seven["people"]] == ["Raskolnikov"]
     r = web.post("/api/conversations", json={"book": "crime", "character": "razumihin", "chapter": 10, "language": "hi"})
     assert r.json()["name"] == "Razumihin" and "सूप" in r.json()["opening"]["text"]
+
+
+def test_where_were_we(web, monkeypatch):
+    server._retold.clear()
+    told = []
+    def chat(messages):
+        told.append(messages[-1]["content"])
+        return "I went to the cliff for Lucy. What did I put around her?" if "Where were we?" in told[-1] else "Yes! My shawl."
+    monkeypatch.setattr(server._client, "chat", chat, raising=False)
+    first = begin(web, recap=True).json()
+    assert first["opening"]["text"].startswith("I went to the cliff") and "Lucy" in told[0]
+    talk = server.session(first["id"]).talk
+    assert [m["role"] for m in talk.history] == ["user", "assistant"] and talk.asked
+    base = f"/api/conversations/{first['id']}"
+    web.post(f"{base}/say", json={"text": "a shawl"})
+    web.post(f"{base}/say", json={"text": "and then?"})
+    assert "you asked the stranger whether they remember" in told[1] and "you asked the stranger whether" not in told[2]
+    for _ in range(4):
+        begin(web, recap=True)
+    assert sum("Where were we?" in t for t in told) == 3  # three versions are kept, then used again
+
+
+def test_a_retelling_that_gives_too_much_away_is_not_used(web, monkeypatch):
+    server._retold.clear()
+    monkeypatch.setattr(server._client, "chat", lambda m: "She dies. Do you remember?", raising=False)
+    monkeypatch.setattr(server._client, "yes_no", lambda state, questions, choose=None: {k: 0.9 for k in questions}, raising=False)
+    r = begin(web, recap=True).json()
+    assert "जोनाथन" in r["opening"]["text"] and not server._retold

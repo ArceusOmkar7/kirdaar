@@ -88,6 +88,7 @@ class Start(BaseModel):
     character: str
     chapter: int
     language: str
+    recap: bool = False  # "Where were we?"
 
 
 class Message(BaseModel):
@@ -290,6 +291,7 @@ class StartOwn(BaseModel):
     character: str
     chapter: int
     language: str
+    recap: bool = False
     chapters: list[list[str]] = Field(max_length=400)
     state: dict
 
@@ -304,6 +306,8 @@ def start_own(body: StartOwn):
         print(f"Own book not opened: {type(e).__name__} {e}", flush=True)
         raise HTTPException(422, "This book's notes couldn't be used. Remove the book and add it again.") from e
     threading.Thread(target=_warm, args=(talk,), daemon=True).start()
+    if body.recap:
+        remind(talk)
     return opened(talk, mine=True)
 
 
@@ -323,7 +327,25 @@ def start(body: Start):
         talk = Conversation(book, client(), body.character, body.chapter, body.language)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
+    if body.recap:
+        remind(talk, (body.book, body.character, body.chapter, body.language))
     return opened(talk)
+
+
+_retold: OrderedDict[tuple, list[tuple]] = OrderedDict()  # retellings of our own books, to use again
+
+
+def remind(talk: Conversation, key: tuple | None = None) -> None:
+    """Have them retell the story so far. For our own books, up to three versions of each are kept and reused."""
+    with _guard:
+        known = list(_retold.get(key, ())) if key else []
+    if len(known) == 3:
+        return talk.retold(*secrets.choice(known))
+    if ask(talk.where_were_we) and key:
+        with _guard:
+            _retold.setdefault(key, []).append((talk.opening, talk.moods[talk.opening], talk.asked))
+            while len(_retold) > 200:
+                _retold.popitem(last=False)
 
 
 def opened(talk: Conversation, mine: bool = False) -> dict:

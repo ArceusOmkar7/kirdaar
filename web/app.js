@@ -107,7 +107,7 @@ if (root.requestFullscreen && !alone.matches) for (const t of document.querySele
 async function route() {
   const here = ++visit;
   recorder?.stop(); hush();
-  let [, slug, screen, number, who] = location.hash.split("/");
+  let [, slug, screen, number, who, recap] = location.hash.split("/");
   if (slug === "read" || slug === "talk") return location.replace(`#/dracula/${[slug, screen, number].filter(Boolean).join("/")}`);
   const n = Number(number);
   try {
@@ -119,7 +119,7 @@ async function route() {
     if (!book) return shelf();
     mine = saved.books[slug] ??= { at: 1, finished: 0, places: {} };
     if (screen === "read" && n >= 1 && n <= book.labels.length) await read(n, here);
-    else if (screen === "talk" && who) await meet(n, who, here);
+    else if (screen === "talk" && who) await meet(n, who, here, !!recap);
     else shelf(book);
   } catch (e) {
     if (here !== visit) return;
@@ -151,7 +151,7 @@ function shelf(at = null) {
     chapters.onclick = () => { open_(b); road(); $("chapters").showModal(); };
     folk.onclick = () => { open_(b); $("folk").showModal(); people(b); };
     const s = about("one", draw(b.scene || b.id, make("div", { className: "art" })),
-      make("div", { className: "words" }, title, make("p", { className: "by", textContent: b.author ? `by ${b.author.split(",")[0]}` : "" }), make("p", { className: "lead", textContent: b.about }),
+      make("div", { className: "words" }, title, make("p", { className: "by", textContent: b.author ? `by ${b.author.split(",")[0]}` : "" }), started && mark.finished ? remind(b) : make("p", { className: "lead", textContent: b.about }),
         make("div", { className: "acts" }, make("a", { className: "pill", href: `#/${b.id}/read/${n}`, textContent: started ? `Continue ${b.labels[n - 1].replace(/^[A-Z]/, c => /^Chapter/.test(b.labels[n - 1]) ? c.toLowerCase() : c)}` : "Start reading" }), chapters, folk)));
     dress(s, b); s.dataset.id = b.id; s.dataset.tone = ["dracula", "moonlit", "storm"].includes(b.mine ? b.look : b.id) ? "dark" : "light";
     return s;
@@ -162,6 +162,25 @@ function shelf(at = null) {
   const k = start ? 1 + books.indexOf(start) : 0;
   slides.scrollTo({ left: k * slides.clientWidth, behavior: "instant" });
   settle(true);
+}
+
+// For a reader who comes back: somebody from the book tells them where things stood.
+function remind(b) {
+  const go = make("button", { className: "remind" }, make("span", { className: "pencil", textContent: "Where were we?" }), make("small", { textContent: "Somebody who was there will remind you." }));
+  const small = go.lastChild;
+  go.onclick = async () => {
+    open_(b);
+    const n = Math.min(mine.finished, b.last_talk);
+    if (b.mine ? (b.state?.prepared || 0) < 1 : !n) { $("folk").showModal(); return people(b); }
+    go.disabled = true; small.textContent = "Calling them…";
+    try {
+      const folk = b.mine ? owned.people(b, n) : (await api(`/api/books/${b.id}/chapters/${n}`)).people;
+      if (!folk.length) { $("folk").showModal(); people(b); throw new Error("Nobody can yet. Read on a little."); }
+      location.hash = link("talk", n, (folk.find(p => p.id === mine.who) || folk[0]).id, "recap");
+      small.textContent = "They're thinking back…";
+    } catch (e) { small.textContent = e.message; go.disabled = false; }
+  };
+  return go;
 }
 
 function open_(b) {
@@ -275,11 +294,11 @@ const owned = {
     return Object.entries(b.state?.people || {}).filter(([, p]) => p.from_chapter <= n)
       .map(([id, p]) => ({ id, name: b.state.cast[id].name, opening: latest(p.openings) })).filter(p => p.opening);
   },
-  async meet(n, who, language) {
+  async meet(n, who, language, recap) {
     const chapters = (await this.text(book.id)).slice(0, n).map(c => c.paragraphs);
     const { cast, people, units, facts, names, prepared } = book.state;
     const drawn = Object.fromEntries(Object.entries(people).map(([k, { portrait, ...p }]) => [k, p]));
-    return post("/api/own/conversations", { title: book.title, character: who, chapter: n, language, chapters, state: { cast, people: drawn, units, facts, names, prepared } });
+    return post("/api/own/conversations", { title: book.title, character: who, chapter: n, language, recap, chapters, state: { cast, people: drawn, units, facts, names, prepared } });
   },
   async remove(b) {
     await this.run("books", "readwrite", s => s.delete(b.id)); await this.run("text", "readwrite", s => s.delete(b.id));
@@ -539,10 +558,12 @@ const BITS = {
   crime: [["hat", 82, 37, 2.4, -1], ["coin", 42, 34, 1.4, -2], ["soup", 87, 60, 2.2, -3]],
 };
 
-async function meet(n, who, here) {
+async function meet(n, who, here, recap = false) {
   const language = saved.language;
-  const t = book.mine ? await owned.meet(n, who, language) : await post("/api/conversations", { book: book.id, character: who, chapter: n, language });
+  const t = book.mine ? await owned.meet(n, who, language, recap) : await post("/api/conversations", { book: book.id, character: who, chapter: n, language, recap });
   if (here !== visit) return;
+  if (recap) history.replaceState(null, "", link("talk", n, who)); // loading the page again is an ordinary visit
+  mine.who = who; save();
   talk = { ...t, language };
   document.title = `${talk.name}, ${book.title}`;
   $("who").replaceChildren(...talk.name.split(" ").map(w => make("span", { textContent: `${w} ` })));
@@ -556,7 +577,7 @@ async function meet(n, who, here) {
   $("talkWhere").textContent = `${book.title}, end of ${mid(n)}`;
   $("back").href = link("read", n); $("onward").href = link("read", n + 1);
   $("log").replaceChildren(); $("text").value = ""; grow();
-  setBusy(false, `Ask ${short(talk.name)} anything, or tell them something they don't know.`);
+  setBusy(false, recap ? "Tell them what you remember, or ask them anything." : `Ask ${short(talk.name)} anything, or tell them something they don't know.`);
   show("talk"); scrollTo(0, 0); $("who").focus();
   answer(talk.opening);
 }
