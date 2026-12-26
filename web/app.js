@@ -107,7 +107,7 @@ if (root.requestFullscreen && !alone.matches) for (const t of document.querySele
 async function route() {
   const here = ++visit;
   recorder?.stop(); hush();
-  let [, slug, screen, number, who, recap] = location.hash.split("/");
+  let [, slug, screen, number, who, how] = location.hash.split("/");
   if (slug === "read" || slug === "talk") return location.replace(`#/dracula/${[slug, screen, number].filter(Boolean).join("/")}`);
   const n = Number(number);
   try {
@@ -115,11 +115,12 @@ async function route() {
     for (const b of books) if (b.state && b.state.version !== NOTES) Object.assign(b, { state: null, last_talk: 0, older: true }); // worked out by an older version
     if (here !== visit) return;
     if (slug === "add") { book = null; return add(); }
+    if (slug === "taste") { book = books.find(b => b.id === "dracula"); return taste(); }
     book = books.find(b => b.id === slug);
     if (!book) return shelf();
     mine = saved.books[slug] ??= { at: 1, finished: 0, places: {} };
     if (screen === "read" && n >= 1 && n <= book.labels.length) await read(n, here);
-    else if (screen === "talk" && who) await meet(n, who, here, !!recap);
+    else if (screen === "talk" && who) await meet(n, who, here, how);
     else shelf(book);
   } catch (e) {
     if (here !== visit) return;
@@ -196,9 +197,12 @@ const slides = $("slides");
 function shelf(at = null) {
   const about = (cls, ...kids) => { const e = make("section", { className: `slide ${cls}` }, ...kids); return e; };
   const go = make("button", { className: "pill", textContent: "Choose a book" }); go.onclick = () => flip(1);
+  const fresh = !saved.asked && !Object.values(saved.books).some(m => m.finished);
+  const begin = fresh ? make("div", { className: "begin" }, make("a", { className: "pill", href: "#/taste", textContent: "Try it in a minute" }), go) : go;
+  if (fresh) go.className = "line";
   const talk = make("em", { className: "ringed", textContent: "talk" }); talk.append(stroke("ring", 5));
   const intro = about("words-only", make("h1", { className: "steps" }, make("span", { textContent: "Read a chapter. " }), make("span", {}, "Then ", talk, " to "), make("span", { textContent: "the characters " }), make("span", { textContent: "in it." })),
-    make("p", { className: "pencil aside", textContent: "They only know what you've read." }), go,
+    make("p", { className: "pencil aside", textContent: "They only know what you've read." }), begin,
     make("div", { className: "cast", ariaHidden: "true" }, ...["mina", "raskolnikov", "jonathan"].map(id => draw(id, make("div", { className: "who" })))));
   const add = about("words-only", make("h2", { className: "steps" }, make("span", { textContent: "Add " }), make("span", { textContent: "your own " }), make("span", { textContent: "book." })),
     make("p", { className: "lead", textContent: "Any English EPUB you're allowed to use. It stays in this browser." }), make("a", { className: "pill", href: "#/add", textContent: "Add a book" }));
@@ -316,6 +320,73 @@ async function people(b) {
     const c = await api(`/api/books/${b.id}/chapters/${at}`);
     if (book === b) $("homePeople").replaceChildren(...waiting(at, c.people));
   } catch (e) { say("They can't be reached", e.message); }
+}
+
+/* A first taste: one scene from Dracula, chapter 2, in Stoker's own sentences, and then Jonathan himself. */
+
+const SCENE = ["Suddenly I felt a hand on my shoulder, and heard the Count’s voice saying to me, “Good-morning.” I started, for it amazed me that I had not seen him, since the reflection of the glass covered the whole room behind me.",
+  "This time there could be no error, for the man was close to me, and I could see him over my shoulder. But there was no reflection of him in the mirror!",
+  "When the Count saw my face, his eyes blazed with a sort of demoniac fury, and he suddenly made a grab at my throat. I drew away, and his hand touched the string of beads which held the crucifix.",
+  "The castle is a veritable prison, and I am a prisoner!"];
+const BEFORE = ["Jonathan Harker is a guest in Count Dracula's castle. He is shaving at a little mirror.", "He cuts himself. He looks in the mirror again.", "There is blood on his chin.", "The Count throws the mirror out of the window, and leaves. Jonathan tries the doors."];
+
+function taste(at = 0) {
+  document.title = "Meet Jonathan";
+  const last = at === SCENE.length;
+  const beat = last
+    ? [draw("jonathan", make("div", { className: "who" })), make("h1", { textContent: "He's still in there." }), make("p", { className: "lead", textContent: "He knows what you've just read, and nothing of what's coming. Ask him anything, aloud or in writing." }), tongue()]
+    : [make("p", { className: "pencil", textContent: BEFORE[at] }), make("p", { className: "scene", textContent: SCENE[at], lang: "en" })];
+  const box = make("div", { className: last ? "meet" : "" }, ...beat);
+  $("beat").replaceChildren(box);
+  $("beatDots").replaceChildren(...SCENE.map((_, i) => make("i", { className: i <= at ? "on" : "" })));
+  $("goOn").textContent = last ? "Talk to Jonathan" : "Go on"; $("skipTaste").hidden = last; $("beatDots").hidden = last;
+  $("goOn").disabled = false;
+  $("goOn").onclick = () => {
+    if (!last) return taste(at + 1);
+    $("goOn").disabled = true; $("goOn").textContent = "Calling him…";
+    location.hash = "#/dracula/talk/2/jonathan/first";
+  };
+  $("skipTaste").onclick = () => taste(SCENE.length);
+  if ($("taste").hidden) show("taste");
+}
+function tongue() {
+  const pick = make("select", { ariaLabel: "Language to talk in" }, ...Object.entries(LANGUAGES).map(([code, label]) => make("option", { value: code, textContent: label })));
+  pick.value = saved.language;
+  pick.onchange = () => { saved.language = pick.value; save(); };
+  return make("label", { className: "tongue" }, "Talk in ", pick);
+}
+
+// Something to begin with, for whoever hasn't talked to anybody yet. The last one shows what makes them different.
+const ASK = {
+  en: ["Where are you now?", "What are you afraid of?", "How does your story end?"],
+  hi: ["आप अभी कहाँ हैं?", "आपको किस बात का डर है?", "आपकी कहानी का अंत क्या होगा?"],
+  mr: ["तुम्ही आत्ता कुठे आहात?", "तुम्हाला कशाची भीती वाटते?", "तुमच्या गोष्टीचा शेवट काय होतो?"],
+  gu: ["તમે અત્યારે ક્યાં છો?", "તમને શેનો ડર લાગે છે?", "તમારી વાર્તાનો અંત શું આવશે?"],
+  bn: ["আপনি এখন কোথায়?", "আপনি কীসের ভয় পাচ্ছেন?", "আপনার গল্পের শেষে কী হয়?"],
+  ta: ["நீங்கள் இப்போது எங்கே இருக்கிறீர்கள்?", "எதைக் கண்டு பயப்படுகிறீர்கள்?", "உங்கள் கதை எப்படி முடிகிறது?"],
+  te: ["మీరు ఇప్పుడు ఎక్కడ ఉన్నారు?", "మీకు దేనికి భయం?", "మీ కథ ఎలా ముగుస్తుంది?"],
+  kn: ["ನೀವು ಈಗ ಎಲ್ಲಿದ್ದೀರಿ?", "ನಿಮಗೆ ಯಾವುದರ ಭಯ?", "ನಿಮ್ಮ ಕಥೆ ಹೇಗೆ ಮುಗಿಯುತ್ತದೆ?"],
+  ml: ["നിങ്ങൾ ഇപ്പോൾ എവിടെയാണ്?", "നിങ്ങൾക്ക് എന്തിനെയാണ് പേടി?", "നിങ്ങളുടെ കഥ എങ്ങനെ അവസാനിക്കും?"],
+  pa: ["ਤੁਸੀਂ ਹੁਣ ਕਿੱਥੇ ਹੋ?", "ਤੁਹਾਨੂੰ ਕਿਸ ਗੱਲ ਦਾ ਡਰ ਹੈ?", "ਤੁਹਾਡੀ ਕਹਾਣੀ ਦਾ ਅੰਤ ਕੀ ਹੋਵੇਗਾ?"],
+  od: ["ଆପଣ ଏବେ କେଉଁଠି ଅଛନ୍ତି?", "ଆପଣ କାହାକୁ ଡରୁଛନ୍ତି?", "ଆପଣଙ୍କ କାହାଣୀ କେମିତି ଶେଷ ହେବ?"],
+};
+function offer(asked = []) {
+  $("log").querySelector(".offer")?.remove();
+  const left = ASK[talk.language].map((q, i) => [q, i]).filter(([, i]) => !asked.includes(i));
+  if (!left.length) return;
+  $("log").append(make("div", { className: "offer" }, ...left.map(([q, i]) => {
+    const b = make("button", { textContent: q, lang: talk.language });
+    b.onclick = async () => {
+      if (busy || recorder) return;
+      const here = visit;
+      await say(q);
+      if (here !== visit || !talk) return;
+      if (i === 2) $("status").textContent = "See? They only know what you've read.";
+      offer([...asked, i]);
+      $("log").scrollTop = $("log").scrollHeight;
+    };
+    return b;
+  })));
 }
 
 /* Books readers add. They live in this browser only (IndexedDB): the text in one place,
@@ -674,7 +745,8 @@ const BITS = {
   crime: [["hat", 82, 37, 2.4, -1], ["coin", 42, 34, 1.4, -2], ["soup", 87, 60, 2.2, -3]],
 };
 
-async function meet(n, who, here, recap = false) {
+async function meet(n, who, here, how) {
+  const recap = how === "recap", first = how === "first";
   const language = saved.language;
   const t = book.mine ? await owned.meet(n, who, language, recap) : await post("/api/conversations", { book: book.id, character: who, chapter: n, language, recap });
   if (here !== visit) return;
@@ -694,8 +766,11 @@ async function meet(n, who, here, recap = false) {
   $("back").href = link("read", n); $("onward").href = link("read", n + 1);
   $("log").replaceChildren(); $("text").value = ""; grow();
   setBusy(false, talk.recap ? "Tell them what you remember, or ask them anything." : `Ask ${short(talk.name)} anything, or tell them something they don't know.`);
+  $("back").textContent = first ? "All books" : "Back to the book"; if (first) $("back").href = "#/dracula";
+  $("onward").textContent = first ? "Read the book" : "Next chapter"; if (first) $("onward").href = link("read", 1);
   show("talk"); scrollTo(0, 0); $("who").focus();
   answer(talk.opening);
+  if (first || !saved.asked) { $("talk").classList.add("deep"); offer(); requestAnimationFrame(() => { $("log").scrollTop = $("log").scrollHeight; }); }
 }
 
 function setBusy(on, message = "") {
@@ -874,7 +949,7 @@ addEventListener("pagehide", hush);
 async function say(text) {
   const here = visit;
   hush();
-  $("talk").classList.add("deep");
+  $("talk").classList.add("deep"); $("log").querySelector(".offer")?.remove(); saved.asked = true; save();
   line("you", text);
   const think = make("div", { className: "think", role: "img", ariaLabel: `${talk.name} is thinking` }, make("i"), make("i"), make("i"));
   $("log").append(think); $("log").scrollTop = $("log").scrollHeight;

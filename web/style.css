@@ -126,6 +126,15 @@ main { position:relative; height:100dvh; overflow:clip }
 .paper { color:var(--soft) } select { background:none; border:0; border-bottom:1.5px dashed var(--pencil); padding:.45rem .2rem; color:var(--ink); font-weight:600; border-radius:0; max-width:100% } select option { color:#1E2B26; background:#fff }
 .note { font-size:.95rem; line-height:1.4; color:var(--soft); margin-top:.5rem; max-width:40rem }
 
+/* A first taste */
+#taste { display:flex; flex-direction:column; background:var(--ground) url(art/grain.png); color:var(--on) } #taste .top { color:var(--on-soft) }
+#beat { flex:1; min-height:0; display:grid; align-content:center; padding:0 max(var(--edge),calc(50vw - 23rem)) } #beat > div { animation:beat .8s var(--ease) both } @keyframes beat { from { opacity:0; transform:translateY(18px) } }
+#beat .pencil { color:var(--on); opacity:.8; font-size:clamp(1.15rem,2.8svh,1.5rem); margin-bottom:1rem; rotate:-1deg } #beat .scene { min-height:0; font:400 clamp(1.4rem,min(6.2vw,3.9svh),2.35rem)/1.38 var(--book); text-wrap:pretty }
+#beat .meet { display:grid; justify-items:start; gap:.7rem } #beat .who { width:min(46vw,27svh); aspect-ratio:240/262; overflow:hidden; border-radius:50% 50% 1.4rem 1.4rem/44% 44% 1.4rem 1.4rem; background:color-mix(in srgb,var(--on) 14%,var(--ground)); rotate:-2deg } #beat .who svg { position:relative } #beat h1 { font-size:clamp(2.2rem,min(10vw,7svh),4rem) } #beat .lead { font:400 clamp(1.08rem,2.6svh,1.35rem)/1.45 var(--book); max-width:30rem } #beat .tongue { display:flex; margin:0 }
+#onto { display:flex; align-items:center; gap:1.4rem; padding:.5rem max(var(--edge),calc(50vw - 23rem)) max(1.6rem,env(safe-area-inset-bottom)) } #onto .pill { background:var(--glow) } #onto .link { color:var(--on-soft) } .dots3 { margin-left:auto; display:flex; gap:.4rem } .dots3[hidden], #onto [hidden] { display:none } .dots3 i { width:.5rem; height:.5rem; border-radius:50%; background:currentColor; opacity:.25 } .dots3 .on { opacity:.9 }
+.begin { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1.4rem; margin-left:4% } .begin .pill { margin:0 !important }
+.offer { align-self:flex-end; display:flex; flex-direction:column; align-items:flex-end; gap:.35rem } .offer button { font-size:1.02rem; line-height:1.3; min-height:2.5rem; padding:.3rem 1.1rem; border-radius:1.4rem 1.4rem .4rem 1.4rem; border:1.5px dashed var(--glow); color:var(--on); background:color-mix(in srgb,var(--you) 40%,transparent); text-align:right } .offer button:hover { background:var(--you) }
+
 /* The people waiting */
 #folk header { position:absolute; inset:0 0 auto; z-index:2 } #homePeople { flex:1; min-height:0 }
 .people { height:100%; display:flex; flex-direction:column; padding:max(1.6rem,env(safe-area-inset-top)) var(--edge) 1.2rem; color:var(--on) }
@@ -246,3 +255,4 @@ main { position:relative; height:100dvh; overflow:clip }
 }
 .steps .ringed { margin-right:.16em }
 @media (max-height:30rem) { .words-only { padding:3.3rem var(--edge) 1rem } .words-only .steps { font-size:clamp(1.8rem,11svh,2.9rem) } .words-only .aside { font-size:1.15rem; margin:.4rem 0 .7rem 24%; max-width:none } .words-only .lead { margin:.6rem 0 .8rem 4% } .cast { display:none } }
+@media (max-height:30rem) { #beat .meet { grid-template:auto auto auto/auto minmax(0,1fr); gap:.3rem 1.6rem; align-items:center } #beat .who { grid-row:1/4; width:34svh } #beat .meet .lead { font-size:1.05rem; line-height:1.35 } #beat h1 { font-size:1.9rem } #onto { padding-bottom:.8rem } }

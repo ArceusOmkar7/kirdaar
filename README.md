@@ -21,6 +21,7 @@ The replies shown were written by Sarvam during our tests, and placed in the app
 
 ## Why it's different
 
+- **Try it in a minute.** On your first visit you can read one scene from *Dracula*, then talk to the man in it.
 - **Two limits, not one.** A character knows nothing past your chapter, and nothing they weren't there for, told or shown. In *Dracula* you
   know what happened to Lucy a chapter before Mina does.
 - **Every reply is checked before you see it.** These books are famous, so the model already knows the endings. A second model looks for spoilers,

@@ -187,6 +187,10 @@ and by having Saaras write down what Bulbul had said: 96 to 100% of it came back
 **Which translator?** A reader can tap a sentence to see it in their language. Mayura's everyday mode kept the hard words in English ("मुझे doubt है"),
 and those are the words a reader is stuck on. Sarvam Translate gave whole sentences.
 
+**Forty pages before hello.** A first-time visitor had to finish a whole chapter before anyone would talk to them. Now they can read one scene, the
+Count without a reflection, in four short pieces of Stoker's own text, and then talk to Jonathan. Three questions are there to tap. The last,
+"How does your story end?", shows the whole idea at once: he can't say, because he hasn't got there.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be
