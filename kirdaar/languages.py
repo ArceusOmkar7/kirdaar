@@ -25,50 +25,50 @@ VOICES = {
 
 # Said when every attempt at a reply has failed the check: the first, and then the others in turn.
 DEFLECT = {
-    "en": "That is a strange thing to ask. Why do you want to know?",
-    "hi": "अजीब सवाल है आपका। इसमें इतनी दिलचस्पी क्यों?",
-    "mr": "विचित्र प्रश्न आहे तुमचा. हे का विचारताय?",
-    "gu": "અજીબ સવાલ છે તમારો. આ કેમ પૂછો છો?",
-    "bn": "অদ্ভুত প্রশ্ন আপনার। এটা জানতে চাইছেন কেন?",
-    "ta": "வித்தியாசமான கேள்வி இது. ஏன் கேட்கிறீர்கள்?",
-    "te": "వింత ప్రశ్న అడిగారు. ఎందుకు తెలుసుకోవాలనుకుంటున్నారు?",
-    "kn": "ವಿಚಿತ್ರ ಪ್ರಶ್ನೆ ನಿಮ್ಮದು. ಇದನ್ನು ಯಾಕೆ ಕೇಳುತ್ತಿದ್ದೀರಿ?",
-    "ml": "വിചിത്രമായ ചോദ്യം. എന്തിനാണ് ഇത് ചോദിക്കുന്നത്?",
-    "pa": "ਅਜੀਬ ਸਵਾਲ ਹੈ ਤੁਹਾਡਾ। ਇਹ ਕਿਉਂ ਪੁੱਛ ਰਹੇ ਹੋ?",
-    "od": "ଅଜବ ପ୍ରଶ୍ନ ଆପଣଙ୍କର। ଏହା କାହିଁକି ପଚାରୁଛନ୍ତି?",
+    "en": "That's a strange thing to ask. Why do you want to know?",
+    "hi": "अजीब सवाल है! क्यों जानना है तुम्हें?",
+    "mr": "काय विचित्र प्रश्न आहे हा! कशाला हवंय तुला?",
+    "gu": "કેવો અજબ સવાલ છે! તારે કેમ જાણવું છે?",
+    "bn": "কী অদ্ভুত প্রশ্ন! কেন জানতে চাও?",
+    "ta": "என்ன ஒரு விசித்திரமான கேள்வி! எதுக்குக் கேக்குற?",
+    "te": "ఏం వింత ప్రశ్న! ఎందుకు తెలుసుకోవాలి నీకు?",
+    "kn": "ಎಂಥ ವಿಚಿತ್ರ ಪ್ರಶ್ನೆ! ಯಾಕೆ ಬೇಕು ನಿಂಗೆ?",
+    "ml": "എന്തൊരു വിചിത്രമായ ചോദ്യം! എന്തിനാ അറിയുന്നത്?",
+    "pa": "ਕਿੰਨਾ ਅਜੀਬ ਸਵਾਲ ਏ! ਕਿਉਂ ਜਾਣਨਾ ਏ ਤੈਨੂੰ?",
+    "od": "କି ଅଜବ ପ୍ରଶ୍ନ! କାହିଁକି ଜାଣିବାକୁ ଚାହୁଁଛ?",
 }
 DEFLECT_MORE = {
-    "en": ["Forgive me, my thoughts won't hold still. Ask me another way?", "I would rather not say more about that. What else is on your mind?"],
-    "hi": ["माफ़ कीजिए, मन एक जगह टिक नहीं रहा। दूसरी तरह से पूछिए?", "इस पर और कुछ कहने का मन नहीं है। और क्या पूछना है आपको?"],
-    "mr": ["माफ करा, मन जागेवर नाही. दुसऱ्या शब्दांत विचारता का?", "याबद्दल आणखी बोलावंसं वाटत नाही. आणखी काय विचारायचंय तुम्हाला?"],
-    "gu": ["માફ કરશો, મન ઠેકાણે નથી. બીજી રીતે પૂછશો?", "આ વિશે વધુ કહેવાનું મન નથી. બીજું શું પૂછવું છે તમારે?"],
-    "bn": ["মাপ করবেন, মন এক জায়গায় থাকছে না। অন্যভাবে জিজ্ঞেস করবেন?", "এ নিয়ে আর কিছু বলতে ইচ্ছে করছে না। আর কী জানতে চান?"],
-    "ta": ["மன்னியுங்கள், மனம் ஓரிடத்தில் நிற்கவில்லை. வேறு விதமாகக் கேட்கிறீர்களா?", "இதைப் பற்றி மேலும் சொல்ல மனமில்லை. வேறு என்ன கேட்க வேண்டும்?"],
-    "te": ["క్షమించండి, మనసు నిలకడగా లేదు. మరోలా అడుగుతారా?", "దీని గురించి ఇంకేమీ చెప్పాలని లేదు. ఇంకేం అడగాలనుకుంటున్నారు?"],
-    "kn": ["ಕ್ಷಮಿಸಿ, ಮನಸ್ಸು ಒಂದೆಡೆ ನಿಲ್ಲುತ್ತಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಕೇಳುತ್ತೀರಾ?", "ಇದರ ಬಗ್ಗೆ ಇನ್ನೇನೂ ಹೇಳಲು ಮನಸ್ಸಿಲ್ಲ. ಬೇರೆ ಏನು ಕೇಳಬೇಕಿತ್ತು?"],
-    "ml": ["ക്ഷമിക്കണം, മനസ്സ് ഒരിടത്ത് നിൽക്കുന്നില്ല. മറ്റൊരു രീതിയിൽ ചോദിക്കാമോ?", "ഇതിനെക്കുറിച്ച് കൂടുതൽ പറയാൻ തോന്നുന്നില്ല. വേറെ എന്താണ് ചോദിക്കാനുള്ളത്?"],
-    "pa": ["ਮਾਫ਼ ਕਰਨਾ, ਮਨ ਇੱਕ ਥਾਂ ਨਹੀਂ ਟਿਕਦਾ। ਕਿਸੇ ਹੋਰ ਤਰ੍ਹਾਂ ਪੁੱਛੋਗੇ?", "ਇਸ ਬਾਰੇ ਹੋਰ ਕੁਝ ਕਹਿਣ ਨੂੰ ਜੀਅ ਨਹੀਂ ਕਰਦਾ। ਹੋਰ ਕੀ ਪੁੱਛਣਾ ਹੈ?"],
-    "od": ["କ୍ଷମା କରିବେ, ମନ ଗୋଟିଏ ଜାଗାରେ ରହୁନାହିଁ। ଅନ୍ୟ ପ୍ରକାରେ ପଚାରିବେ କି?", "ଏ ବିଷୟରେ ଆଉ କିଛି କହିବାକୁ ମନ ହେଉନାହିଁ। ଆଉ କ'ଣ ପଚାରିବାର ଅଛି?"],
+    "en": ["Sorry, I can't think straight. Ask me another way?", "Let's not talk about that. What else is on your mind?"],
+    "hi": ["रुको, दिमाग़ घूम रहा है मेरा। फिर से पूछो ना, किसी और तरह से?", "छोड़ो ये बात। और बताओ, क्या पूछना था?"],
+    "mr": ["थांब, डोकं फिरलंय माझं. वेगळ्या शब्दांत विचार ना?", "जाऊ दे तो विषय. अजून काय विचारायचंय तुला?"],
+    "gu": ["જરા થોભ, મગજ ફરે છે મારું. બીજી રીતે પૂછ ને?", "છોડ એ વાત. બીજું શું પૂછવું છે તારે?"],
+    "bn": ["দাঁড়াও, মাথা ঘুরছে আমার। অন্যভাবে জিজ্ঞেস করবে?", "ছাড়ো ওসব কথা। আর কী জানতে চাও?"],
+    "ta": ["இரு, தலை சுத்துது எனக்கு. வேற மாதிரி கேளேன்?", "விடு அதை. வேற என்ன கேக்கணும்?"],
+    "te": ["ఆగు, తల తిరుగుతోంది నాకు. ఇంకోలా అడుగుతావా?", "వదిలెయ్ ఆ సంగతి. ఇంకేం అడగాలి?"],
+    "kn": ["ತಡಿ, ತಲೆ ತಿರುಗ್ತಿದೆ ನಂಗೆ. ಬೇರೆ ಥರ ಕೇಳ್ತೀಯಾ?", "ಬಿಡು ಆ ವಿಷ್ಯ. ಇನ್ನೇನು ಕೇಳ್ಬೇಕು?"],
+    "ml": ["ഒന്നു നിൽക്ക്, തല കറങ്ങുന്നു എനിക്ക്. വേറെ രീതിയിൽ ചോദിക്കാമോ?", "അത് വിട്. വേറെ എന്താ ചോദിക്കാനുള്ളത്?"],
+    "pa": ["ਰੁਕ, ਸਿਰ ਘੁੰਮ ਰਿਹਾ ਏ ਮੇਰਾ। ਕਿਸੇ ਹੋਰ ਤਰ੍ਹਾਂ ਪੁੱਛ ਨਾ?", "ਛੱਡ ਇਹ ਗੱਲ। ਹੋਰ ਕੀ ਪੁੱਛਣਾ ਏ?"],
+    "od": ["ରୁହ, ମୁଣ୍ଡ ଘୂରୁଛି ମୋର। ଅଲଗା ପ୍ରକାରେ ପଚାର ନା?", "ଛାଡ଼ ସେ କଥା। ଆଉ କ'ଣ ପଚାରିବାର ଅଛି?"],
 }
 # A first line for when there is nothing better.
 HELLO = {
     "en": "I didn't hear you come in. Who are you?",
-    "hi": "आप कब आए, पता ही नहीं चला। कौन हैं आप?",
-    "mr": "तुम्ही कधी आलात, कळलंच नाही. कोण तुम्ही?",
-    "gu": "તમે ક્યારે આવ્યા, ખબર જ ન પડી. કોણ છો તમે?",
-    "bn": "কখন এলেন, টেরই পাইনি। কে আপনি?",
-    "ta": "நீங்கள் வந்ததே தெரியவில்லை. யார் நீங்கள்?",
-    "te": "మీరు ఎప్పుడు వచ్చారో తెలియలేదు. ఎవరు మీరు?",
-    "kn": "ನೀವು ಬಂದಿದ್ದೇ ಗೊತ್ತಾಗಲಿಲ್ಲ. ಯಾರು ನೀವು?",
-    "ml": "നിങ്ങൾ വന്നത് അറിഞ്ഞില്ല. ആരാണ് നിങ്ങൾ?",
-    "pa": "ਤੁਸੀਂ ਕਦੋਂ ਆਏ, ਪਤਾ ਹੀ ਨਹੀਂ ਲੱਗਿਆ। ਕੌਣ ਹੋ ਤੁਸੀਂ?",
-    "od": "ଆପଣ କେତେବେଳେ ଆସିଲେ, ଜଣାପଡ଼ିଲା ନାହିଁ। ଆପଣ କିଏ?",
+    "hi": "अरे, कौन हो तुम? आने की आहट ही नहीं हुई।",
+    "mr": "अरे, कोण तू? कळलंच नाही मला.",
+    "gu": "અરે, કોણ છે તું? ખબર જ ન પડી.",
+    "bn": "আরে, কখন এলে? টেরই পাইনি। কে তুমি?",
+    "ta": "அட, எப்ப வந்த? தெரியவே இல்ல. யார் நீ?",
+    "te": "అరే, ఎప్పుడొచ్చావ్? తెలీనే లేదు. ఎవరు నువ్వు?",
+    "kn": "ಅರೆ, ಯಾವಾಗ ಬಂದೆ? ಗೊತ್ತೇ ಆಗ್ಲಿಲ್ಲ. ಯಾರು ನೀನು?",
+    "ml": "അയ്യോ, എപ്പോ വന്നു? അറിഞ്ഞതേയില്ല. ആരാ നീ?",
+    "pa": "ਓਏ, ਕੌਣ ਏਂ ਤੂੰ? ਪਤਾ ਈ ਨੀ ਲੱਗਾ।",
+    "od": "ଆରେ, କେତେବେଳେ ଆସିଲ? ଜଣାପଡ଼ିଲାନି। କିଏ ତୁମେ?",
 }
 
 # How people really talk. The books are old and in English, so left alone the model translates them, word for word, into
 # something nobody says. Each pair is a stiff line and the same thing as it would be said.
 SPOKEN = {
-    "en": ("Use contractions and short plain words. No old-fashioned or bookish turns.", [
+    "en": ("Use contractions and short plain words. No old-fashioned or bookish turns, but no slang either: never gonna, guys, cops, mom, okay or weird.", [
         ("I cannot leave. The doors are locked and bolted.", "I can't get out. Every door's locked."),
         ("I do not know who you are, nor how you speak to me.", "Who are you? How are you even talking to me?"),
         ("That is hardly a matter for discussion at present.", "Not now. Please. I can't think about that.")]),
@@ -142,15 +142,16 @@ def voice(person: dict, language: str) -> dict:
 
 
 TRANSLATE = """You translate one line of dialogue from a novel into everyday spoken {language}.
-The speaker is {name}, {gender}: use the matching verb forms for them. They speak politely to a stranger.
-Keep every detail and the feeling. Use the way people really talk, not bookish words. Write names in {language} script.
+The speaker is {name}, {gender}: use the matching verb forms for them. They are talking to a new friend.
+{spoken}
+Keep what is said and the feeling, not the wording. Write names in {language} script.
 Write only the translated line."""
 
 
 @lru_cache(2000)
 def translated(client, line: str, language: str, name: str, gender: str) -> str:
     """The line in another language. Raises ValueError if the answer is no use."""
-    said = client.chat([{"role": "system", "content": TRANSLATE.format(language=LANGUAGES[language], name=name, gender=gender)},
+    said = client.chat([{"role": "system", "content": TRANSLATE.format(language=LANGUAGES[language], name=name, gender=gender, spoken=how_to_talk(language))},
                         {"role": "user", "content": line}])
     said = " ".join(re.sub(r"^\W*(?=\w)|[\"“”]", "", said).split())
     if not written_in(said, language) or not len(line) / 3 < len(said) < 3 * len(line):

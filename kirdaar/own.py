@@ -23,7 +23,7 @@ from .ingest.cast import COMMON, names_in
 from .ingest.know import SURE, grants
 from .ingest.read import Unit, label, units_of
 from .ingest.text import plain, read_book
-from .languages import HELLO, LANGUAGES
+from .languages import HELLO, LANGUAGES, how_to_talk
 from .talk import MOODS
 
 LARGEST = 12_000_000           # bytes of EPUB
@@ -538,8 +538,8 @@ def _moment(ask: Ask, p: dict, fresh: list[str], chapter: int, again: bool = Tru
         return _moment(ask, p, fresh, chapter, False)
     if sure["opening"] >= .4 and 4 <= len(line.split()) <= 34:
         same = ask.json("same", f"{chapter}", "You translate spoken lines from novels.", (
-            f"Translate this line, spoken by a {p['gender'] if p['gender'] != 'unknown' else 'person'}, into Hindi, Marathi and Gujarati, each in its own script. Keep the exact meaning, "
-            f"as natural everyday speech, with the right gender for the speaker and polite forms for the listener.\n\n{line}"), SAME, "none", 500)
+            f"Translate this line, spoken by a {p['gender'] if p['gender'] != 'unknown' else 'person'}, into Hindi, Marathi and Gujarati, each in its own script, as they would say it today to a new friend, "
+            f"with the right gender for the speaker. Keep the meaning, not the wording.\nHindi: {how_to_talk('hi')}\nMarathi: {how_to_talk('mr')}\nGujarati: {how_to_talk('gu')}\n\n{line}"), SAME, "none", 500)
         opening = {"en": line, **{k: " ".join(v.split()) for k, v in same.items()}}
     return {"situation": kept or f"You are {p['name']}.", "opening": opening, "mood": max(sure["mood"], key=sure["mood"].get)}
 

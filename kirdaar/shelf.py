@@ -6,17 +6,18 @@ from .book import BOOKS, Book
 SHELF = ("dracula", "crime")
 
 
-def open_book(slug: str) -> Book:
+def open_book(slug: str, lines: bool = True) -> Book:
+    """`lines=False` leaves out books/lines.json."""
     if slug == "dracula":  # mapped by hand; the rest by kirdaar.ingest
         book = Book(slug)
     else:
         from .ingest.book import IngestedBook
         book = IngestedBook(slug)
-    return with_more_languages(book, slug)
+    return with_more_languages(book, slug) if lines else book
 
 
 def with_more_languages(book: Book, slug: str) -> Book:
-    """Add names and first lines in the languages that came later. tools/translate.py writes them."""
+    """Add names in the languages that came later, and first lines in all of them, as people talk. tools/translate.py writes them."""
     path = BOOKS / "lines.json"
     more = json.loads(path.read_text("utf-8")).get(slug, {}) if path.exists() else {}
     for name, spelt in more.get("names", {}).items():

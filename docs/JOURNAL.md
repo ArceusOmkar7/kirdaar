@@ -209,6 +209,15 @@ on a fixed line, but:
 - One Hindi reply had half a word in English letters. Such a reply is now tried again.
 - Mina called a stranger by the familiar "you" in Marathi, and Raskolnikov asked the same question twice running. Both now have a rule against it.
 
+**Nobody talks like that.** The Hindi and Marathi were correct and stiff: "कृपया मुझे यह न बताएं", from a frightened man. It had been so from the
+start. The characters think in the English of 1897 and translated it word for word, and "everyday spoken style" in the instructions did not help.
+Examples did: each language now has a rule and two or three pairs, a stiff line beside the same thing as it would be said. They talk to the reader as
+तुम or तू, like a new friend. All 66 first lines were redone in 11 languages the same way.
+
+Redoing them went wrong in places: "crossed themselves" became "ferried themselves across" in three languages, and in English Raskolnikov said "cops".
+An automatic check for changed meaning passed every line, so we tried it on five mistakes we already knew about, and it passed those too. We read the
+lines instead: all of them in English, Hindi and Marathi, and the first chapters in the other eight. The later chapters in those eight are unread.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be

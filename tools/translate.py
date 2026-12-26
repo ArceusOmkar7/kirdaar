@@ -1,4 +1,4 @@
-"""Write books/lines.json: names and first lines in the languages that came after the first four.
+"""Write books/lines.json: first lines in every language, as people talk, and names in those that came after the first four.
 
     python tools/translate.py            # only what is missing; spends credits, see kirdaar/meter.py
 """
@@ -10,18 +10,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from kirdaar.book import BOOKS
-from kirdaar.languages import FIRST, LANGUAGES, written_in
+from kirdaar.languages import FIRST, LANGUAGES, how_to_talk, written_in
 from kirdaar.meter import Metered
 from kirdaar.shelf import SHELF, open_book
 
 OUT = BOOKS / "lines.json"
-TASK = """Translate for an app where readers talk to people from a novel. Write everyday spoken {language}, in {language} script only, the way people really talk, not bookish.
-Every line is said aloud by {who}, {gender}, to a stranger: use the matching verb forms for them, and always the respectful "you", never the familiar one. Keep every detail and the feeling.
+TASK = """These are first lines from an app where readers talk to people from an old novel. Say each one the way that person would say it today to a new friend, in {language}, in {language} script only.
+{spoken}
+The speaker is {who}, {gender}: use the matching verb forms. Keep what is said and the feeling, not the wording: no word-for-word translation. Add nothing new. One or two short sentences. Never assume whether the friend is a man or a woman.
 Spell names like this: {names}
 
 {lines}
 
-Answer with the same numbers, one line each: number | translation"""
+Answer with the same numbers, one line each: number | line"""
 NAMES = "Write how each of these names is spelled in {language} script, as in a {language} newspaper. Keep their order, one line each: number | spelling. Nothing else.\n\n{names}"
 TURN = {"crime": {"razumihin": 1, "nastasya": 1}}  # a second voice, where two of a gender share a book
 
@@ -44,21 +45,23 @@ def ask(client, task: str, wanted: list[str], language: str) -> dict[str, str]:
 
 def main() -> None:
     client, out = Metered(), json.loads(OUT.read_text("utf-8")) if OUT.exists() else {}
-    more = [l for l in LANGUAGES if l not in FIRST]
+    more = list(LANGUAGES)  # the first four too: what stands in the books was written before we knew how they should sound
     for slug in SHELF:
         book, kept = open_book(slug), out.setdefault(slug, {"names": {}, "openings": {}, "set": TURN.get(slug, {})})
 
+        original = {who: {c: l["en"] for c, l in person["openings"].items()} for who, person in open_book(slug, lines=False).characters.items()}
+
         def one(language: str) -> str:
-            missing = [n for n in book.config["names"] if language not in kept["names"].get(n, {})]
+            missing = [n for n in book.config["names"] if language not in FIRST and language not in kept["names"].get(n, {})]
             if missing:
                 for n, spelt in ask(client, NAMES.format(language=LANGUAGES[language], names="\n".join(f"{i} | {n}" for i, n in enumerate(missing))), [str(i) for i in range(len(missing))], language).items():
                     kept["names"].setdefault(missing[int(n)], {})[language] = spelt
-            names = ", ".join(f"{n}: {v[language]}" for n, v in kept["names"].items() if language in v)
+            names = ", ".join(f"{n}: {v[language]}" for n, v in book.config["names"].items() if language in v) or "as they are"
             for who, person in book.characters.items():
-                lines = {c: l for c, l in person["openings"].items() if language not in l}
+                lines = {c: l for c, l in person["openings"].items() if language not in kept["openings"].get(who, {}).get(c, {})}
                 for part in [list(lines)[i:i + 10] for i in range(0, len(lines), 10)]:
-                    task = TASK.format(language=LANGUAGES[language], who=book.name(who, book.config["last_supported_chapter"]), gender=person["gender"], names=names,
-                                       lines="\n".join(f"{c} | {lines[c]['en']}" for c in part))
+                    task = TASK.format(language=LANGUAGES[language], spoken=how_to_talk(language), who=book.name(who, book.config["last_supported_chapter"]), gender=person["gender"], names=names,
+                                       lines="\n".join(f"{c} | {original[who][c]}" for c in part))
                     for c, said in ask(client, task, part, language).items():
                         kept["openings"].setdefault(who, {}).setdefault(c, {})[language] = said
             return language
