@@ -819,7 +819,7 @@ function wake() {
   if (navigator.audioSession && !recorder) navigator.audioSession.type = "playback"; // iPhone: play even when the ringer is off
   if (sound.state !== "running") sound.resume().catch(() => {});
 }
-document.addEventListener("click", e => { if (e.target.closest(".person, #talk")) wake(); }, true);
+document.addEventListener("click", e => { if (e.target.closest(".person, .remind, #goOn, #talk")) wake(); }, true);
 
 // The rings round the portrait move with the voice.
 function beat() {
@@ -841,7 +841,8 @@ function reveal(v, count) {
   v.shown = count;
   v.now.textContent = v.text.slice(0, count); v.ahead.textContent = v.text.slice(count);
   const log = $("log"); // follow the words down, unless the reader has scrolled back
-  if (v.said === log.lastChild && log.scrollHeight - log.scrollTop - log.clientHeight < 90) log.scrollTop = log.scrollHeight;
+  const after = v.said.nextElementSibling; // nothing, or questions to tap
+  if ((!after || after.className === "offer") && log.scrollHeight - log.scrollTop - log.clientHeight < 90) log.scrollTop = log.scrollHeight;
 }
 
 const played = v => v.begun ? Math.max(0, Math.min(sound.currentTime - v.begun, v.queued)) : 0;

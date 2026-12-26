@@ -191,6 +191,10 @@ and those are the words a reader is stuck on. Sarvam Translate gave whole senten
 Count without a reflection, in four short pieces of Stoker's own text, and then talk to Jonathan. Three questions are there to tap. The last,
 "How does your story end?", shows the whole idea at once: he can't say, because he hasn't got there.
 
+**Filming found what testing hadn't.** Recording a demo of the real app showed two faults: the new first conversation and "Where were we?" were
+silent until "Hear again" was tapped, and with questions to tap on screen, the last line of a reply stayed out of sight. We had seen the message
+about "Hear again" in earlier test pictures, and blamed the test browser.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be
