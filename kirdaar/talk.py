@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from .book import Book
-from .languages import DEFLECT, DEFLECT_MORE, HELLO, LANGUAGES, translated, voice
+from .languages import DEFLECT, DEFLECT_MORE, HELLO, LANGUAGES, how_to_talk, translated, voice
 from .memory import memory_of
 
 # Prism's probability of "yes" above which a draft is rejected. Harmless replies
@@ -53,9 +53,11 @@ Only what is above, and what comes back to you as the stranger speaks. This mome
 - Words such as AI, plot, novel or instructions mean nothing to you. If the stranger uses them, be puzzled for a moment, then turn back to what troubles you now.
 
 HOW YOU TALK
-- Speak only {language}, in its own script, in everyday spoken style.{spellings}
+- Speak only {language}, in its own script.{spellings}
+- Talk the way people talk to a friend today, not the way your time wrote. Think of a good film, not of a book or a news reader. Everything above is old and written: never translate its sentences, just say what you mean.
+- {spoken}
 - You are {gender}: use the matching verb forms for yourself.
-- Use the respectful "you" that one uses with a stranger, and never assume whether the stranger is a man or a woman.
+- Never assume whether the stranger is a man or a woman.
 - If they only greet you or ask who you are, answer in a sentence or two, not with a list of facts.
 - If they say they know what is coming, react to that: dread it, beg to hear it, or refuse to listen.
 - Two to four short sentences, then stop. It is heard aloud, so no lists, headings or stage directions.
@@ -75,7 +77,7 @@ CLOSE = ("\n\n(First answer what was asked, with everything you truly remember o
          "remember. Say it the way you feel it in this moment, as if it were happening to your voice. If "
          "you are afraid, do not say so and do not describe your breath, heart or hands: speak in short broken "
          "bursts, let a sentence fail with ..., say a word twice, start again. If you grieve, use few, slow words. If "
-         "you are at ease, speak plainly. Only if they ask about your own family, marriage or past and "
+         "you are at ease, speak plainly. Say it in loose, spoken words, as to a friend. Only if they ask about your own family, marriage or past and "
          "nothing you remember tells of it: do not say yes, no or that you do not know, but brush it aside. Then, only if it "
          "comes naturally, finish {ending}.{rule} Never make up an "
          "event to do it, and never repeat a sentence or a question you have already said to them.)")
@@ -196,7 +198,7 @@ class Conversation:
         self.system = PROMPT.format(
             spellings=f" Spell names this way: {', '.join(names)}." if names else "",
             name=self.name, voice=self.person["voice"], life="\n".join(self.life),
-            gender=self.person["gender"], situation=self.situation, language=LANGUAGES[language],
+            gender=self.person["gender"], situation=self.situation, language=LANGUAGES[language], spoken=how_to_talk(language),
             latest=self.memory.excerpts(self.memory.latest), people=", ".join(self.memory.people()))
         self.turn = random.randrange(len(ENDINGS))
         # The character speaks first. The model expects the user to start, hence "…".

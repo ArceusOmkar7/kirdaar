@@ -65,6 +65,54 @@ HELLO = {
     "od": "ଆପଣ କେତେବେଳେ ଆସିଲେ, ଜଣାପଡ଼ିଲା ନାହିଁ। ଆପଣ କିଏ?",
 }
 
+# How people really talk. The books are old and in English, so left alone the model translates them, word for word, into
+# something nobody says. Each pair is a stiff line and the same thing as it would be said.
+SPOKEN = {
+    "en": ("Use contractions and short plain words. No old-fashioned or bookish turns.", [
+        ("I cannot leave. The doors are locked and bolted.", "I can't get out. Every door's locked."),
+        ("I do not know who you are, nor how you speak to me.", "Who are you? How are you even talking to me?"),
+        ("That is hardly a matter for discussion at present.", "Not now. Please. I can't think about that.")]),
+    "hi": ("Talk to them as तुम, like someone you've just made friends with. Never कृपया, किंतु, परंतु, अत्यंत, प्रयास, or -एं endings.", [
+        ("अगर आप सच जानते हैं, तो कृपया मुझे यह न बताएं।", "नहीं नहीं, मत बताओ! मुझे नहीं सुनना।"),
+        ("मैं यहाँ से बाहर निकलने का प्रयास कर रहा हूँ।", "बस किसी तरह यहाँ से निकलना है मुझे।"),
+        ("उनका व्यवहार अत्यंत विचित्र प्रतीत होता है।", "अजीब ही आदमी है वो, सच में।")]),
+    "mr": ("Talk to them as तू, like a friend. Use the spoken endings: झालंय, आलाय, नाहीये, करतोय. Never परंतु, अत्यंत, प्रयत्न करीत, or -णे and -ला आहे endings.", [
+        ("मी येथून बाहेर पडण्याचा प्रयत्न करत आहे.", "इथून कसंही करून सुटायचंय मला."),
+        ("मला अत्यंत भीती वाटत आहे.", "भीती वाटतेय रे... खूप."),
+        ("तो माणूस विचित्र वाटतो.", "काहीतरी विचित्रच आहे तो माणूस.")]),
+    "gu": ("Talk to them as તું, like a friend. Never કૃપા કરીને, પરંતુ, અત્યંત, પ્રયાસ.", [
+        ("હું અહીંથી બહાર નીકળવાનો પ્રયાસ કરી રહ્યો છું.", "ગમે તેમ કરીને અહીંથી નીકળવું છે મારે."),
+        ("કૃપા કરીને મને તે ન જણાવશો.", "ના ના, નથી સાંભળવું મારે!"),
+        ("તેમનું વર્તન અત્યંત વિચિત્ર છે.", "અજબ જ માણસ છે એ, સાચું કહું છું.")]),
+    "bn": ("Talk to them as তুমি, like a friend, in চলিত ভাষা. Never অনুগ্রহ করে, কিন্তু-heavy or সাধু forms, অত্যন্ত.", [
+        ("আমি এখান থেকে বের হওয়ার চেষ্টা করছি।", "যে করেই হোক, এখান থেকে বেরোতে হবে আমায়।"),
+        ("অনুগ্রহ করে আমাকে তা বলবেন না।", "না না, বোলো না! শুনতে চাই না আমি।")]),
+    "ta": ("Use spoken Tamil (பேச்சுத் தமிழ்) as in films, and நீ or நீங்க. Never written forms such as -கிறேன், -வில்லை, உள்ளது.", [
+        ("நான் இங்கிருந்து தப்பிக்க முயற்சிக்கிறேன்.", "எப்படியாவது இங்கேருந்து தப்பிக்கணும்."),
+        ("தயவுசெய்து அதை என்னிடம் சொல்லாதீர்கள்.", "வேணாம், சொல்லாதே! கேக்க வேணாம் எனக்கு.")]),
+    "te": ("Use spoken Telugu as at home, and నువ్వు. Never దయచేసి, ప్రయత్నిస్తున్నాను, or written forms.", [
+        ("నేను ఇక్కడి నుండి తప్పించుకోవడానికి ప్రయత్నిస్తున్నాను.", "ఎలాగైనా ఇక్కడ్నించి బయటపడాలి నేను."),
+        ("దయచేసి నాకు చెప్పకండి.", "వద్దు వద్దు, చెప్పకు! వినను నేను.")]),
+    "kn": ("Use spoken Kannada as at home, and ನೀನು. Never ದಯವಿಟ್ಟು, ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದೇನೆ, or written forms.", [
+        ("ನಾನು ಇಲ್ಲಿಂದ ತಪ್ಪಿಸಿಕೊಳ್ಳಲು ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದೇನೆ.", "ಹೇಗಾದ್ರೂ ಮಾಡಿ ಇಲ್ಲಿಂದ ಹೊರಗೆ ಹೋಗ್ಬೇಕು ನಾನು."),
+        ("ದಯವಿಟ್ಟು ನನಗೆ ಅದನ್ನು ಹೇಳಬೇಡಿ.", "ಬೇಡ ಬೇಡ, ಹೇಳ್ಬೇಡ! ಕೇಳೋಕೆ ಆಗಲ್ಲ.")]),
+    "ml": ("Use spoken Malayalam as at home, and നീ or നിങ്ങൾ. Never ദയവായി, ശ്രമിക്കുകയാണ്, or written forms.", [
+        ("ഞാൻ ഇവിടെ നിന്ന് രക്ഷപ്പെടാൻ ശ്രമിക്കുകയാണ്.", "എങ്ങനെയെങ്കിലും ഇവിടുന്ന് പുറത്തു കടക്കണം എനിക്ക്."),
+        ("ദയവായി അത് എന്നോട് പറയരുത്.", "വേണ്ട വേണ്ട, പറയണ്ട! എനിക്ക് കേൾക്കണ്ട.")]),
+    "pa": ("Talk to them as ਤੂੰ, like a friend. Never ਕਿਰਪਾ ਕਰਕੇ, ਪਰੰਤੂ, ਅਤਿਅੰਤ, ਯਤਨ.", [
+        ("ਮੈਂ ਇੱਥੋਂ ਬਾਹਰ ਨਿਕਲਣ ਦਾ ਯਤਨ ਕਰ ਰਿਹਾ ਹਾਂ।", "ਕਿਵੇਂ ਵੀ ਕਰਕੇ ਇੱਥੋਂ ਨਿਕਲਣਾ ਏ ਮੈਂ।"),
+        ("ਕਿਰਪਾ ਕਰਕੇ ਮੈਨੂੰ ਇਹ ਨਾ ਦੱਸੋ।", "ਨਾ ਨਾ, ਨਾ ਦੱਸ! ਮੈਂ ਨੀ ਸੁਣਨਾ।")]),
+    "od": ("Talk to them as ତୁମେ, like a friend, in spoken Odia. Never ଦୟାକରି, ପ୍ରୟାସ, ଅତ୍ୟନ୍ତ.", [
+        ("ମୁଁ ଏଠାରୁ ବାହାରିବାକୁ ଚେଷ୍ଟା କରୁଅଛି।", "ଯେମିତି ହେଉ, ଏଠୁ ବାହାରିବାକୁ ପଡ଼ିବ ମୋତେ।"),
+        ("ଦୟାକରି ମୋତେ ତାହା କୁହନ୍ତୁ ନାହିଁ।", "ନା ନା, କୁହନି! ମୁଁ ଶୁଣିବିନି।")]),
+}
+
+
+def how_to_talk(language: str) -> str:
+    rule, pairs = SPOKEN[language]
+    return f"{rule} " + " ".join(f"Not “{stiff}” but “{said}”" for stiff, said in pairs)
+
+
 # Where each script's letters stand in Unicode.
 SCRIPT = {"hi": 0x900, "mr": 0x900, "bn": 0x980, "pa": 0xA00, "gu": 0xA80, "od": 0xB00, "ta": 0xB80, "te": 0xC00, "kn": 0xC80, "ml": 0xD00}
 
