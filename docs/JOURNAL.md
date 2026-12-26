@@ -159,6 +159,8 @@ In that second live round 5 of 6 such questions were dodged well; a Hindi "I nev
 **The first visitor got an error.** Free hosting sleeps when nobody is there: the first visit of the morning got an error page, and the next took
 28 seconds. We are moving to a small machine of our own, with one script that sets Kirdaar up beside the sites already on it. Rehearsing the
 script against a pretend neighbour first found two faults in it, and showed that when it fails, the neighbour stays up.
+On the real machine Cloudflare then refused to connect to it, though the machine itself answered perfectly. We never found out why, and went around
+it by letting visitors connect directly. A reply now takes under 2 seconds and its voice starts about a second later, in one test.
 
 ## Mistakes in how we worked
 

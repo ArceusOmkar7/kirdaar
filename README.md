@@ -2,7 +2,9 @@
 
 **Talk to the characters in the book you're reading. They only know what you've read.**
 
-**Try it: https://kirdaar-8ki9.onrender.com** (the first visit after a quiet spell takes about a minute)
+**Try it: https://kirdaar.omkarmahindrakar.tech**
+
+It rests at night, 1 to 8 AM India time. A [second copy](https://kirdaar-8ki9.onrender.com) is always there, but can take a minute to wake.
 
 Kirdaar (किरदार, "character") lets you stop at any chapter and have a spoken
 conversation with someone in the story, in Hindi, Marathi, Gujarati or English.
