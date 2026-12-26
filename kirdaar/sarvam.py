@@ -98,6 +98,14 @@ class Sarvam:
         data = self._post("/v2/embeddings", {"model": "embeddinggemma-2", "input": texts})
         return [d["embedding"] for d in sorted(data["data"], key=lambda d: d["index"])]
 
+    def translate(self, text: str, language: str) -> str:
+        """English into an Indian language. Up to 2,000 characters.
+
+        Not with Mayura: its everyday mode keeps hard words in English, which are the ones a reader is stuck on."""
+        return self._post("/translate", {
+            "model": "sarvam-translate:v1", "input": text,
+            "source_language_code": "en-IN", "target_language_code": f"{language}-IN"})["translated_text"].strip()
+
     def listen(self, audio: bytes, language: str, names: list[str]) -> str:
         """Speech to text with Saaras. Up to 30 seconds; the format is detected."""
         data = self._post("/speech-to-text", files={"file": ("speech", audio)}, data={

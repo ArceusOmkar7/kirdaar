@@ -177,3 +177,13 @@ def test_someone_with_a_secret_is_not_handed_the_scene_again(web):
     plain = Conversation(open_book("dracula"), Fake(), "mina", 8)
     plain.retold("I was out. Do you remember who shouted?", "calm", "the whole scene")
     assert plain.asked == "the whole scene"
+
+
+def test_a_sentence_in_the_readers_language(web, monkeypatch):
+    server._translated.clear(); server._used.clear()
+    asked = []
+    monkeypatch.setattr(server._client, "translate", lambda text, language: asked.append((text, language)) or "নমস্কার", raising=False)
+    ask = lambda **kw: web.post("/api/translate", json={"text": "I am  here.", "language": "bn"} | kw)
+    assert ask().json() == ask().json() == {"text": "নমস্কার"} and asked == [("I am here.", "bn")]  # the second is remembered
+    assert ask(language="en").status_code == ask(language="xx").status_code == ask(text="x" * 901).status_code == 422
+    assert [ask(text=f"Line {i}.").status_code for i in range(60)][-2:] == [200, 429]

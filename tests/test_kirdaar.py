@@ -5,6 +5,7 @@ import pytest
 
 from kirdaar.book import BOOKS, Book
 from kirdaar.sarvam import Sarvam
+from kirdaar.languages import FIRST, voice
 from kirdaar.talk import ATTEMPTS, DEFLECT, LANGUAGES, Conversation
 
 pytestmark = pytest.mark.skipif(not (BOOKS / "dracula.epub").exists(),
@@ -72,7 +73,7 @@ def test_married_name_is_not_used_early(book):
 def test_openings_exist_in_every_language_and_do_not_spoil(book):
     for chapter in range(1, 28):
         for person in book.people(chapter):
-            assert set(person["opening"]) == set(LANGUAGES)
+            assert set(person["opening"]) >= set(FIRST)
             text = " ".join(s.text for s in book.segments if s.chapter <= chapter)
             for name in book.config["names"]:
                 if name in person["opening"]["en"]:
@@ -220,8 +221,8 @@ def test_only_what_was_heard_is_remembered(book):
 
 def test_every_language_has_a_voice(book):
     for person in book.characters.values():
-        assert set(person["voices"]) == set(LANGUAGES)
-        assert all(v["model"] and v["speaker"] for v in person["voices"].values())
+        assert set(person["voices"]) == set(FIRST)
+        assert all(voice(person, l)["model"] and voice(person, l)["speaker"] for l in LANGUAGES)
 
 
 # Chapters 15 to 27. The evidence for each is in docs/dracula-knowledge.md.

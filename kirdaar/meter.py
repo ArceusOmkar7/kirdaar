@@ -28,6 +28,7 @@ PRICES = {"sarvam-105b": (29.28, 10.98, 73.2), "sarvam-105b-conversations": (29.
 # Rupees per character spoken, and per second heard (docs.sarvam.ai pricing, pay as you go).
 SPEECH = {"bulbul:v3": 3 / 1000, "bulbul:v4-flash": 2 / 1000}
 HEARING = 0.49 / 60
+TRANSLATING = 20 / 10_000  # per character
 
 
 class OverBudget(RuntimeError):
@@ -86,6 +87,8 @@ class Metered(Sarvam):
         if path.startswith("/text-to-speech"):
             more["characters"] = len(body["text"])
             rupees = len(body["text"]) * SPEECH[body["model"]]
+        if path == "/translate":
+            rupees = len(body["input"]) * TRANSLATING
         rupees += more.get("heard", 0) * HEARING
         row = {"path": path, "seconds": round(time.time() - start, 2), "tokens": tokens, "cached": cached,
                "out": out, "rupees": rupees, "at": round(time.time(), 2), **more}

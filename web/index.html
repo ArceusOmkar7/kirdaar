@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="art/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Kirdaar: talk to the characters in your book</title>
-<meta name="description" content="Read a chapter, then talk to the characters in it, in Hindi, Marathi, Gujarati or English. They only know what you've read.">
+<meta name="description" content="Read a chapter, then talk to the characters in it, in English or ten Indian languages. They only know what you've read.">
 <meta name="theme-color" content="#E3E4D7">
 <link rel="icon" href="art/icon.svg" type="image/svg+xml">
 <script>try { document.documentElement.dataset.theme = JSON.parse(localStorage.kirdaar).theme || "light" } catch { document.documentElement.dataset.theme = "light" }</script>
@@ -47,6 +47,7 @@
   <div id="view"><article id="page"></article>
     <section id="last" aria-label="End of the chapter"><div id="end"></div><nav class="turn"><a id="prev">Previous chapter</a><a class="pill" id="next">Next chapter</a></nav></section></div>
   <nav class="flip" aria-label="Pages"><button id="back1" class="round" aria-label="Page back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><span id="where"></span><button id="on1" class="round" aria-label="Page on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></nav>
+  <aside id="slip" hidden aria-live="polite"><p id="slipText"></p><div><label>In <select id="into" aria-label="Language to read in"></select></label><button class="link" id="slipShut">Close</button></div></aside>
   <div class="thread" aria-hidden="true"></div>
 </main>
 

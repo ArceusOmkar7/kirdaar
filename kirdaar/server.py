@@ -156,6 +156,30 @@ def chapter(slug: str, number: int):
     return {"number": number, "segments": book.reading(number), "people": book.people(number)}
 
 
+class Sentence(BaseModel):
+    text: str = Field(min_length=2, max_length=900)
+    language: str
+
+
+@app.post("/api/translate")
+def in_my_language(request: Request, body: Sentence):
+    """A sentence the reader tapped, in their language."""
+    if body.language not in LANGUAGES or body.language == "en":
+        raise HTTPException(422, "Unknown language")
+    text = " ".join(body.text.split())
+    if (text, body.language) not in _translated:
+        allow(request, "translate", 60, 250, "That's all the translating for today. Please come back tomorrow.")
+        said = ask(client().translate, text, body.language)
+        with _guard:
+            _translated[text, body.language] = said
+            while len(_translated) > 3000:
+                _translated.popitem(last=False)
+    return {"text": _translated[text, body.language]}
+
+
+_translated: OrderedDict[tuple[str, str], str] = OrderedDict()
+
+
 # --- Books readers add. Each request carries what it needs, and nothing of the book is kept.
 
 MOST_OWN = 8          # conversations about readers' own books held at once; each keeps its text in memory

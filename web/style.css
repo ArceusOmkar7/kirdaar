@@ -3,8 +3,8 @@
 :root {
   --paper:#E3E4D7; --ink:#1E2B26; --soft:#56635B; --pencil:#D9501F;
   --ground:#1C2E29; --on:#EDE8D3; --on-soft:#A9B5A6; --glow:#F07A45;
-  --display:"Rozha One","Mukta Vaani",Georgia,serif; --book:"Literata","Tiro","Mukta Vaani",Georgia,serif;
-  --plain:"Mukta","Mukta Vaani",system-ui,sans-serif; --hand:"Kalam","Mukta Vaani",cursive;
+  --display:"Rozha One","Mukta Vaani","Bharat",Georgia,serif; --book:"Literata","Tiro","Mukta Vaani","Bharat",Georgia,serif;
+  --plain:"Mukta","Mukta Vaani","Bharat",system-ui,sans-serif; --hand:"Kalam","Mukta Vaani","Bharat",cursive;
   --size:1.15rem; --ease:cubic-bezier(.22,.8,.3,1); --edge:clamp(1.25rem,5vw,4rem) }
 [data-book=dracula] { --paper:#E4EFE6; --ground:#BFE8D8; --on:#1E2B3A; --on-soft:#46605F; --glow:#C9481B; --tint:#CBBFF2 }
 [data-book=crime] { --paper:#FBF1D3; --ink:#2B2414; --soft:#6E6040; --pencil:#B53A17; --ground:#FFD36B; --on:#2B2110; --on-soft:#5E4817; --glow:#B53A17; --tint:#A9D8EC }
@@ -130,7 +130,8 @@ main { position:relative; height:100dvh; overflow:clip }
 #folk header { position:absolute; inset:0 0 auto; z-index:2 } #homePeople { flex:1; min-height:0 }
 .people { height:100%; display:flex; flex-direction:column; padding:max(1.6rem,env(safe-area-inset-top)) var(--edge) 1.2rem; color:var(--on) }
 .people > h2 { font-size:clamp(1.8rem,min(8.2vw,6svh),3.6rem); max-width:12em; padding-right:2.6rem; text-wrap:balance }
-.langs { display:flex; flex-wrap:wrap; gap:.1rem 1.35rem; border:0; padding:0; margin:.6rem 0 0 }
+.tongue { display:flex; align-items:center; gap:.5rem; margin-top:.5rem; color:var(--on-soft) } .tongue select { font-size:1.15rem; color:var(--on); border-bottom:2.5px solid var(--glow); min-height:2.6rem; padding:.2rem .2rem }
+.langs { display:none; flex-wrap:wrap; gap:.1rem 1.35rem; border:0; padding:0; margin:.6rem 0 0 }
 .pick { position:relative; cursor:pointer } .pick input { position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:pointer }
 .pick span { display:block; padding:.5rem 0; font-size:1.08rem; color:var(--on-soft); background:linear-gradient(var(--glow),var(--glow)) 0 calc(100% - .4rem)/0 2.5px no-repeat; transition:background-size .4s var(--ease),color .3s }
 .pick input:checked + span { color:var(--on); font-weight:600; background-size:100% 2.5px }
@@ -158,6 +159,9 @@ main { position:relative; height:100dvh; overflow:clip }
 #last { position:absolute; inset:0; display:flex; flex-direction:column; background:var(--ground) url(art/grain.png); color:var(--on); border-radius:2.2rem 1.6rem 0 0; transform:translateX(104%); transition:transform .5s var(--ease) } .over #last { transform:none } #end { flex:1; min-height:0 }
 .turn { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.3rem var(--edge) 1rem } .turn a:not(.pill) { padding:.8rem 0; color:var(--on-soft) } .turn .pill { margin-left:auto; background:var(--glow); min-height:2.9rem }
 #read .flip { position:static; padding:.15rem 0 max(.4rem,env(safe-area-inset-bottom)); color:var(--soft) } #where { min-width:13rem; text-align:center; font-size:.98rem }
+#slip { position:absolute; inset:auto 0 calc(3.4rem + env(safe-area-inset-bottom)); z-index:2; width:min(100% - 1.4rem,40rem); margin:0 auto; padding:.9rem 1.2rem .35rem; border-radius:1.5rem 1.3rem 1.6rem 1.2rem; background:var(--ground); color:var(--on); box-shadow:0 .5rem 1.8rem #0003; animation:rise .35s var(--ease) } #slip.up { inset:calc(3.6rem + env(safe-area-inset-top)) 0 auto } #slip[hidden] { display:none }
+#slipText { font:400 1.16rem/1.5 var(--book); max-height:34svh; overflow:auto; scrollbar-width:none } #slip div { display:flex; justify-content:space-between; align-items:center; color:var(--on-soft) } #slip select { color:var(--on); border-bottom-color:var(--glow); min-height:2.75rem } #slip .link { min-height:2.75rem; color:var(--on) } #slip.wait #slipText { animation:hold .8s ease-in-out infinite alternate }
+::highlight(tapped) { background-color:color-mix(in srgb,var(--pencil) 26%,transparent) }
 .thread { position:absolute; inset:auto 0 0; height:3px; background:var(--pencil); transform-origin:0 0; transform:scaleX(var(--p,0)); transition:transform .4s }
 
 /* Talking. Between the calm page and a cartoon: the book's own colours, soft bubbles, and faces that wake up. */
@@ -204,6 +208,7 @@ main { position:relative; height:100dvh; overflow:clip }
 
 @media (min-width:34rem) { .habit { grid-template:minmax(0,1fr)/1.25fr 1fr; align-items:center } #month { height:100%; min-height:0; box-sizing:border-box } #month svg { max-width:38rem; min-height:0 } #tally li { margin:.3rem 0; font-size:clamp(1.1rem,1.6vw,1.4rem) } #tally strong { font-size:clamp(1.9rem,7svh,3.8rem) } }
 @media (max-height:30rem) { #habit footer { display:none } #month { padding-bottom:1rem } }
+@media (min-width:52rem) and (min-height:30.1rem) { .langs { display:flex } .tongue { display:none } }
 @media (min-width:52rem) {
   .steps { font-size:clamp(3.4rem,min(9.4vw,12.5svh),9rem) } .words-only { padding-left:9vw } .words-only .steps span:nth-child(2) { margin-left:9% } .words-only .steps span:nth-child(3) { margin-left:3% } .words-only .steps span:nth-child(4) { margin-left:24% } .words-only .aside { margin-left:30% }
   /* wide: some of the people stand beside the words */

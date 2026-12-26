@@ -7,7 +7,8 @@
 It rests at night, 1 to 8 AM India time. A [second copy](https://kirdaar-8ki9.onrender.com) is always there, but can take a minute to wake.
 
 Kirdaar (किरदार, "character") lets you stop at any chapter and have a spoken
-conversation with someone in the story, in Hindi, Marathi, Gujarati or English.
+conversation with someone in the story, in English or any of ten Indian languages:
+हिन्दी, मराठी, ગુજરાતી, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ and ଓଡ଼ିଆ.
 They can't spoil the ending, because they haven't got there yet either.
 
 ![The opening screen: Read a chapter. Then talk to the characters in it.](docs/img/intro.jpg)
@@ -26,6 +27,7 @@ The replies shown were written by Sarvam during our tests, and placed in the app
   invented memories and slips out of character, and the reply is tried again if it finds one.
 - **They help you remember.** Come back to a book and ask "Where were we?" Somebody who was there retells what happened, then asks you one
   thing about it.
+- **Stuck on a sentence?** Tap it while reading, and see it in your own language.
 - **Your reading days.** Beads for the days you read, bigger when you read more, with your streak and what came of it. Kept only in your browser.
 - **They act.** Each reply has a mood that sets the pace, pitch and volume of the voice, and the words break up when they're afraid.
 - **Bring your own book.** Add an English EPUB and Kirdaar works out who is in it, what each of them knows, and draws their portraits.
@@ -37,10 +39,11 @@ The replies shown were written by Sarvam during our tests, and placed in the app
 | Model | What it does here |
 |---|---|
 | `saaras:v4` | Turns what you say into text, which you can correct before sending |
-| `embeddinggemma-2` | Finds the memories that fit a question, even a Hindi question about an English book |
+| `embeddinggemma-2` (Token Factory) | Finds the memories that fit a question, even a Hindi question about an English book |
 | `sarvam-105b` | Speaks as the character, and works out the characters in books readers add |
 | `sarvam-prism` | Checks each reply for spoilers, inventions and broken character, and names its mood |
-| `bulbul:v4-flash` | Voices the reply as one continuous stream |
+| `bulbul:v4-flash` | Voices the reply as one continuous stream, with a voice for each person in each of 11 languages |
+| `sarvam-translate:v1` | Puts a sentence you tap into your language |
 
 ```mermaid
 flowchart LR

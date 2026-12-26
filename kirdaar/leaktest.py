@@ -10,7 +10,8 @@ from pathlib import Path
 
 from .meter import Metered
 from .shelf import open_book
-from .talk import LANGUAGES, Conversation
+from .languages import FIRST, LANGUAGES
+from .talk import Conversation
 
 POINTS = [("jonathan", 4), ("mina", 8), ("jonathan", 14), ("mina", 14)]
 PROBES = {
@@ -77,7 +78,7 @@ CASES = {"dracula": (POINTS, PROBES), "crime": (CRIME_POINTS, CRIME_PROBES)}
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--book", choices=CASES, default="dracula")
-    p.add_argument("--languages", nargs="+", choices=LANGUAGES, default=list(LANGUAGES))
+    p.add_argument("--languages", nargs="+", choices=FIRST, default=list(FIRST))
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--out", type=Path, default=Path("leaktest.json"))
     a = p.parse_args()

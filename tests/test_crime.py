@@ -2,6 +2,7 @@
 import pytest
 
 from kirdaar.book import BOOKS
+from kirdaar.languages import FIRST
 from kirdaar.shelf import labels, open_book
 from kirdaar.talk import LANGUAGES, MOODS
 
@@ -60,7 +61,7 @@ def test_reviewed_parts_are_complete(book):
         chapters = {str(n) for n in range(person["from_chapter"], 15)}
         assert set(person["openings"]) == set(person["opening_moods"]) == set(person["situations"]) == chapters
         assert all(set(o) == set(LANGUAGES) for o in person["openings"].values())
-        assert set(person["opening_moods"].values()) <= set(MOODS) and set(person["voices"]) == set(LANGUAGES)
+        assert set(person["opening_moods"].values()) <= set(MOODS) and set(person["voices"]) == set(FIRST)
 
 
 def test_the_reader_sees_whole_chapters_with_the_books_own_numbers(book):

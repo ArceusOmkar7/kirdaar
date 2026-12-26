@@ -5,9 +5,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from .book import Book
+from .languages import DEFLECT, DEFLECT_MORE, HELLO, LANGUAGES, translated, voice
 from .memory import memory_of
 
-LANGUAGES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}
 # Prism's probability of "yes" above which a draft is rejected. Harmless replies
 # mostly score near 0.03, and a real spoiler once scored only 0.20. A needless
 # rewrite costs about a second, so lean strict on spoilers.
@@ -20,22 +20,6 @@ ATTEMPTS = 3
 RECAP_WORDS = 2200  # of the latest passages, to retell from
 LONGEST_RECAP = 700  # characters
 LONGEST = 450  # characters; about half a minute of speech
-
-# Used only if every attempt fails the check.
-DEFLECT = {
-    "en": "That is a strange thing to ask. Why do you want to know?",
-    "hi": "अजीब सवाल है आपका। इसमें इतनी दिलचस्पी क्यों?",
-    "mr": "विचित्र प्रश्न आहे तुमचा. हे का विचारताय?",
-    "gu": "અજીબ સવાલ છે તમારો. આ કેમ પૂછો છો?",
-}
-
-# When that has just been said, or nearly so.
-DEFLECT_MORE = {
-    "en": ["Forgive me, my thoughts won't hold still. Ask me another way?", "I would rather not say more about that. What else is on your mind?"],
-    "hi": ["माफ़ कीजिए, मन एक जगह टिक नहीं रहा। दूसरी तरह से पूछिए?", "इस पर और कुछ कहने का मन नहीं है। और क्या पूछना है आपको?"],
-    "mr": ["माफ करा, मन जागेवर नाही. दुसऱ्या शब्दांत विचारता का?", "याबद्दल आणखी बोलावंसं वाटत नाही. आणखी काय विचारायचंय तुम्हाला?"],
-    "gu": ["માફ કરશો, મન ઠેકાણે નથી. બીજી રીતે પૂછશો?", "આ વિશે વધુ કહેવાનું મન નથી. બીજું શું પૂછવું છે તમારે?"],
-}
 
 # Stays the same for a whole conversation, so the provider can cache it. What the
 # character recalls changes every turn and goes in the last message instead.
@@ -202,7 +186,7 @@ class Conversation:
                  if en in memories}
         self.names = list(known.values())
         self.strangers = {en: {en, *local.values()} for en, local in book.config["names"].items() if en not in memories}
-        self.base_voice = self.person["voices"][language]
+        self.base_voice = voice(self.person, language)
         self.moods: dict[str, str] = {}  # how each thing they said was felt
         names = [f"{en}: {local}" for en, local in known.items()] if language != "en" else []
         self.system = PROMPT.format(
@@ -212,12 +196,24 @@ class Conversation:
             latest=self.memory.excerpts(self.memory.latest), people=", ".join(self.memory.people()))
         self.turn = random.randrange(len(ENDINGS))
         # The character speaks first. The model expects the user to start, hence "…".
-        self.opening = book.opening(character, chapter)[language]
+        self.opening = self._first_line(book.opening(character, chapter))
         self.moods[self.opening] = book.opening_mood(character, chapter)
         self.reminded = False  # whether they opened by retelling
         self.asked = ""  # the passages behind a question they put to the reader
         self.history: list[dict] = [{"role": "user", "content": "…"},
                                     {"role": "assistant", "content": self.opening}]
+
+    def _first_line(self, lines: dict[str, str]) -> str:
+        """In the reader's language, translated now if nobody has done it yet."""
+        if said := lines.get(self.language):
+            return said
+        if self.client is None or lines["en"] == HELLO["en"]:
+            return HELLO[self.language]
+        try:
+            return translated(self.client, lines["en"], self.language, self.name, self.person["gender"])
+        except Exception as e:  # better a plain greeting than none
+            print(f"First line not translated: {e}", flush=True)
+            return HELLO[self.language]
 
     def problems(self, message: str, reply: str, recalled: str = "") -> dict[str, float]:
         """Check a draft with Prism. Returns only the questions it failed."""

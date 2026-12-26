@@ -26,6 +26,7 @@ import numpy as np
 
 from .book import BOOKS, Book
 from .epub import Segment
+from .languages import as_devanagari
 
 MODEL = "embeddinggemma-2"
 DIMENSIONS = 768
@@ -139,17 +140,20 @@ def split(segments: list[Segment]) -> list[Passage]:
 
 # --- Names across scripts -------------------------------------------------
 
-_INDIC = dict(zip("कखगघचछजझटठडढणतथदधनपफबभमयरलळवशषसहंङञ",
-                  "kkggccjjttddnttddnpfbbmyrllvssshnnn"))
+_INDIC = dict(zip("कखगघचछजझटठडढणतथदधनपफबभमयरलळवशषसहंङञ"
+                  "\u0929\u0931\u0934\u097a\u097b\u097c\u097d\u097e",  # Tamil and Malayalam have a few more, at these places
+                  "kkggccjjttddnttddnpfbbmyrllvssshnnn" "nrlnnrll"))
 _VOWEL_SIGNS = {chr(c) for c in range(0x0904, 0x0915)}
 
 
+# Letters and vowel signs of every script from Devanagari to Malayalam; not their digits or full stops.
+INDIC_WORD = re.compile("[" + "".join(f"{chr(b)}-{chr(b + 0x63)}{chr(b + 0x70)}-{chr(b + 0x7f)}" for b in range(0x900, 0xd80, 0x80)) + "]+")
+
+
 def _indic(word: str) -> str:
-    """Consonants of a Devanagari or Gujarati word. The two blocks run parallel."""
+    """Consonants of a word in any Indian script we use."""
     out = ""
-    for i, ch in enumerate(unicodedata.normalize("NFD", word)):
-        if "\u0a80" <= ch <= "\u0aff":
-            ch = chr(ord(ch) - 0x180)
+    for i, ch in enumerate(as_devanagari(unicodedata.normalize("NFD", word))):
         if ch in _INDIC:
             out += _INDIC[ch]
         elif not i and ch in _VOWEL_SIGNS:
@@ -368,7 +372,7 @@ class Memory:
         for local, en in self.names.items():
             if local in question:
                 terms |= set(_terms(en))
-        for word in re.findall(r"[\u0900-\u0963\u0970-\u097f\u0a80-\u0ae3]+", question):
+        for word in INDIC_WORD.findall(question):
             sound = _indic(word)
             for i in range(len(sound), 2, -1):  # endings are joined on: मॉरिसबद्दल
                 if sound[:i] in self.sounds:

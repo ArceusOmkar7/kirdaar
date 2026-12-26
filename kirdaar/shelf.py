@@ -1,14 +1,32 @@
 """The books in the app."""
-from .book import Book
+import json
+
+from .book import BOOKS, Book
 
 SHELF = ("dracula", "crime")
 
 
 def open_book(slug: str) -> Book:
     if slug == "dracula":  # mapped by hand; the rest by kirdaar.ingest
-        return Book(slug)
-    from .ingest.book import IngestedBook
-    return IngestedBook(slug)
+        book = Book(slug)
+    else:
+        from .ingest.book import IngestedBook
+        book = IngestedBook(slug)
+    return with_more_languages(book, slug)
+
+
+def with_more_languages(book: Book, slug: str) -> Book:
+    """Add names and first lines in the languages that came later. tools/translate.py writes them."""
+    path = BOOKS / "lines.json"
+    more = json.loads(path.read_text("utf-8")).get(slug, {}) if path.exists() else {}
+    for name, spelt in more.get("names", {}).items():
+        book.config["names"][name] |= spelt
+    for who, lines in more.get("openings", {}).items():
+        for chapter, said in lines.items():
+            book.characters[who]["openings"][chapter] |= said
+    for who, turn in more.get("set", {}).items():
+        book.characters[who]["set"] = turn
+    return book
 
 
 def labels(book: Book) -> list[str]:

@@ -23,7 +23,8 @@ from .ingest.cast import COMMON, names_in
 from .ingest.know import SURE, grants
 from .ingest.read import Unit, label, units_of
 from .ingest.text import plain, read_book
-from .talk import LANGUAGES, MOODS
+from .languages import HELLO, LANGUAGES
+from .talk import MOODS
 
 LARGEST = 12_000_000           # bytes of EPUB
 MOST_WORDS = 600_000
@@ -447,8 +448,6 @@ def _dressed(got: dict, known: list[str]) -> dict:
 PROFILE = obj(voice=TEXT, life=many(TEXT), spelling=obj(hi=TEXT, mr=TEXT, gu=TEXT), **dict.fromkeys(art.PERSON, TEXT))
 NOW = obj(situation=TEXT, opening=TEXT)
 SAME = obj(hi=TEXT, mr=TEXT, gu=TEXT)
-HELLO = {"en": "I didn't hear you come in. Who are you?", "hi": "आप कब आए, पता ही नहीं चला। कौन हैं आप?",
-         "mr": "तुम्ही कधी आलात, कळलंच नाही. कोण तुम्ही?", "gu": "તમે ક્યારે આવ્યા, ખબર જ ન પડી. કોણ છો તમે?"}
 
 
 def _sentences(text: str) -> list[str]:
@@ -670,6 +669,6 @@ class OwnBook(IngestedBook):
                 **{k: person[k] for k in ("voice", "life", "gender", "from_chapter", "situations", "openings", "opening_moods")},
                 **{k: p[k] for k in ("knows", "witnessed", "heard")}, "name": p["name"], "signs": names,
                 "called": ", ".join(names[:5]) + " (or simply \"he\" or \"she\")",
-                "voices": {l: {"model": "bulbul:v4-flash", "speaker": v} for l, v in zip(("en", "hi", "mr", "gu"), voices)}}
-        names = {p["name"]: {l: p["name"] for l in ("hi", "mr", "gu")} for p in state["cast"].values()} | state["names"]
+                "voices": {l: {"model": "bulbul:v4-flash", "speaker": v} for l, v in zip(("en", "hi", "mr", "gu"), voices)}, "set": int(person["set"])}
+        names = {p["name"]: {l: p["name"] for l in LANGUAGES if l != "en"} for p in state["cast"].values()} | state["names"]
         self.config = {"title": title, "epub": "own.epub", "last_supported_chapter": last, "names": names, "facts": state["facts"] or []}

@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const LIMIT = 28; // seconds of recording; Saaras takes up to 30
-const LANGUAGES = { en: "English", hi: "हिन्दी", mr: "मराठी", gu: "ગુજરાતી" };
+const LANGUAGES = { en: "English", hi: "हिन्दी", mr: "मराठी", gu: "ગુજરાતી", bn: "বাংলা", ta: "தமிழ்", te: "తెలుగు", kn: "ಕನ್ನಡ", ml: "മലയാളം", pa: "ਪੰਜਾਬੀ", od: "ଓଡ଼ିଆ" };
 
 // What this reader has done, kept in their browser only.
 const saved = { books: {}, language: "en", size: 1.15, theme: "light" };
@@ -516,6 +516,7 @@ async function read(n, here) {
   mine.at = n; save();
   show("read");
   paginate(mine.places[n] || 0);
+  if (page < pages) hint();
 }
 
 /* A chapter is laid out in columns as wide as the window, and turned a page at a time.
@@ -549,6 +550,7 @@ function turn(to, at_once = false) {
   $("page").style.transform = `translate3d(${-Math.min(page, pages) * step}px,0,0)`;
   $("read").classList.toggle("over", page === pages);
   $("last").inert = page !== pages; $("page").inert = page === pages;
+  if (!at_once || page === pages) shutSlip();
   $("where").textContent = page === pages ? "End of the chapter" : `${label(mine.at)} · ${page + 1} of ${pages}`;
   $("back1").disabled = page === 0; $("on1").disabled = page === pages;
   $("read").style.setProperty("--p", page / pages);
@@ -574,12 +576,59 @@ $("view").addEventListener("touchend", e => {
   from = null;
   if (Math.abs(x) > 42 && Math.abs(x) > 1.4 * Math.abs(y)) turn(page + (x < 0 ? 1 : -1));
 }, { passive: true });
-// A tap near the edge of the text turns the page too.
+// On a phone, a tap near the edge of the text turns the page. Any other tap on a sentence shows it in the reader's language.
 $("page").addEventListener("click", e => {
   if (String(getSelection())) return;
   const x = e.clientX / innerWidth;
-  if (x > .7) turn(page + 1); else if (x < .3) turn(page - 1);
+  if (innerWidth < 840 && (x > .8 || x < .2)) return turn(page + (x > .5 ? 1 : -1));
+  const s = sentenceAt(e.clientX, e.clientY);
+  if (s) translate(s); else shutSlip();
 });
+
+const HONORIFIC = /\b(?:Mr|Mrs|Ms|Dr|St|Prof|No|vol|p|m|a)\.$/i;
+function sentenceAt(x, y) {
+  let node, at;
+  if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); node = c?.offsetNode; at = c?.offset; }
+  else { const c = document.caretRangeFromPoint?.(x, y); node = c?.startContainer; at = c?.startOffset; }
+  if (node?.nodeType !== 3 || !node.parentElement.closest("#page p")) return null;
+  const text = node.data, ends = [0];
+  for (const m of text.matchAll(/[.!?]+[”’"')]*(?=\s+["“‘(—]*\p{Lu})/gu)) if (!HONORIFIC.test(text.slice(0, m.index + 1))) ends.push(m.index + m[0].length);
+  ends.push(text.length);
+  const i = ends.findIndex((end, k) => k && at <= end);
+  let from = ends[i - 1], to = ends[i];
+  while (/\s/.test(text[from])) from++;
+  if (to - from > 880) { from = Math.max(from, text.lastIndexOf(" ", at - 300) + 1); to = Math.min(to, text.indexOf(" ", at + 300) + 1 || to); }
+  const range = document.createRange(); range.setStart(node, from); range.setEnd(node, to);
+  const r = [...range.getClientRects()];
+  if (!r.some(b => y > b.top - 12 && y < b.bottom + 12)) return null; // a tap on empty paper
+  return { range, text: text.slice(from, to) };
+}
+
+const INTO = Object.entries(LANGUAGES).filter(([code]) => code !== "en");
+$("into").append(...INTO.map(([code, label]) => make("option", { value: code, textContent: label })));
+const into = () => saved.into || (saved.language !== "en" ? saved.language : "hi");
+let tapped = null;
+async function translate(s) {
+  tapped = s;
+  const code = into();
+  $("into").value = code; $("slip").hidden = false; $("slip").classList.add("wait");
+  $("slip").classList.toggle("up", Math.max(...[...s.range.getClientRects()].map(r => r.bottom)) > innerHeight * .6); // never over the sentence itself
+  $("slipText").textContent = "…"; $("slipText").lang = code;
+  if (window.Highlight) CSS.highlights.set("tapped", new Highlight(s.range));
+  try {
+    const r = await post("/api/translate", { text: s.text, language: code });
+    if (tapped === s && into() === code) $("slipText").textContent = r.text;
+  } catch (e) { if (tapped === s) { $("slipText").textContent = e.message; $("slipText").lang = "en"; } }
+  if (tapped === s) { $("slip").classList.remove("wait"); saved.slips = (saved.slips || 0) + 1; save(); }
+}
+function shutSlip() { tapped = null; $("slip").hidden = true; $("slip").classList.remove("up"); window.Highlight && CSS.highlights.delete("tapped"); }
+$("into").onchange = () => { saved.into = $("into").value; save(); if (tapped) translate(tapped); else hint(); };
+$("slipShut").onclick = () => { saved.slips = (saved.slips || 0) + 1; save(); shutSlip(); };
+function hint() { // until they have tried it once
+  if (saved.slips) return shutSlip();
+  tapped = null; $("into").value = into(); $("slipText").lang = "en";
+  $("slipText").textContent = "Stuck on a sentence? Tap it to read it in your language."; $("slip").hidden = false;
+}
 
 function resize(by) {
   saved.size = Math.min(1.75, Math.max(.95, saved.size + by)); save();
@@ -594,9 +643,13 @@ $("bigger").onclick = () => resize(.1);
 function waiting(n, people) {
   if (!people.length) return [make("p", { className: "nobody", textContent: `For now, you can talk to characters up to the end of ${mid(book.last_talk)}.` })];
   const lines = [];
+  // Eleven names fit side by side on a wide screen; a phone gets a list.
+  const pick = make("select", { ariaLabel: "Language to talk in" }, ...Object.entries(LANGUAGES).map(([code, label]) => make("option", { value: code, textContent: label })));
+  pick.value = saved.language;
+  pick.onchange = () => { saved.language = pick.value; save(); for (const c of choose) c.firstChild.checked = c.firstChild.value === pick.value; speakIn(); };
   const choose = Object.entries(LANGUAGES).map(([code, label]) => {
     const input = make("input", { type: "radio", name: "language", value: code, checked: code === saved.language });
-    input.onchange = () => { saved.language = code; save(); speakIn(); };
+    input.onchange = () => { saved.language = pick.value = code; save(); speakIn(); };
     return make("label", { className: "pick" }, input, make("span", { textContent: label, lang: code }));
   });
   const cards = people.map(p => {
@@ -606,11 +659,11 @@ function waiting(n, people) {
       make("div", {}, line, make("span", { className: "go", textContent: `Talk to ${short(p.name)}` })));
     return a;
   });
-  const speakIn = () => lines.forEach(([line, opening]) => { line.textContent = opening[saved.language]; line.lang = saved.language; });
+  const speakIn = () => lines.forEach(([line, opening]) => { const known = opening[saved.language] ? saved.language : "en"; line.textContent = opening[known]; line.lang = known; });
   speakIn();
   const heading = people.length > 1 ? "They're here, if you'd like to talk" : `${short(people[0].name)} is here, if you'd like to talk`;
   return [make("div", { className: "people" }, make("h2", { textContent: heading }),
-    make("fieldset", { className: "langs" }, make("legend", { className: "sr", textContent: "Language to talk in" }), ...choose), make("div", { className: "folk" }, ...cards))];
+    make("fieldset", { className: "langs" }, make("legend", { className: "sr", textContent: "Language to talk in" }), ...choose), make("label", { className: "tongue" }, "Talk in ", pick), make("div", { className: "folk" }, ...cards))];
 }
 
 /* Talking */

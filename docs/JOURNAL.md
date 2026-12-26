@@ -176,6 +176,17 @@ retellings were true to the book, but:
 **A streak that doesn't nag.** Reading days are beads on a thread, bigger for longer reading, not a dashboard. Leafing through quickly doesn't
 count: a page has to stay open for two seconds, and three pages or a finished chapter make a day. Nothing leaves the reader's browser.
 
+**Eleven languages.** Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi and Odia joined the first four. We checked each by asking one question,
+and by having Saaras write down what Bulbul had said: 96 to 100% of it came back. On the way:
+
+- Some lines mixed two scripts, such as Punjabi with a few Hindi letters. A line now has to be in one Indian script only.
+- Bengali and Odia lines went missing because the model numbered them in its own digits.
+- We had given Mina a man's voice in Punjabi. Measuring the pitch showed it. Punjabi has no woman's voice of its own yet, so a Hindi one speaks it.
+- Nobody who speaks these seven languages has checked them yet.
+
+**Which translator?** A reader can tap a sentence to see it in their language. Mayura's everyday mode kept the hard words in English ("मुझे doubt है"),
+and those are the words a reader is stuck on. Sarvam Translate gave whole sentences.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be
