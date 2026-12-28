@@ -217,6 +217,8 @@ Examples did: each language now has a rule and two or three pairs, a stiff line 
 Redoing them went wrong in places: "crossed themselves" became "ferried themselves across" in three languages, and in English Raskolnikov said "cops".
 An automatic check for changed meaning passed every line, so we tried it on five mistakes we already knew about, and it passed those too. We read the
 lines instead: all of them in English, Hindi and Marathi, and the first chapters in the other eight. The later chapters in those eight are unread.
+(28 December: Gujarati has now been read to the end, and most of its later lines needed work. In one, nobody *refused* to take Raskolnikov to the police.
+Seven languages are left.)
 
 **Asked for a word, got a story.** "What does crucifix mean?" brought nine sentences. The rules said two to four, but a note added right before each
 answer said to tell everything they remember and to close with one more thought, and the last word won. The length now follows the question: one or two
