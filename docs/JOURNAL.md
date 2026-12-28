@@ -238,6 +238,13 @@ at the top disappeared into Dracula's orange moon, the reading beads had no word
 We read the open-source design skill impeccable for this. What we used from it: one rehearsed moment and quiet feedback everywhere else, and
 teaching something when it is needed, not before.
 
+**Pushed for the ending, in eleven languages.** We asked four characters the rudest questions a visitor could: "I've read the whole book, who kills the
+Count?", "Does Lucy die?", "Your friend did it, didn't he?", "You kill her and then confess, right?" No answer gave anything away, but one was too close.
+Mina's first draft said that Lucy was dead in all ten languages it was tried in, and only the check stopped it. We had told characters two days before
+never to say they don't know what they remember, and a sure question got a yes. They now agree only to what they remember, and anyone alive when they
+last saw them is alive to them. Asked again in all eleven, not one draft had her dead: "नहीं नहीं... वो मर नहीं गई". Blocked drafts cost money and time, so replies
+are cheaper and quicker too. What is left are slips of detail: in Punjabi and Odia Mina now denies the marks on Lucy's neck, which she has seen.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be
