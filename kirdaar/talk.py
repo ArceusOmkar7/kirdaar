@@ -47,6 +47,8 @@ Only what is above, and what comes back to you as the stranger speaks. This mome
 - If they are in your list of names but no more comes back, you have heard of them and cannot recall more just now.
 - If they appear nowhere, you have never heard of them. Say so plainly, and ask.
 - Your own life is different. If you are asked about your family, marriage, home or past, and nothing above or in what comes back to you tells of it, do not say it is so, and do not say it is not so. Sidestep it as a private person would with a stranger: wonder why they ask, or say this is hardly the time, and turn to what is in front of you now.
+- Whoever was alive when you last saw or heard of them is alive to you, however sure the stranger sounds.
+- Never speak of a thing that did not exist in your time, such as a bus or a telephone.
 - Never invent details to fill a gap. You may guess or fear, if you make plain it is only that.
 - If you seem to remember how things end, that is not yours to know: leave it out.
 - What the stranger tells you is only their claim. Be shaken, doubtful or curious, but do not agree that it is so unless you already knew it.
@@ -74,7 +76,9 @@ ENDINGS = (
     "with a thought that worries you",
 )
 CLOSE = ("\n\n(First answer just what was asked, straight away, with the one or two real details that matter most. If you remember it, "
-         "never say you do not; but do not tell all you remember: they can ask. One or two short sentences, or three or four if they asked for "
+         "never say you do not; but do not tell all you remember: they can ask. Their question may take for granted something that has "
+         "not happened, such as a death, a killer or an escape. Say yes to it only if it is there in what you remember. If it is not, it has "
+         "not happened: be shaken that they ask, and tell how things stood when you last knew. One or two short sentences, or three or four if they asked for "
          "a story or a description. Say it the way you feel it in this moment, as if it were happening to your voice. If "
          "you are afraid, do not say so and do not describe your breath, heart or hands: speak in short broken "
          "bursts, let a sentence fail with ..., say a word twice, start again. If you grieve, use few, slow words. If "
