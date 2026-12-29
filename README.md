@@ -8,7 +8,7 @@
 
 **[Watch the demo](https://youtu.be/SSgEuEclm4U)** (49 seconds, sound on)
 
-It rests at night, 1 to 8 AM India time. A [second copy](https://kirdaar-8ki9.onrender.com) is always there, but can take a minute to wake.
+No login needed. If it is ever down, there is a [second copy](https://kirdaar-8ki9.onrender.com), which can take a minute to wake.
 
 Kirdaar (किरदार, "character") lets you stop at any chapter and have a spoken
 conversation with someone in the story, in English or any of ten Indian languages:
@@ -35,6 +35,8 @@ The replies shown were written by Sarvam during our tests, and placed in the app
 - **Stuck on a sentence?** Tap it while reading, and see it in your own language.
 - **Your reading days.** Beads for the days you read, bigger when you read more, with your streak and what came of it. Kept only in your browser.
 - **They act.** Each reply has a mood that sets the pace, pitch and volume of the voice, and the words break up when they're afraid.
+- **Share what they said.** Any reply becomes a picture: the face, your question, the answer, and how far you've read.
+- **Keep it on your phone.** Install it like an app, and read without a connection.
 - **Bring your own book.** Add an English EPUB and Kirdaar works out who is in it, what each of them knows, and draws their portraits.
 
 ![Raskolnikov on a laptop, in dark mode](docs/img/wide.jpg)
