@@ -252,6 +252,9 @@ can see that nothing later is given away. It is drawn in the reader's browser, i
 The newest version is always asked for first, because a kept copy that will not go away is the usual trouble with this. Talking still needs a
 connection, and the app says so.
 
+**Saying the problem.** The demo showed what Kirdaar does and never why. It now opens on a page of *Dracula*: a reader asks "Jonathan, are you okay?",
+nothing answers, the words blur, and the book shuts. Seven seconds, before the question the film used to start with.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be

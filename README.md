@@ -4,9 +4,9 @@
 
 **Try it: https://kirdaar.omkarmahindrakar.tech**
 
-[![Watch the 49-second demo: Jonathan asks whether he is a guest or a prisoner](docs/img/demo.jpg)](https://youtu.be/SSgEuEclm4U)
+[![Watch the 57-second demo: Jonathan asks whether he is a guest or a prisoner](docs/img/demo.jpg)](https://youtu.be/RdPmuzSeOK0)
 
-**[Watch the demo](https://youtu.be/SSgEuEclm4U)** (49 seconds, sound on)
+**[Watch the demo](https://youtu.be/RdPmuzSeOK0)** (57 seconds, sound on)
 
 No login needed. If it is ever down, there is a [second copy](https://kirdaar-8ki9.onrender.com), which can take a minute to wake.
 
