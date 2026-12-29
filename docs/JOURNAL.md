@@ -245,6 +245,9 @@ never to say they don't know what they remember, and a sure question got a yes. 
 last saw them is alive to them. Asked again in all eleven, not one draft had her dead: "नहीं नहीं... वो मर नहीं गई". Blocked drafts cost money and time, so replies
 are cheaper and quicker too. What is left are slips of detail: in Punjabi and Odia Mina now denies the marks on Lucy's neck, which she has seen.
 
+**Something to show a friend.** Every reply can now become a picture: the face, the question, the answer, and how far the reader has read, so a friend
+can see that nothing later is given away. It is drawn in the reader's browser, in all eleven scripts, and nothing is sent anywhere.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be

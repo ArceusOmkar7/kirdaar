@@ -888,13 +888,64 @@ function line(kind, text) {
 
 function answer(r) {
   const again = make("button", { className: "link", textContent: "Hear again" });
+  const share = make("button", { className: "link", textContent: "Share" });
   const now = make("span"), ahead = make("span", { className: "ahead" });
-  const said = line("them", ""); said.firstChild.append(now, ahead); said.append(again);
+  const said = line("them", ""); said.firstChild.append(now, ahead); said.append(again, share);
   const v = { url: `/api/conversations/${talk.id}`, turn: r.turn, text: r.text, now, ahead, said, fresh: true, sound: [], whole: false };
   again.onclick = () => play(v);
+  const asked = [...document.querySelectorAll("#log .you")].at(-1)?.textContent || "";
+  share.onclick = () => shareCard(asked, r.text).catch(e => { console.warn("picture:", e); $("status").textContent = "The picture couldn't be made. Try again."; });
   reveal(v, 0);
   $("log").scrollTop = $("log").scrollHeight;
   play(v);
+}
+
+/* A reply as a picture: the face, the question, the answer, and how far the reader has read. It is made in the browser. */
+
+async function shareCard(asked, text) {
+  const W = 1080, M = 84, c = make("canvas", { width: W, height: 100 }), x = c.getContext("2d");
+  const them = document.querySelector("#log .them"), words = getComputedStyle(them.querySelector("p")).fontFamily, display = getComputedStyle($("who")).fontFamily;
+  const probe = make("i"); document.body.append(probe);
+  const colour = v => { probe.style.color = v; return getComputedStyle(probe).color; };
+  const [sky, ground, tint, on, soft, theirs, yours, glow] = ["--sky", "--ground", "--tint", "--on", "--on-soft", "--them", "--you", "--glow"].map(v => colour(`var(${v})`));
+  probe.remove();
+  const name = portrait(talk.who || mine.who), svg = name.includes("<svg") ? name : await drawings[name];
+  await Promise.all([document.fonts.load(`40px ${words}`, text + asked), document.fonts.load(`40px ${display}`, talk.name + "Kirdaar किरदार")]).catch(() => {});
+  const face = new Image(), [, , vw, vh] = (svg.match(/viewBox="([^"]+)"/)?.[1] || "0 0 240 280").split(/\s+/).map(Number);
+  face.src = `data:image/svg+xml,${encodeURIComponent(svg.replace(/<svg([^>]*)>/, `<svg$1 width="${vw * 3}" height="${vh * 3}"><style>.mouth{display:none}</style>`))}`;
+  await face.decode();
+  const wrap = (t, size, wide) => {
+    x.font = `${size}px ${words}`;
+    return t.split(/\s+/).reduce((l, w) => { const last = l.at(-1); if (last && x.measureText(`${last} ${w}`).width <= wide) l[l.length - 1] = `${last} ${w}`; else l.push(w); return l; }, []);
+  };
+  const bubble = (left, top, w, h, fill, tail) => { x.fillStyle = fill; x.beginPath(); x.roundRect(left, top, w, h, tail === "left" ? [44, 48, 44, 10] : [48, 44, 10, 48]); x.fill(); };
+  const put = (lines, left, top, size, lead) => lines.forEach((l, i) => x.fillText(l, left, top + lead * i + size));
+  // Measured first: a short answer makes a shorter picture, square at the least.
+  const qs = 38, ql = asked ? wrap(asked, qs, 640).slice(0, 4) : [], qw = Math.max(0, ...ql.map(l => x.measureText(l).width)) + 76, qh = ql.length ? ql.length * 54 + 48 + 34 : 0;
+  let size = 62, lines;
+  do { size -= 2; lines = wrap(text, size, W - 2 * M - 104); } while (size > 26 && lines.length * size * 1.42 + 84 > 806 - qh);
+  const w = Math.max(...lines.map(l => x.measureText(l).width)) + 104, h = lines.length * size * 1.42 + 84, spare = Math.max(0, 806 - qh - h), H = Math.round(1350 - Math.min(270, spare)), low = H - 1350;
+  c.height = H;
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  x.fillStyle = ground; x.beginPath(); x.moveTo(0, low + 1070); x.bezierCurveTo(260, low + 985, 760, low + 1000, W, low + 1095); x.lineTo(W, H); x.lineTo(0, H); x.fill();
+  let y = low + 890 - h - qh; // the talk sits just above whoever answers
+  if (qh) { bubble(W - M - qw, y, qw, qh - 34, yours, "right"); x.fillStyle = on; x.font = `${qs}px ${words}`; put(ql, W - M - qw + 38, y + 18, qs, 54); y += qh; }
+  bubble(M, y, w, h, theirs, "left"); x.fillStyle = on; x.font = `${size}px ${words}`; put(lines, M + 52, y + 40, size, size * 1.42);
+  const r = 158, cx = M + r, cy = low + 1096;
+  x.save(); x.fillStyle = tint; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.clip();
+  const fw = r * 2.05, fh = fw * vh / vw; x.drawImage(face, cx - fw / 2, cy + r - fh + 20, fw, fh); x.restore();
+  const left = cx + r + 44, fit = (t, most, family) => { let s = most; do x.font = `${s}px ${family}`; while (x.measureText(t).width > W - M - left && --s > 20); };
+  x.fillStyle = on; fit(talk.name, 68, display); x.fillText(talk.name, left, low + 1112);
+  const where = $("talkWhere").textContent.replace(/Part (.*), chapter /, "part $1, ch. "); x.fillStyle = soft; fit(where, 34, words); x.fillText(where, left, low + 1166);
+  x.fillStyle = on; x.font = `40px ${display}`; x.fillText("Kirdaar", M, low + 1306); x.fillStyle = glow; x.fillText("किरदार", M + 164, low + 1306);
+  x.fillStyle = soft; x.textAlign = "right"; x.font = `32px ${words}`; x.fillText(location.host, W - M, low + 1304);
+  const blob = await new Promise(done => c.toBlob(done, "image/png")), file = new File([blob], "kirdaar.png", { type: "image/png" });
+  URL.revokeObjectURL($("cardImage").src); const url = URL.createObjectURL(blob);
+  $("cardImage").src = $("cardSave").href = url; $("cardImage").alt = `${talk.name}: ${text}`;
+  const can = !!navigator.canShare?.({ files: [file] });
+  $("cardShare").hidden = !can;
+  $("cardShare").onclick = () => navigator.share({ files: [file], text: `${talk.name}, ${where}. Talk to them: ${location.origin}` }).catch(() => {}); // closing the phone's own panel is no error
+  hush(); dress($("card"), book); $("card").showModal();
 }
 
 /* The voice. The server sends one continuous take as raw samples, which are
