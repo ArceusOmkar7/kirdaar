@@ -248,6 +248,10 @@ are cheaper and quicker too. What is left are slips of detail: in Punjabi and Od
 **Something to show a friend.** Every reply can now become a picture: the face, the question, the answer, and how far the reader has read, so a friend
 can see that nothing later is given away. It is drawn in the reader's browser, in all eleven scripts, and nothing is sent anywhere.
 
+**An app you can keep.** Kirdaar can be installed from its home screen, and read without a connection: the chapters already opened and the next three.
+The newest version is always asked for first, because a kept copy that will not go away is the usual trouble with this. Talking still needs a
+connection, and the app says so.
+
 ## Mistakes in how we worked
 
 - **Testing cost far too much.** Sending the whole book with every test reply emptied the account. It turned out to be

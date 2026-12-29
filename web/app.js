@@ -20,7 +20,7 @@ async function ask(path, options) {
   let r;
   try { r = await fetch(path, options); } catch (e) {
     if (options?.signal?.aborted) throw e;
-    throw new Error("Couldn't connect. Check your internet and try again.");
+    throw new Error(navigator.onLine === false ? "You're offline. You can still read the chapters you've opened, but the characters need a connection." : "Couldn't connect. Check your internet and try again.");
   }
   if (!r.ok) {
     const d = await r.json().catch(() => ({}));
@@ -685,6 +685,7 @@ async function read(n, here) {
   show("read");
   paginate(mine.places[n] || 0);
   if (page < pages) hint();
+  ahead(book, n);
 }
 
 /* A chapter is laid out in columns as wide as the window, and turned a page at a time.
@@ -1254,6 +1255,23 @@ addEventListener("pointerdown", e => {
 const letGo = () => { const p = pressed; pressed = null; if (p) setTimeout(() => p.classList.remove("pressed"), Math.max(0, 130 - (performance.now() - pressedAt))); }; // a quick tap still shows
 for (const end of ["pointerup", "pointercancel", "dragend"]) addEventListener(end, letGo);
 addEventListener("click", e => { if (e.pointerType === "touch" && e.target.closest?.(PRESS)) navigator.vibrate?.(8); });
+
+/* Kept on the phone like an app. The browser says when it can be installed; Safari never does, so there we explain. */
+let install;
+const offerInstall = on => { $("install").hidden = !on; $("books").classList.toggle("can", on); };
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); install = e; offerInstall(true); });
+addEventListener("appinstalled", () => { install = null; offerInstall(false); });
+if (navigator.standalone === false) offerInstall(true);
+$("install").onclick = async () => {
+  if (!install) return $("how").showModal();
+  install.prompt(); await install.userChoice; install = null; offerInstall(false); // it can be asked only once
+};
+navigator.serviceWorker?.register("sw.js").catch(e => console.warn("offline:", e));
+// The next chapters are fetched early, so that a train tunnel is no trouble.
+function ahead(b, n) {
+  if (b.mine || !navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
+  for (let k = n + 1; k <= Math.min(n + 3, b.labels.length); k++) fetch(`/api/books/${b.id}/chapters/${k}`).catch(() => {});
+}
 
 resize(0);
 history.scrollRestoration = "manual";

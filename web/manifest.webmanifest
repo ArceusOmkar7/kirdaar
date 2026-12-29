@@ -22,5 +22,28 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
+ ],
+ "id": "/",
+ "scope": "/",
+ "lang": "en",
+ "categories": [
+  "books",
+  "education"
+ ],
+ "screenshots": [
+  {
+   "src": "art/phone.jpg",
+   "sizes": "640x1313",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Every book on one screen"
+  },
+  {
+   "src": "art/share.jpg",
+   "sizes": "1200x630",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Read a chapter, then talk to the characters in it"
+  }
  ]
 }
